@@ -862,7 +862,6 @@
     let propSelectedMonthFilter = 'all';
     let tempPayoutCertData = '';
     let tempPayoutCertName = '';
-    let selectedShowcasePayoutId = null;
 
     let tempScores = [1, 1, 1, 1, 1, 1, 1];
     let tempScreenshot = '';      // Version compressée stockée dans le JSON
@@ -3478,7 +3477,6 @@ ${criteriaList}`;
       } else {
         acc.payouts.unshift(payoutObj);
       }
-      selectedShowcasePayoutId = payoutObj.id;
       saveToStorage();
       closePropPayoutModal();
       renderPropFirmView();
@@ -3489,9 +3487,6 @@ ${criteriaList}`;
       const acc = propFirmAccounts.find((a) => a.id === accountId);
       if (!acc) return;
       acc.payouts = (acc.payouts || []).filter((p) => p.id !== payoutId);
-      if (selectedShowcasePayoutId === payoutId) {
-        selectedShowcasePayoutId = null;
-      }
       saveToStorage();
       renderPropFirmView();
       showToast('Payout supprimé.', 'info');
@@ -3507,7 +3502,6 @@ ${criteriaList}`;
         }
       }
       if (!target || !target.cert) return;
-      selectedShowcasePayoutId = payoutId;
       if (target.cert.startsWith('data:image') || (target.cert.startsWith('http') && !target.cert.toLowerCase().endsWith('.pdf'))) {
         openLightbox(target.cert);
       } else {
@@ -3564,11 +3558,6 @@ ${criteriaList}`;
         saveToStorage();
         renderPropFirmView();
       }
-    }
-
-    function selectShowcasePayout(id) {
-      selectedShowcasePayoutId = id;
-      renderPropFirmView();
     }
 
     function renderPropFirmView() {
@@ -3787,8 +3776,6 @@ ${criteriaList}`;
         `;
       }
 
-      const activeCertPayout = displayedPayouts.find((p) => p.id === selectedShowcasePayoutId) || displayedPayouts.find((p) => p.cert) || displayedPayouts[0];
-
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -3898,39 +3885,38 @@ ${criteriaList}`;
 
           <div class="lg:col-span-5 bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🏆 Certificats &amp; Historique Payouts</h3>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🏆 Historique Payouts</h3>
               ${propSelectedMonthFilter !== 'all' ? `
                 <button type="button" onclick="selectPropChartBucket('${escapeHtml(propSelectedMonthFilter)}')" class="text-[11px] font-bold text-indigo-600 hover:underline">Tout voir</button>
               ` : ''}
             </div>
             ${displayedPayouts.length ? `
-              <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
                 ${displayedPayouts.map((p) => {
                   const sym = p.currency === 'EUR' ? '€' : '$';
-                  const isActive = activeCertPayout && activeCertPayout.id === p.id;
                   const isImgCert = p.cert && (p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf')));
                   return `
-                    <div onclick="selectShowcasePayout('${p.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isActive ? 'border-emerald-500 bg-emerald-50/50' : 'border-zinc-200 hover:bg-zinc-50'}">
+                    <div class="p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition">
                       <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                           ${isImgCert ? `
-                            <img src="${p.cert}" onclick="event.stopPropagation(); openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" title="Agrandir le certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 hover:scale-105 transition" />
+                            <img src="${p.cert}" onclick="openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" title="Agrandir le certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 cursor-zoom-in hover:scale-105 transition" />
                           ` : ''}
                           <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)} ${p.accountLabel ? `<span class="font-mono font-normal text-zinc-500">(${escapeHtml(p.accountLabel)})</span>` : ''}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                           <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
                           ${p.cert ? `
-                            <button type="button" onclick="event.stopPropagation(); downloadPayoutCertificate('${p.id}');" title="Télécharger le certificat" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+                            <button type="button" onclick="downloadPayoutCertificate('${p.id}');" title="Télécharger le certificat" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
                               ⬇ Certificat
                             </button>
                           ` : `
-                            <button type="button" onclick="event.stopPropagation(); openPropPayoutModal('${p.accountId}', '${p.id}');" title="Joindre un certificat" class="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold transition">
+                            <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" title="Joindre un certificat" class="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold transition">
                               + Certificat
                             </button>
                           `}
-                          <button type="button" onclick="event.stopPropagation(); openPropPayoutModal('${p.accountId}', '${p.id}');" title="Modifier ce payout" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
-                          <button type="button" onclick="event.stopPropagation(); deletePropPayout('${p.accountId}', '${p.id}');" title="Supprimer ce payout" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                          <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" title="Modifier ce payout" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
+                          <button type="button" onclick="deletePropPayout('${p.accountId}', '${p.id}');" title="Supprimer ce payout" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
                         </div>
                       </div>
                       <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatDateFR(p.date))} ${p.note ? `• ${escapeHtml(p.note)}` : ''}</div>
@@ -3938,24 +3924,6 @@ ${criteriaList}`;
                   `;
                 }).join('')}
               </div>
-              ${activeCertPayout && activeCertPayout.cert ? `
-                <div class="pt-3 border-t border-zinc-100 space-y-2.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11px] font-bold text-zinc-700 truncate">Aperçu : ${escapeHtml(activeCertPayout.certName || activeCertPayout.firm)}</span>
-                    <button type="button" onclick="downloadPayoutCertificate('${activeCertPayout.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition shrink-0">
-                      ⬇ Télécharger le certificat
-                    </button>
-                  </div>
-                  ${activeCertPayout.cert.startsWith('data:image') || (activeCertPayout.cert.startsWith('http') && !activeCertPayout.cert.toLowerCase().endsWith('.pdf')) ? `
-                    <img src="${activeCertPayout.cert}" onclick="openLightbox('${activeCertPayout.cert.replace(/'/g, "\\'")}')" alt="Certificat Payout" class="w-full max-h-60 object-contain rounded-lg border border-zinc-200 bg-zinc-950 cursor-zoom-in" />
-                  ` : `
-                    <div class="p-4 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between text-xs text-zinc-700">
-                      <span>📄 Document PDF / Lien : <b>${escapeHtml(activeCertPayout.certName || 'Certificat')}</b></span>
-                      <button type="button" onclick="downloadPayoutCertificate('${activeCertPayout.id}')" class="text-indigo-600 font-bold hover:underline">Ouvrir / Enregistrer</button>
-                    </div>
-                  `}
-                </div>
-              ` : ''}
             ` : `<p class="text-xs text-zinc-400 py-4 text-center">Aucun payout enregistré pour cette sélection.</p>`}
           </div>
         </div>

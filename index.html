@@ -626,18 +626,19 @@
     </div>
   </div>
 
-  <!-- MODAL : ENREGISTRER UN PAYOUT + CERTIFICAT -->
+  <!-- MODAL : ENREGISTRER / MODIFIER UN PAYOUT + CERTIFICAT -->
   <div id="prop-payout-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-emerald-50/70">
         <div>
-          <h3 class="text-base font-bold text-emerald-950">💸 Enregistrer un Payout &amp; Certificat</h3>
+          <h3 id="payout-modal-title" class="text-base font-bold text-emerald-950">💸 Enregistrer un Payout &amp; Certificat</h3>
           <p id="payout-modal-subtitle" class="text-xs text-emerald-700">Compte : Topstep 50K</p>
         </div>
         <button type="button" onclick="closePropPayoutModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/70 transition">✕</button>
       </div>
       <div class="p-6 space-y-4">
         <input type="hidden" id="payout-account-id" value="" />
+        <input type="hidden" id="payout-edit-id" value="" />
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date du Payout (JJ/MM/AAAA)</label>
@@ -645,7 +646,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Montant Net Reçu</label>
-            <input type="number" step="0.01" id="payout-amount" placeholder="1200" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold text-emerald-700" />
+            <input type="number" step="0.01" id="payout-amount" placeholder="1254" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold text-emerald-700" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
@@ -657,23 +658,27 @@
         </div>
 
         <div class="p-3.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/30 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-zinc-800">🏆 Certificat de Payout (Image, PDF ou Lien)</span>
-            <label class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 cursor-pointer transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-zinc-800">🏆 Certificat de Payout (Ctrl+V, Image, PDF ou Lien)</span>
+            <label class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 cursor-pointer transition shrink-0">
               Importer fichier
               <input type="file" id="payout-cert-file" accept="image/*,.pdf" onchange="handlePayoutCertFile(event)" class="hidden" />
             </label>
           </div>
-          <input type="text" id="payout-cert-url" placeholder="Colle ici le lien du certificat (https://...) ou importe un fichier ci-dessus" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-800" />
-          <div id="payout-cert-preview" class="hidden flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-emerald-200 text-xs">
-            <span id="payout-cert-filename" class="font-medium text-emerald-800 truncate">Certificat joint</span>
-            <button type="button" onclick="clearPayoutCert()" class="text-rose-600 hover:underline font-semibold ml-2">Retirer</button>
+          <p class="text-[11px] text-zinc-500">Astuce : fais une capture de ton certificat (Lucid, Topstep, FTMO...) et colle-la directement ici avec <kbd class="px-1.5 py-0.5 bg-white border rounded text-[10px] font-mono">Ctrl + V</kbd>.</p>
+          <input type="text" id="payout-cert-url" placeholder="Ou colle ici le lien du certificat (https://...)" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-800" />
+          <div id="payout-cert-preview" class="hidden space-y-2 p-2.5 rounded-lg bg-white border border-emerald-200 text-xs">
+            <img id="payout-cert-thumb" src="" alt="Aperçu certificat" class="hidden w-full max-h-36 object-contain rounded bg-zinc-950 border border-zinc-200" />
+            <div class="flex items-center justify-between">
+              <span id="payout-cert-filename" class="font-medium text-emerald-800 truncate">Certificat joint</span>
+              <button type="button" onclick="clearPayoutCert()" class="text-rose-600 hover:underline font-semibold ml-2">Retirer</button>
+            </div>
           </div>
         </div>
 
         <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Note / Méthode (Rise, Wise, Virement...)</label>
-          <input type="text" id="payout-note" placeholder="ex: Payout #1 via Rise • 90% split" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-700" />
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Note / Méthode (Rise, Wise, Revolut, Virement...)</label>
+          <input type="text" id="payout-note" placeholder="ex: Virement Revolut • Lucid Trading" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-700" />
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
@@ -965,7 +970,7 @@
     }
 
     // =========================================================================
-    // MOTEUR DE COMPRESSION D'IMAGES HD POUR SCREENSHOTS DE TRADING
+    // MOTEUR DE COMPRESSION D'IMAGES HD POUR SCREENSHOTS & CERTIFICATS
     // =========================================================================
     function estimateDataUrlBytes(dataUrl) {
       if (!dataUrl || typeof dataUrl !== 'string') return 0;
@@ -2474,8 +2479,12 @@
     }
 
     document.addEventListener('paste', (e) => {
-      const modal = document.getElementById('trade-modal');
-      if (!modal || modal.classList.contains('hidden')) return;
+      const tradeModal = document.getElementById('trade-modal');
+      const payoutModal = document.getElementById('prop-payout-modal');
+      const isTradeOpen = tradeModal && !tradeModal.classList.contains('hidden');
+      const isPayoutOpen = payoutModal && !payoutModal.classList.contains('hidden');
+      if (!isTradeOpen && !isPayoutOpen) return;
+
       const items = e.clipboardData && e.clipboardData.items;
       if (!items) return;
       for (const item of items) {
@@ -2484,7 +2493,15 @@
           if (!blob) continue;
           const reader = new FileReader();
           reader.onload = async (ev) => {
-            await processIncomingScreenshot(ev.target.result, 'Capture collée');
+            if (isTradeOpen) {
+              await processIncomingScreenshot(ev.target.result, 'Capture collée');
+            } else if (isPayoutOpen) {
+              const compressed = await compressScreenshotDataUrl(ev.target.result);
+              tempPayoutCertData = compressed.dataUrl;
+              tempPayoutCertName = 'Certificat_Payout.webp';
+              updatePayoutCertPreviewUI();
+              showToast('Certificat collé et optimisé !', 'success');
+            }
           };
           reader.readAsDataURL(blob);
           break;
@@ -2769,7 +2786,6 @@
         return;
       }
 
-      // Utilise en priorité la capture originale haute résolution si elle vient d'être collée/importée
       const imageForAi = tempRawScreenshot || tempScreenshot;
       if (!imageForAi) {
         showToast('Colle ou importe d\'abord une capture d\'écran (Ctrl+V).', 'info');
@@ -3207,7 +3223,7 @@ ${criteriaList}`;
     }
 
     // =========================================================================
-    // VUE PROP FIRM & ROI (HISTOGRAMME RECETTES vs DÉPENSES + CERTIFICATS)
+    // VUE PROP FIRM & ROI (HISTOGRAMME RECETTES vs DÉPENSES + MINIATURES CERTIFICATS)
     // =========================================================================
     function getPropFirmFamily(firmName) {
       const raw = String(firmName || '').trim();
@@ -3333,19 +3349,71 @@ ${criteriaList}`;
       showToast('Compte Prop Firm supprimé.', 'info');
     }
 
-    function openPropPayoutModal(accountId) {
+    function updatePayoutCertPreviewUI() {
+      const prev = document.getElementById('payout-cert-preview');
+      const fname = document.getElementById('payout-cert-filename');
+      const thumb = document.getElementById('payout-cert-thumb');
+      if (!prev) return;
+      if (!tempPayoutCertData) {
+        prev.classList.add('hidden');
+        if (thumb) {
+          thumb.src = '';
+          thumb.classList.add('hidden');
+        }
+        return;
+      }
+      prev.classList.remove('hidden');
+      if (fname) fname.textContent = tempPayoutCertName || 'Certificat joint';
+      if (thumb) {
+        if (tempPayoutCertData.startsWith('data:image/') || tempPayoutCertData.startsWith('http')) {
+          thumb.src = tempPayoutCertData;
+          thumb.classList.remove('hidden');
+        } else {
+          thumb.src = '';
+          thumb.classList.add('hidden');
+        }
+      }
+    }
+
+    function openPropPayoutModal(accountId, payoutId = null) {
       const acc = propFirmAccounts.find((a) => a.id === accountId);
       if (!acc) return;
       tempPayoutCertData = '';
       tempPayoutCertName = '';
+      const existing = payoutId ? (acc.payouts || []).find((p) => p.id === payoutId) : null;
+
       if (document.getElementById('payout-account-id')) document.getElementById('payout-account-id').value = accountId;
-      if (document.getElementById('payout-modal-subtitle')) document.getElementById('payout-modal-subtitle').textContent = `Compte : ${acc.firm} ${acc.label ? `(${acc.label})` : ''}`;
-      if (document.getElementById('payout-date')) document.getElementById('payout-date').value = new Date().toISOString().slice(0, 10);
-      if (document.getElementById('payout-amount')) document.getElementById('payout-amount').value = '';
-      if (document.getElementById('payout-currency')) document.getElementById('payout-currency').value = acc.currency || 'USD';
-      if (document.getElementById('payout-cert-url')) document.getElementById('payout-cert-url').value = '';
-      if (document.getElementById('payout-note')) document.getElementById('payout-note').value = '';
-      document.getElementById('payout-cert-preview')?.classList.add('hidden');
+      if (document.getElementById('payout-edit-id')) document.getElementById('payout-edit-id').value = existing ? existing.id : '';
+      if (document.getElementById('payout-modal-title')) {
+        document.getElementById('payout-modal-title').textContent = existing ? '✏️ Modifier le Payout & Certificat' : '💸 Enregistrer un Payout & Certificat';
+      }
+      if (document.getElementById('payout-modal-subtitle')) {
+        document.getElementById('payout-modal-subtitle').textContent = `Compte : ${acc.firm} ${acc.label ? `(${acc.label})` : ''}`;
+      }
+
+      if (existing) {
+        if (document.getElementById('payout-date')) document.getElementById('payout-date').value = existing.date || new Date().toISOString().slice(0, 10);
+        if (document.getElementById('payout-amount')) document.getElementById('payout-amount').value = existing.amount ?? '';
+        if (document.getElementById('payout-currency')) document.getElementById('payout-currency').value = existing.currency || acc.currency || 'USD';
+        if (document.getElementById('payout-note')) document.getElementById('payout-note').value = existing.note || '';
+        if (existing.cert && existing.cert.startsWith('http')) {
+          if (document.getElementById('payout-cert-url')) document.getElementById('payout-cert-url').value = existing.cert;
+          tempPayoutCertData = existing.cert;
+          tempPayoutCertName = existing.certName || 'Certificat (lien)';
+        } else {
+          if (document.getElementById('payout-cert-url')) document.getElementById('payout-cert-url').value = '';
+          tempPayoutCertData = existing.cert || '';
+          tempPayoutCertName = existing.certName || (existing.cert ? 'Certificat joint' : '');
+        }
+      } else {
+        if (document.getElementById('payout-date')) document.getElementById('payout-date').value = new Date().toISOString().slice(0, 10);
+        if (document.getElementById('payout-amount')) document.getElementById('payout-amount').value = '';
+        if (document.getElementById('payout-currency')) document.getElementById('payout-currency').value = acc.currency || 'USD';
+        if (document.getElementById('payout-cert-url')) document.getElementById('payout-cert-url').value = '';
+        if (document.getElementById('payout-note')) document.getElementById('payout-note').value = '';
+      }
+
+      updatePayoutCertPreviewUI();
       document.getElementById('prop-payout-modal')?.classList.remove('hidden');
     }
 
@@ -3366,10 +3434,7 @@ ${criteriaList}`;
         } else {
           tempPayoutCertData = raw;
         }
-        const prev = document.getElementById('payout-cert-preview');
-        const fname = document.getElementById('payout-cert-filename');
-        if (fname) fname.textContent = tempPayoutCertName;
-        if (prev) prev.classList.remove('hidden');
+        updatePayoutCertPreviewUI();
       };
       reader.readAsDataURL(file);
     }
@@ -3379,11 +3444,14 @@ ${criteriaList}`;
       tempPayoutCertName = '';
       const f = document.getElementById('payout-cert-file');
       if (f) f.value = '';
-      document.getElementById('payout-cert-preview')?.classList.add('hidden');
+      const u = document.getElementById('payout-cert-url');
+      if (u) u.value = '';
+      updatePayoutCertPreviewUI();
     }
 
     function savePropPayout() {
       const accId = document.getElementById('payout-account-id')?.value || '';
+      const editPayoutId = document.getElementById('payout-edit-id')?.value || '';
       const acc = propFirmAccounts.find((a) => a.id === accId);
       if (!acc) return;
       const amount = parseFloat(document.getElementById('payout-amount')?.value);
@@ -3394,7 +3462,7 @@ ${criteriaList}`;
       const certUrl = (document.getElementById('payout-cert-url')?.value || '').trim();
       const cert = tempPayoutCertData || certUrl || '';
       const payoutObj = {
-        id: 'pay_' + Date.now(),
+        id: editPayoutId || ('pay_' + Date.now()),
         date: document.getElementById('payout-date')?.value || new Date().toISOString().slice(0, 10),
         amount,
         currency: document.getElementById('payout-currency')?.value || acc.currency || 'USD',
@@ -3403,12 +3471,18 @@ ${criteriaList}`;
         certName: tempPayoutCertName || (certUrl ? 'Certificat (lien)' : '')
       };
       acc.payouts = Array.isArray(acc.payouts) ? acc.payouts : [];
-      acc.payouts.unshift(payoutObj);
+      if (editPayoutId) {
+        const idx = acc.payouts.findIndex((p) => p.id === editPayoutId);
+        if (idx >= 0) acc.payouts[idx] = payoutObj;
+        else acc.payouts.unshift(payoutObj);
+      } else {
+        acc.payouts.unshift(payoutObj);
+      }
       selectedShowcasePayoutId = payoutObj.id;
       saveToStorage();
       closePropPayoutModal();
       renderPropFirmView();
-      showToast('Payout enregistré !', 'success');
+      showToast(editPayoutId ? 'Payout & certificat mis à jour !' : 'Payout enregistré !', 'success');
     }
 
     function deletePropPayout(accountId, payoutId) {
@@ -3421,6 +3495,24 @@ ${criteriaList}`;
       saveToStorage();
       renderPropFirmView();
       showToast('Payout supprimé.', 'info');
+    }
+
+    function openPayoutCertificateViewer(payoutId) {
+      let target = null;
+      for (const acc of propFirmAccounts) {
+        const found = (acc.payouts || []).find((p) => p.id === payoutId);
+        if (found) {
+          target = found;
+          break;
+        }
+      }
+      if (!target || !target.cert) return;
+      selectedShowcasePayoutId = payoutId;
+      if (target.cert.startsWith('data:image') || (target.cert.startsWith('http') && !target.cert.toLowerCase().endsWith('.pdf'))) {
+        openLightbox(target.cert);
+      } else {
+        downloadPayoutCertificate(payoutId);
+      }
     }
 
     function downloadPayoutCertificate(payoutId) {
@@ -3543,6 +3635,47 @@ ${criteriaList}`;
         return { ...b, netEur: b.revEur - b.expEur };
       });
 
+      const displayedPayouts = propSelectedMonthFilter !== 'all'
+        ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter))
+        : allPayouts;
+
+      const payoutsWithCert = displayedPayouts.filter((p) => Boolean(p.cert));
+
+      const certStripHtml = payoutsWithCert.length > 0 ? `
+        <div class="pt-3 border-t border-zinc-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">
+              🏆 Certificats de Payout (${payoutsWithCert.length}) — Cliquer pour agrandir
+            </span>
+          </div>
+          <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+            ${payoutsWithCert.map((p) => {
+              const sym = p.currency === 'EUR' ? '€' : '$';
+              const isImage = p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf'));
+              return `
+                <button type="button" onclick="openPayoutCertificateViewer('${p.id}')" title="Agrandir le certificat ${escapeHtml(p.firm)} (${formatNumberFR(Number(p.amount || 0), 0)} ${sym})" class="group relative shrink-0 w-36 rounded-xl border border-zinc-200 hover:border-emerald-500 bg-zinc-950 overflow-hidden shadow-2xs transition text-left">
+                  ${isImage ? `
+                    <img src="${p.cert}" alt="Certificat ${escapeHtml(p.firm)}" class="w-full h-20 object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-200" />
+                  ` : `
+                    <div class="w-full h-20 flex flex-col items-center justify-center bg-zinc-900 text-emerald-400">
+                      <span class="text-lg">🏆</span>
+                      <span class="text-[10px] font-bold">Certificat PDF</span>
+                    </div>
+                  `}
+                  <div class="px-2 py-1.5 bg-zinc-900/95 border-t border-zinc-800 flex items-center justify-between gap-1">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-white truncate">${escapeHtml(getPropFirmFamily(p.firm))}</div>
+                      <div class="text-[9px] font-mono text-zinc-400">${escapeHtml(formatDateFR(p.date))}</div>
+                    </div>
+                    <span class="text-[11px] font-mono font-extrabold text-emerald-400 shrink-0">+${formatNumberFR(Number(p.amount || 0), 0)}${sym}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
       let roiChartHtml = '';
       if (chartBuckets.length > 0) {
         const svgW = Math.max(760, chartBuckets.length * 115 + 140);
@@ -3624,7 +3757,7 @@ ${criteriaList}`;
                     </button>
                   ` : ''}
                 </div>
-                <p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats correspondants à droite.</p>
+                <p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats correspondants.</p>
               </div>
 
               <div class="flex flex-wrap items-center gap-3">
@@ -3648,13 +3781,11 @@ ${criteriaList}`;
                 ${barsSvg}
               </svg>
             </div>
+
+            ${certStripHtml}
           </div>
         `;
       }
-
-      const displayedPayouts = propSelectedMonthFilter !== 'all'
-        ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter))
-        : allPayouts;
 
       const activeCertPayout = displayedPayouts.find((p) => p.id === selectedShowcasePayoutId) || displayedPayouts.find((p) => p.cert) || displayedPayouts[0];
 
@@ -3777,17 +3908,28 @@ ${criteriaList}`;
                 ${displayedPayouts.map((p) => {
                   const sym = p.currency === 'EUR' ? '€' : '$';
                   const isActive = activeCertPayout && activeCertPayout.id === p.id;
+                  const isImgCert = p.cert && (p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf')));
                   return `
                     <div onclick="selectShowcasePayout('${p.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isActive ? 'border-emerald-500 bg-emerald-50/50' : 'border-zinc-200 hover:bg-zinc-50'}">
                       <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)} ${p.accountLabel ? `<span class="font-mono font-normal text-zinc-500">(${escapeHtml(p.accountLabel)})</span>` : ''}</span>
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                          ${isImgCert ? `
+                            <img src="${p.cert}" onclick="event.stopPropagation(); openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" title="Agrandir le certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 hover:scale-105 transition" />
+                          ` : ''}
+                          <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)} ${p.accountLabel ? `<span class="font-mono font-normal text-zinc-500">(${escapeHtml(p.accountLabel)})</span>` : ''}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
                           <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
                           ${p.cert ? `
                             <button type="button" onclick="event.stopPropagation(); downloadPayoutCertificate('${p.id}');" title="Télécharger le certificat" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
                               ⬇ Certificat
                             </button>
-                          ` : ''}
+                          ` : `
+                            <button type="button" onclick="event.stopPropagation(); openPropPayoutModal('${p.accountId}', '${p.id}');" title="Joindre un certificat" class="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold transition">
+                              + Certificat
+                            </button>
+                          `}
+                          <button type="button" onclick="event.stopPropagation(); openPropPayoutModal('${p.accountId}', '${p.id}');" title="Modifier ce payout" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
                           <button type="button" onclick="event.stopPropagation(); deletePropPayout('${p.accountId}', '${p.id}');" title="Supprimer ce payout" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
                         </div>
                       </div>
@@ -3805,7 +3947,7 @@ ${criteriaList}`;
                     </button>
                   </div>
                   ${activeCertPayout.cert.startsWith('data:image') || (activeCertPayout.cert.startsWith('http') && !activeCertPayout.cert.toLowerCase().endsWith('.pdf')) ? `
-                    <img src="${activeCertPayout.cert}" onclick="openLightbox('${activeCertPayout.cert.replace(/'/g, "\\'")}')" alt="Certificat Payout" class="w-full max-h-60 object-contain rounded-lg border border-zinc-200 cursor-zoom-in" />
+                    <img src="${activeCertPayout.cert}" onclick="openLightbox('${activeCertPayout.cert.replace(/'/g, "\\'")}')" alt="Certificat Payout" class="w-full max-h-60 object-contain rounded-lg border border-zinc-200 bg-zinc-950 cursor-zoom-in" />
                   ` : `
                     <div class="p-4 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between text-xs text-zinc-700">
                       <span>📄 Document PDF / Lien : <b>${escapeHtml(activeCertPayout.certName || 'Certificat')}</b></span>

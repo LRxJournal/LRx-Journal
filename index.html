@@ -79,6 +79,9 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="compressAllExistingScreenshots()" title="Compresser les captures déjà enregistrées en WebP HD" class="px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-800 transition">
+            🗜️ Optimiser images
+          </button>
           <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition">
             🌙 Sombre
           </button>
@@ -477,7 +480,7 @@
         <!-- Ligne 5 : Capture graphique unique -->
         <div class="rounded-xl border border-zinc-200 p-3.5 space-y-2.5 bg-zinc-50/50">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Capture graphique (Ctrl+V ou fichier image)</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Capture graphique (Ctrl+V ou fichier image • Compression WebP HD auto)</span>
             <button type="button" id="ai-analyze-btn" onclick="analyzeScreenshotWithGemini()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-2xs">
               ✨ Analyser la capture (IA)
             </button>
@@ -791,6 +794,13 @@
     const DEFAULT_GEMINI_API_KEY = '';
     const DEFAULT_GDRIVE_CLIENT_ID = '';
 
+    // Paramètres de compression optimisés pour les graphiques Orderflow / TradingView :
+    // 1600 px de large + WebP 0.82 préserve la netteté des chiffres d'axes et du footprint
+    // tout en divisant le poids par 8 à 15 par rapport à un PNG brut ultrawide.
+    const SCREENSHOT_MAX_WIDTH = 1600;
+    const SCREENSHOT_MAX_HEIGHT = 1200;
+    const SCREENSHOT_QUALITY = 0.82;
+
     const SETUP_CRITERIA = {
       '1. Vwap Dev-2/3/4': [
         { name: '1. Zone (Extrêmes Daily)', p0: 'Milieu / hors zone', p1: 'Zone secondaire (Dev-2 / VAH-VAL)', p2: 'Extrême Daily (Dev-3/4, LVN, POC)' },
@@ -850,7 +860,9 @@
     let selectedShowcasePayoutId = null;
 
     let tempScores = [1, 1, 1, 1, 1, 1, 1];
-    let tempScreenshot = '';
+    let tempScreenshot = '';      // Version compressée stockée dans le JSON
+    let tempRawScreenshot = '';   // Version pleine résolution conservée en RAM pour l'analyse IA
+    let tempCompressionStats = null;
 
     let gdriveAccessToken = null;
     let gdriveTokenExpiresAt = 0;
@@ -950,6 +962,171 @@
         return trade.screenshots.find((s) => Boolean(s)) || '';
       }
       return '';
+    }
+
+    // =========================================================================
+    // MOTEUR DE COMPRESSION D'IMAGES HD POUR SCREENSHOTS DE TRADING
+    // =========================================================================
+    function estimateDataUrlBytes(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string') return 0;
+      const commaIdx = dataUrl.indexOf(',');
+      const base64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+      return Math.round((base64.length * 3) / 4);
+    }
+
+    function formatBytesFR(bytes) {
+      if (!bytes || bytes <= 0) return '0 Ko';
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+      return `${formatNumberFR(bytes / (1024 * 1024), 2)} Mo`;
+    }
+
+    function compressScreenshotDataUrl(rawDataUrl, options = {}) {
+      const maxWidth = options.maxWidth || SCREENSHOT_MAX_WIDTH;
+      const maxHeight = options.maxHeight || SCREENSHOT_MAX_HEIGHT;
+      const quality = options.quality || SCREENSHOT_QUALITY;
+
+      return new Promise((resolve) => {
+        if (!rawDataUrl || !rawDataUrl.startsWith('data:image/')) {
+          resolve({
+            dataUrl: rawDataUrl || '',
+            originalBytes: 0,
+            compressedBytes: 0,
+            width: 0,
+            height: 0
+          });
+          return;
+        }
+
+        const originalBytes = estimateDataUrlBytes(rawDataUrl);
+        const img = new Image();
+
+        img.onload = () => {
+          try {
+            let targetW = img.naturalWidth || img.width;
+            let targetH = img.naturalHeight || img.height;
+
+            const ratioW = maxWidth / targetW;
+            const ratioH = maxHeight / targetH;
+            const scale = Math.min(1, ratioW, ratioH);
+
+            targetW = Math.max(1, Math.round(targetW * scale));
+            targetH = Math.max(1, Math.round(targetH * scale));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve({ dataUrl: rawDataUrl, originalBytes, compressedBytes: originalBytes, width: targetW, height: targetH });
+              return;
+            }
+
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(0, 0, targetW, targetH);
+
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+
+            let compressed = canvas.toDataURL('image/webp', quality);
+            if (!compressed.startsWith('data:image/webp')) {
+              compressed = canvas.toDataURL('image/jpeg', quality);
+            }
+
+            const compressedBytes = estimateDataUrlBytes(compressed);
+            if (compressedBytes >= originalBytes && scale === 1) {
+              resolve({
+                dataUrl: rawDataUrl,
+                originalBytes,
+                compressedBytes: originalBytes,
+                width: targetW,
+                height: targetH
+              });
+            } else {
+              resolve({
+                dataUrl: compressed,
+                originalBytes,
+                compressedBytes,
+                width: targetW,
+                height: targetH
+              });
+            }
+          } catch (err) {
+            resolve({ dataUrl: rawDataUrl, originalBytes, compressedBytes: originalBytes, width: 0, height: 0 });
+          }
+        };
+
+        img.onerror = () => {
+          resolve({ dataUrl: rawDataUrl, originalBytes, compressedBytes: originalBytes, width: 0, height: 0 });
+        };
+
+        img.src = rawDataUrl;
+      });
+    }
+
+    async function processIncomingScreenshot(rawDataUrl, sourceLabel = 'Capture chargée') {
+      tempRawScreenshot = rawDataUrl;
+      const result = await compressScreenshotDataUrl(rawDataUrl);
+      tempScreenshot = result.dataUrl;
+      tempCompressionStats = result;
+      renderModalScreenshotBox();
+
+      if (result.originalBytes > 0 && result.compressedBytes < result.originalBytes) {
+        const savedPct = Math.round((1 - result.compressedBytes / result.originalBytes) * 100);
+        showToast(
+          `${sourceLabel} : ${formatBytesFR(result.originalBytes)} → ${formatBytesFR(result.compressedBytes)} (-${savedPct}%)`,
+          'success'
+        );
+      } else {
+        showToast(`${sourceLabel} !`, 'success');
+      }
+    }
+
+    async function compressAllExistingScreenshots() {
+      let updatedCount = 0;
+      let totalBefore = 0;
+      let totalAfter = 0;
+
+      for (let i = 0; i < trades.length; i++) {
+        const shot = getPrimaryScreenshot(trades[i]);
+        if (!shot || !shot.startsWith('data:image/')) continue;
+        const beforeBytes = estimateDataUrlBytes(shot);
+        const res = await compressScreenshotDataUrl(shot);
+        if (res.compressedBytes > 0 && res.compressedBytes < beforeBytes * 0.92) {
+          trades[i].screenshot = res.dataUrl;
+          delete trades[i].screenshots;
+          updatedCount++;
+          totalBefore += beforeBytes;
+          totalAfter += res.compressedBytes;
+        }
+      }
+
+      for (const acc of propFirmAccounts) {
+        for (const p of acc.payouts || []) {
+          if (p.cert && p.cert.startsWith('data:image/')) {
+            const beforeBytes = estimateDataUrlBytes(p.cert);
+            const res = await compressScreenshotDataUrl(p.cert);
+            if (res.compressedBytes > 0 && res.compressedBytes < beforeBytes * 0.92) {
+              p.cert = res.dataUrl;
+              updatedCount++;
+              totalBefore += beforeBytes;
+              totalAfter += res.compressedBytes;
+            }
+          }
+        }
+      }
+
+      if (updatedCount > 0) {
+        saveToStorage();
+        renderAll();
+        showToast(
+          `${updatedCount} image(s) optimisée(s) : ${formatBytesFR(totalBefore)} → ${formatBytesFR(totalAfter)}`,
+          'success'
+        );
+      } else {
+        showToast('Toutes tes captures sont déjà optimisées !', 'info');
+      }
     }
 
     // =========================================================================
@@ -1181,6 +1358,7 @@
         }
       } catch (e) {
         console.warn('Erreur sauvegarde localStorage:', e);
+        showToast('Attention : espace local saturé, utilise « Optimiser images » ou Google Drive.', 'error');
       }
     }
 
@@ -1400,7 +1578,6 @@
               closeGdriveModal();
               showToast('Connecté à Google Drive (Synchro auto activée) !', 'success');
 
-              // Si le journal local est vide, charge automatiquement depuis Drive
               if (trades.length === 0 && propFirmAccounts.length === 0) {
                 await loadFromGoogleDrive(true);
               }
@@ -1462,7 +1639,6 @@
           `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
           `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
 
-        // Recherche l'ID du fichier s'il n'est pas encore connu en mémoire pour éviter les doublons
         if (!gdriveFileId) {
           const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
           const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
@@ -2199,7 +2375,7 @@
     }
 
     // =========================================================================
-    // MODALE AJOUT / ÉDITION DE TRADE, CAPTURE UNIQUE & IA GEMINI
+    // MODALE AJOUT / ÉDITION DE TRADE, CAPTURE COMPRESSÉE & IA GEMINI HD
     // =========================================================================
     function updateModalKillzoneBadge() {
       const timeVal = document.getElementById('field-time')?.value || '';
@@ -2257,10 +2433,21 @@
           </label>
         `;
       } else {
+        const storedBytes = estimateDataUrlBytes(tempScreenshot);
+        let weightBadge = `<span class="text-xs font-semibold text-emerald-700">Capture prête ✓ (${formatBytesFR(storedBytes)})</span>`;
+        if (tempCompressionStats && tempCompressionStats.originalBytes > tempCompressionStats.compressedBytes) {
+          const savedPct = Math.round((1 - tempCompressionStats.compressedBytes / tempCompressionStats.originalBytes) * 100);
+          weightBadge = `<span class="text-xs font-semibold text-emerald-700">Optimisée WebP HD ✓ ${formatBytesFR(tempCompressionStats.originalBytes)} → ${formatBytesFR(tempCompressionStats.compressedBytes)} (-${savedPct}%)</span>`;
+        }
+        const hdBadge = tempRawScreenshot && tempRawScreenshot !== tempScreenshot
+          ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Source HD en mémoire pour IA</span>`
+          : '';
+
         box.innerHTML = `
           <img src="${tempScreenshot}" alt="Capture du trade" class="max-h-56 rounded-lg border border-zinc-200 object-contain" />
-          <div class="mt-2 flex items-center gap-3">
-            <span class="text-xs font-semibold text-emerald-700">Capture chargée ✓</span>
+          <div class="mt-2 flex flex-wrap items-center justify-center gap-2.5">
+            ${weightBadge}
+            ${hdBadge}
             <button type="button" onclick="clearCurrentShot()" class="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">
               Supprimer la capture
             </button>
@@ -2273,15 +2460,16 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        tempScreenshot = e.target.result;
-        renderModalScreenshotBox();
+      reader.onload = async (e) => {
+        await processIncomingScreenshot(e.target.result, 'Capture importée');
       };
       reader.readAsDataURL(file);
     }
 
     function clearCurrentShot() {
       tempScreenshot = '';
+      tempRawScreenshot = '';
+      tempCompressionStats = null;
       renderModalScreenshotBox();
     }
 
@@ -2295,10 +2483,8 @@
           const blob = item.getAsFile();
           if (!blob) continue;
           const reader = new FileReader();
-          reader.onload = (ev) => {
-            tempScreenshot = ev.target.result;
-            renderModalScreenshotBox();
-            showToast('Capture collée !', 'success');
+          reader.onload = async (ev) => {
+            await processIncomingScreenshot(ev.target.result, 'Capture collée');
           };
           reader.readAsDataURL(blob);
           break;
@@ -2355,6 +2541,9 @@
       const titleEl = document.getElementById('trade-modal-title');
       const idEl = document.getElementById('edit-trade-id');
 
+      tempRawScreenshot = '';
+      tempCompressionStats = null;
+
       if (tradeId) {
         const t = trades.find((item) => item.id === tradeId);
         if (!t) return;
@@ -2408,6 +2597,7 @@
     function closeTradeModal() {
       const modal = document.getElementById('trade-modal');
       if (modal) modal.classList.add('hidden');
+      tempRawScreenshot = '';
     }
 
     function saveTradeFromModal() {
@@ -2579,7 +2769,9 @@
         return;
       }
 
-      if (!tempScreenshot) {
+      // Utilise en priorité la capture originale haute résolution si elle vient d'être collée/importée
+      const imageForAi = tempRawScreenshot || tempScreenshot;
+      if (!imageForAi) {
         showToast('Colle ou importe d\'abord une capture d\'écran (Ctrl+V).', 'info');
         return;
       }
@@ -2588,13 +2780,13 @@
       const originalText = btn ? btn.textContent : '';
       if (btn) {
         btn.disabled = true;
-        btn.textContent = '⏳ Analyse en cours...';
+        btn.textContent = '⏳ Analyse HD en cours...';
       }
 
       try {
-        const match = tempScreenshot.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        const match = imageForAi.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
         const mimeType = match ? match[1] : 'image/png';
-        const base64Data = match ? match[2] : tempScreenshot;
+        const base64Data = match ? match[2] : imageForAi;
 
         const setupName = document.getElementById('field-setup')?.value || '1. Vwap Dev-2/3/4';
         const criteriaList = (SETUP_CRITERIA[setupName] || SETUP_CRITERIA['1. Vwap Dev-2/3/4'])
@@ -3166,8 +3358,14 @@ ${criteriaList}`;
       if (!file) return;
       tempPayoutCertName = file.name;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        tempPayoutCertData = e.target.result;
+      reader.onload = async (e) => {
+        const raw = e.target.result;
+        if (typeof raw === 'string' && raw.startsWith('data:image/')) {
+          const compressed = await compressScreenshotDataUrl(raw);
+          tempPayoutCertData = compressed.dataUrl;
+        } else {
+          tempPayoutCertData = raw;
+        }
         const prev = document.getElementById('payout-cert-preview');
         const fname = document.getElementById('payout-cert-filename');
         if (fname) fname.textContent = tempPayoutCertName;

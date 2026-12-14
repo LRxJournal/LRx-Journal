@@ -1,0 +1,3618 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journaling — Orderflow &amp; ICT Review</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f4f5;
+      color: #18181b;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    body.dark-mode {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    body.dark-mode .bg-white {
+      background-color: #18181b !important;
+      border-color: #27272a !important;
+      color: #f4f4f5 !important;
+    }
+    body.dark-mode .bg-zinc-50,
+    body.dark-mode .bg-zinc-100 {
+      background-color: #121215 !important;
+      border-color: #27272a !important;
+    }
+    body.dark-mode .text-zinc-900,
+    body.dark-mode .text-zinc-800 {
+      color: #f4f4f5 !important;
+    }
+    body.dark-mode .text-zinc-700,
+    body.dark-mode .text-zinc-600 {
+      color: #a1a1aa !important;
+    }
+    body.dark-mode .text-zinc-500,
+    body.dark-mode .text-zinc-400 {
+      color: #71717a !important;
+    }
+    body.dark-mode .border-zinc-200,
+    body.dark-mode .border-zinc-300,
+    body.dark-mode .divide-zinc-200 > :not([hidden]) ~ :not([hidden]),
+    body.dark-mode .divide-zinc-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #27272a !important;
+    }
+    body.dark-mode input,
+    body.dark-mode select,
+    body.dark-mode textarea {
+      background-color: #09090b !important;
+      border-color: #3f3f46 !important;
+      color: #f4f4f5 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
+  <!-- TOAST DE NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <!-- EN-TÊTE PRINCIPAL -->
+    <header class="bg-white rounded-xl border border-zinc-200 p-4 shadow-2xs space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="header-title-badge" class="px-2.5 py-0.5 rounded bg-zinc-900 text-white text-xs font-extrabold tracking-wider uppercase">L-RX JOURNAL</span>
+            <h1 id="header-subtitle" class="text-sm sm:text-base font-bold text-zinc-900">Orderflow (VWAP / CVD) &amp; ICT Model 2022</h1>
+            <button type="button" onclick="openHeaderSettingsModal()" class="text-xs font-medium text-indigo-600 hover:underline">Modifier titre &amp; règles</button>
+          </div>
+          <p id="header-rules" class="text-xs text-zinc-500 leading-relaxed">
+            Seuil qualité ≥ 10/14 pts • Max 2 pertes/session • Pas d'entrée sur grattage VWAP Dev-3/4 • BE à 0,5R ou structure • Décisions Sessions Londres &amp; NY (14h–18h Paris).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openEcoCalendarModal()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition flex items-center gap-1.5">
+            <span>📅</span> Calendrier éco
+          </button>
+          <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition">
+            🌙 Sombre
+          </button>
+          <button type="button" onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 transition">
+            ✨ Clé IA<span id="apikey-active-badge" class="hidden ml-1 text-emerald-700 font-bold">✓</span>
+          </button>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+            <span id="sync-status-text" class="font-medium text-zinc-600">Mode Local</span>
+            <button type="button" id="gdrive-btn" onclick="handleGoogleDriveAuth(false)" class="ml-1 px-2 py-0.5 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
+              G Connecter Drive
+            </button>
+            <button type="button" id="gdrive-reload-btn" onclick="reloadFromLinkedFile()" title="Recharger depuis le fichier lié" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
+              ↻ Recharger
+            </button>
+            <button type="button" onclick="handleGoogleDriveAuth(true)" title="Configurer Google Drive" class="px-1.5 py-0.5 rounded text-zinc-500 hover:bg-zinc-200 transition">⚙</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRE DE NAVIGATION & ACTIONS -->
+      <div class="pt-3 border-t border-zinc-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+        <!-- Sélecteur de portefeuille -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Portefeuille :</span>
+          <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+            <button type="button" id="pf-all" onclick="setPortfolioFilter('all')" class="px-3 py-1 rounded-md font-semibold bg-zinc-900 text-white transition">Tous les trades</button>
+            <button type="button" id="pf-propre" onclick="setPortfolioFilter('Compte Propre')" class="px-3 py-1 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">• Compte Propre</button>
+            <button type="button" id="pf-propfirm" onclick="setPortfolioFilter('Prop Firm')" class="px-3 py-1 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">• Prop Firm</button>
+          </div>
+
+          <button type="button" onclick="openCapitalModal()" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-mono font-semibold text-zinc-700 transition">
+            ⚙ Compte Propre : <span id="header-capital-display" class="text-indigo-600">1 000 €</span>
+          </button>
+        </div>
+
+        <!-- Onglets de vues & Import/Export -->
+        <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2">
+          <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+            <button type="button" id="tab-journal" onclick="switchView('journal')" class="px-3 py-1.5 rounded-md font-semibold bg-white text-zinc-900 shadow-xs transition">Journal complet</button>
+            <button type="button" id="tab-validated" onclick="switchView('validated')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">Setups validés ≥ 10/14</button>
+            <button type="button" id="tab-stats" onclick="switchView('stats')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">📊 Analyse &amp; Statistiques</button>
+            <button type="button" id="tab-propfirm" onclick="switchView('propfirm')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">💰 Prop Firm &amp; ROI</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="exportJournalJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition">
+              Exporter
+            </button>
+            <label class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
+              Importer
+              <input type="file" accept=".json" onchange="importJournalJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="openTradeModal()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition shadow-2xs">
+              + Nouveau trade / Revue
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRE DE KPIs DU JOURNAL (2 LIGNES DE 8 = 16 KPIs) -->
+    <section id="kpi-bar" class="space-y-2.5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Trades pris</div>
+          <div id="kpi-total" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            <span class="text-emerald-600">TP</span> • <span class="text-blue-600">BE</span> • <span class="text-rose-600">SL</span>
+          </div>
+          <div id="kpi-breakdown" class="mt-1 text-base font-extrabold font-mono text-zinc-900">
+            <span class="text-emerald-600">0</span> • <span class="text-blue-600">0</span> • <span class="text-rose-600">0</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Réussite</div>
+          <div id="kpi-winrate" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 %</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Résultat</div>
+          <div id="kpi-net-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Moyenne par trade</div>
+          <div id="kpi-avg-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire baisse</div>
+          <div id="kpi-max-dd" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R <span class="text-[10px] font-normal text-zinc-400">Max DD</span></div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Setups ≥ 10/14</div>
+          <div id="kpi-aplus-count" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 <span class="text-xs font-normal text-zinc-400">/ 0 pris</span></div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Résultat ≥ 10/14</div>
+          <div id="kpi-aplus-r" class="mt-1 text-lg font-extrabold font-mono text-emerald-600">0 R</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">RR Moyen Pris</div>
+          <div id="kpi-avg-rr" class="mt-1 text-base font-extrabold font-mono text-zinc-900">1:0,0</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gain Moyen</div>
+          <div id="kpi-avg-win" class="mt-1 text-base font-extrabold font-mono text-emerald-600">+0 R</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Facteur de Profit</div>
+          <div id="kpi-pf" class="mt-1 text-base font-extrabold font-mono text-zinc-900">0,00</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleure Série</div>
+          <div id="kpi-best-streak" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 TP</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Série</div>
+          <div id="kpi-worst-streak" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 SL</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Dernière Série</div>
+          <div id="kpi-cur-streak" class="mt-1 text-base font-extrabold font-mono text-zinc-900">—</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleur Mois</div>
+          <div id="kpi-best-month" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 R</div>
+        </div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Mois</div>
+          <div id="kpi-worst-month" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 R</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRE DE FILTRES -->
+    <section id="filters-bar" class="bg-white rounded-xl border border-zinc-200 p-3 flex flex-wrap items-end justify-between gap-3">
+      <div class="flex flex-wrap items-end gap-2.5">
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Année</label>
+          <select id="filter-year" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Toutes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Résultat</label>
+          <select id="filter-status" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-bold bg-white">
+            <option value="all">Tous</option>
+            <option value="TP" class="text-emerald-600 font-bold">TP</option>
+            <option value="SL" class="text-rose-600 font-bold">SL</option>
+            <option value="BE" class="text-blue-600 font-bold">BE</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Setup</label>
+          <select id="filter-setup" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Les 3 Setups</option>
+            <option value="1. Vwap Dev-2/3/4">1. Vwap Dev-2/3/4</option>
+            <option value="2. Scalp CVD-Abso">2. Scalp CVD-Abso</option>
+            <option value="3. ICT Model 2022">3. ICT Model 2022</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Score Qualité</label>
+          <select id="filter-score" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Tous les scores</option>
+            <option value="aplus">≥ 10/14 (Validés A+)</option>
+            <option value="low">&lt; 10/14 (Hors plan)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Sens</label>
+          <select id="filter-side" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Achats et ventes</option>
+            <option value="LONG">LONG</option>
+            <option value="SHORT">SHORT</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Actif</label>
+          <select id="filter-asset" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Tous</option>
+            <option value="NQ">NQ</option>
+            <option value="MNQ">MNQ</option>
+            <option value="ES">ES</option>
+            <option value="MES">MES</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Timeframe</label>
+          <select id="filter-tf" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Toutes TF</option>
+            <option value="S15">S15</option>
+            <option value="S30">S30</option>
+            <option value="200T">200T</option>
+            <option value="600T">600T</option>
+            <option value="M1">M1</option>
+            <option value="M2">M2</option>
+            <option value="M3">M3</option>
+            <option value="M5">M5</option>
+            <option value="M15">M15</option>
+            <option value="H1">H1</option>
+            <option value="H4">H4</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Killzone (NY)</label>
+          <select id="filter-kz" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
+            <option value="all">Toutes les sessions</option>
+            <option value="Asia">Asia (20:00–01:00)</option>
+            <option value="London">London (02:00–05:00)</option>
+            <option value="Pre Market">Pre Market (07:00–09:00)</option>
+            <option value="NY AM">NY AM (09:30–12:00)</option>
+            <option value="NY PM">NY PM (12:00–16:00)</option>
+            <option value="Hors KZ">Hors Killzone</option>
+          </select>
+        </div>
+        <button type="button" onclick="resetFilters()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-medium text-zinc-600 transition">
+          Tout afficher
+        </button>
+      </div>
+
+      <button type="button" onclick="clearAllTradesConfirm()" class="text-xs font-medium text-rose-600 hover:underline">
+        Vider le journal (partir vierge)
+      </button>
+    </section>
+
+    <!-- GRILLE PRINCIPALE : LISTE DES FICHES À GAUCHE + DÉTAIL À DROITE -->
+    <main id="main-journal-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="lg:col-span-4 bg-white rounded-xl border border-zinc-200 overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between">
+          <span id="trade-list-counter" class="text-xs font-bold text-zinc-700">0 fiche(s) (0 trades pris)</span>
+          <button type="button" onclick="openTradeModal()" class="px-2.5 py-1 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-700 transition">
+            + Ajouter
+          </button>
+        </div>
+        <div id="trade-list-container" class="divide-y divide-zinc-100 max-h-[820px] overflow-y-auto"></div>
+      </div>
+
+      <div id="trade-detail-container" class="lg:col-span-8 bg-white rounded-xl border border-zinc-200 p-6 min-h-[460px]"></div>
+    </main>
+
+    <!-- VUE STATISTIQUES & ANALYSE APPROFONDIE -->
+    <div id="stats-view-container" class="hidden space-y-5"></div>
+
+    <!-- VUE SUIVI PROP FIRM & ROI -->
+    <div id="propfirm-view-container" class="hidden space-y-5"></div>
+  </div>
+
+  <!-- MODAL : AJOUT / ÉDITION D'UN TRADE -->
+  <div id="trade-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto">
+      <div class="sticky top-0 z-10 px-6 py-4 border-b border-zinc-200 bg-white flex items-center justify-between">
+        <div>
+          <h2 id="trade-modal-title" class="text-base font-bold text-zinc-900">Nouvelle fiche de trade</h2>
+          <p class="text-xs text-zinc-500">Sélectionne le setup, note les 7 critères et colle ta capture graphique (Ctrl+V).</p>
+        </div>
+        <button type="button" onclick="closeTradeModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition">✕</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="edit-trade-id" value="" />
+
+        <!-- Ligne 1 : Contexte -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Portefeuille</label>
+            <select id="field-portfolio" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-semibold bg-white">
+              <option value="Prop Firm">Prop Firm</option>
+              <option value="Compte Propre">Compte Propre</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date (JJ/MM/AAAA)</label>
+            <input type="date" id="field-date" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Heure NY (EST)</label>
+            <input type="time" id="field-time" value="09:45" oninput="updateModalKillzoneBadge()" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Actif</label>
+            <select id="field-asset" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="NQ">NQ</option>
+              <option value="MNQ" selected>MNQ</option>
+              <option value="ES">ES</option>
+              <option value="MES">MES</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Timeframe</label>
+            <select id="field-tf" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-medium bg-white">
+              <option value="S15">S15</option>
+              <option value="S30">S30</option>
+              <option value="200T">200T</option>
+              <option value="600T" selected>600T</option>
+              <option value="M1">M1</option>
+              <option value="M2">M2</option>
+              <option value="M3">M3</option>
+              <option value="M5">M5</option>
+              <option value="M15">M15</option>
+              <option value="H1">H1</option>
+              <option value="H4">H4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Setup Principal</label>
+            <select id="field-setup" onchange="renderCriteriaGrid()" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="1. Vwap Dev-2/3/4">1. Vwap Dev-2/3/4</option>
+              <option value="2. Scalp CVD-Abso">2. Scalp CVD-Abso</option>
+              <option value="3. ICT Model 2022">3. ICT Model 2022</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Ligne 2 : Exécution & Résultat -->
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Sens</label>
+            <select id="field-side" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="LONG">LONG</option>
+              <option value="SHORT">SHORT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Type d'entrée</label>
+            <select id="field-entry-type" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-medium bg-white">
+              <option value="Market" selected>Market</option>
+              <option value="Limit">Limit</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Killzone NY</label>
+            <div id="field-killzone-badge" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-bold truncate">NY AM (09:30–12:00)</div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Statut / Résultat</label>
+            <select id="field-status" onchange="autoAdjustRFromStatus()" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="TP">TP (Gain)</option>
+              <option value="BE">BE (Break-Even)</option>
+              <option value="SL">SL (Perte)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Résultat Réel (R)</label>
+            <input type="number" step="0.1" id="field-result-r" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">PnL Net (€ / $)</label>
+            <input type="number" step="0.01" id="field-pnl-amount" placeholder="ex: 250" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-semibold" />
+          </div>
+        </div>
+
+        <!-- Ligne 3 : Prix Entrée / SL / TP -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white border border-zinc-200">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Point d'entrée</label>
+            <input type="number" step="0.01" id="field-entry-price" oninput="recalculateRRFromPrices()" placeholder="ex: 25728.25" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-1">Stop Loss (SL)</label>
+            <input type="number" step="0.01" id="field-sl-price" oninput="recalculateRRFromPrices()" placeholder="ex: 25715.00" class="w-full px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-mono font-semibold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">TP touché (Sortie)</label>
+            <input type="number" step="0.01" id="field-exit-price" oninput="recalculateRRFromPrices()" placeholder="ex: 25755.50" class="w-full px-3 py-1.5 rounded-lg border border-emerald-200 text-xs font-mono font-semibold" />
+          </div>
+        </div>
+
+        <!-- Ligne 4 : Grille des 7 critères -->
+        <div class="rounded-xl border border-zinc-200 overflow-hidden">
+          <div class="px-4 py-2 bg-zinc-900 text-white flex items-center justify-between text-xs">
+            <span id="criteria-setup-label" class="font-bold uppercase tracking-wider">Grille de qualité — 1. Vwap Dev-2/3/4</span>
+            <span id="criteria-total-badge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-mono font-extrabold">7 / 14 pts</span>
+          </div>
+          <div class="hidden md:grid md:grid-cols-12 gap-2 px-3 py-1 bg-zinc-50 border-b border-zinc-200 text-[10px] font-extrabold uppercase tracking-wider text-zinc-500">
+            <div class="md:col-span-3">Critère</div>
+            <div class="md:col-span-9 grid grid-cols-3 gap-2 text-center">
+              <div class="text-rose-600">0 pt</div>
+              <div class="text-amber-600">1 pt</div>
+              <div class="text-emerald-600">2 pts</div>
+            </div>
+          </div>
+          <div id="criteria-grid-body" class="divide-y divide-zinc-200"></div>
+        </div>
+
+        <!-- Ligne 5 : Capture graphique unique -->
+        <div class="rounded-xl border border-zinc-200 p-3.5 space-y-2.5 bg-zinc-50/50">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Capture graphique (Ctrl+V ou fichier image)</span>
+            <button type="button" id="ai-analyze-btn" onclick="analyzeScreenshotWithGemini()" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-2xs">
+              ✨ Analyser la capture (IA)
+            </button>
+          </div>
+          <div id="modal-screenshot-box" class="relative min-h-[110px] rounded-xl border-2 border-dashed border-zinc-300 bg-white flex flex-col items-center justify-center p-3 text-center"></div>
+        </div>
+
+        <!-- Ligne 6 : Notes -->
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Notes d'exécution &amp; Leçon</label>
+          <textarea id="field-notes" rows="2" placeholder="Contexte VWAP/CVD, réaction sur niveau, gestion BE/TP..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button type="button" onclick="closeTradeModal()" class="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Annuler</button>
+          <button type="button" onclick="saveTradeFromModal()" class="px-5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shadow-2xs">
+            Enregistrer la fiche
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : CALENDRIER ÉCONOMIQUE FOREXFACTORY -->
+  <div id="eco-calendar-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <h3 class="text-lg font-extrabold text-zinc-900">Calendrier économique</h3>
+          <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-xs font-mono font-semibold text-zinc-600">ForexFactory</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="fetchForexFactoryCalendar(true)" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition flex items-center gap-1.5">
+            <span>↻</span> Actualiser
+          </button>
+          <button type="button" onclick="closeEcoCalendarModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 transition">✕</button>
+        </div>
+      </div>
+
+      <div class="inline-flex rounded-full border border-zinc-200 bg-zinc-50 p-1 text-xs">
+        <button type="button" id="eco-tab-today" onclick="setEcoTab('today')" class="px-4 py-1.5 rounded-full font-bold bg-zinc-900 text-white transition">Aujourd'hui</button>
+        <button type="button" id="eco-tab-week" onclick="setEcoTab('week')" class="px-4 py-1.5 rounded-full font-semibold text-zinc-600 hover:text-zinc-900 transition">Semaine</button>
+        <button type="button" id="eco-tab-history" onclick="setEcoTab('history')" class="px-4 py-1.5 rounded-full font-semibold text-zinc-600 hover:text-zinc-900 transition">Historique</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="eco-imp-High" onclick="toggleEcoImpact('High')" class="px-3 py-1 rounded-full border border-zinc-900 bg-white text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Élevé
+        </button>
+        <button type="button" id="eco-imp-Medium" onclick="toggleEcoImpact('Medium')" class="px-3 py-1 rounded-full border border-zinc-900 bg-white text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Moyen
+        </button>
+        <button type="button" id="eco-imp-Low" onclick="toggleEcoImpact('Low')" class="px-3 py-1 rounded-full border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-400 flex items-center gap-1.5 transition">
+          <span class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span> Faible
+        </button>
+
+        <select id="eco-currency-filter" onchange="renderEcoEventsList()" class="px-3 py-1 rounded-lg border border-zinc-200 bg-white text-xs font-bold text-zinc-800">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="ALL">Toutes devises</option>
+        </select>
+
+        <button type="button" onclick="resetEcoFilters()" class="text-xs font-semibold text-zinc-500 hover:text-zinc-900 ml-1">
+          Réinitialiser
+        </button>
+      </div>
+
+      <div id="eco-events-list" class="max-h-80 overflow-y-auto divide-y divide-zinc-100 border border-zinc-200 rounded-xl text-xs">
+        <div class="p-10 text-center text-zinc-400">Récupération des annonces économiques en cours...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : GESTION DU CAPITAL COMPTE PROPRE + DÉPÔTS & RETRAITS -->
+  <div id="capital-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-900">⚙ Capital Compte Propre, Dépôts &amp; Retraits</h3>
+          <p class="text-xs text-zinc-500">Suis ton capital initial, tes apports, tes retraits et ton solde actuel.</p>
+        </div>
+        <button type="button" onclick="closeCapitalModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Capital initial</label>
+          <input type="number" id="input-initial-capital" value="1000" oninput="refreshCapitalPreview()" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Devise</label>
+          <select id="input-personal-currency" onchange="refreshCapitalPreview()" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+            <option value="€">€ EUR</option>
+            <option value="$">$ USD</option>
+          </select>
+        </div>
+        <div class="flex flex-col justify-center">
+          <span class="text-[10px] font-bold uppercase text-zinc-400">Solde Actuel Estimé</span>
+          <span id="capital-current-balance-preview" class="text-sm font-extrabold font-mono text-indigo-600">1 000 €</span>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-600">Enregistrer un mouvement (Dépôt / Retrait)</div>
+        <div class="grid grid-cols-12 gap-2">
+          <select id="flow-type" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+            <option value="deposit">+ Dépôt</option>
+            <option value="withdraw">- Retrait</option>
+          </select>
+          <input type="date" id="flow-date" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono" />
+          <input type="number" step="0.01" id="flow-amount" placeholder="Montant" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
+          <button type="button" onclick="addCapitalFlow()" class="col-span-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            + Ajouter
+          </button>
+          <input type="text" id="flow-note" placeholder="Note optionnelle (ex: Virement bancaire, Retrait gains mensuels...)" class="col-span-12 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs" />
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Historique des dépôts &amp; retraits</div>
+        <div id="capital-flows-list" class="max-h-44 overflow-y-auto divide-y divide-zinc-100 border border-zinc-200 rounded-xl text-xs"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+        <button type="button" onclick="closeCapitalModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Fermer</button>
+        <button type="button" onclick="saveCapitalSettings()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : AJOUTER UN CHALLENGE / COMPTE PROP FIRM -->
+  <div id="prop-account-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <h3 id="prop-modal-title" class="text-base font-bold text-zinc-900">Nouveau Challenge Prop Firm</h3>
+        <button type="button" onclick="closePropAccountModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/70 transition">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="prop-edit-id" value="" />
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1.5">Modèle rapide (50K)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="applyPropPreset('Topstep 50K')" class="px-2.5 py-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-semibold text-zinc-800 transition text-center">Topstep 50K</button>
+            <button type="button" onclick="applyPropPreset('Lucid Flex 50K')" class="px-2.5 py-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-semibold text-zinc-800 transition text-center">Lucid Flex 50K</button>
+            <button type="button" onclick="applyPropPreset('MyFundedFutures 50K')" class="px-2.5 py-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-semibold text-zinc-800 transition text-center">MFFU 50K</button>
+            <button type="button" onclick="applyPropPreset('FTMO 50K')" class="px-2.5 py-2 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-semibold text-zinc-800 transition text-center">FTMO 50K</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Prop Firm / Programme</label>
+            <input type="text" id="prop-firm-name" placeholder="ex: Topstep 50K" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Identifiant / Libellé du compte</label>
+            <input type="text" id="prop-account-label" placeholder="ex: TS-50K #1 ou XFA-02" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono text-zinc-900" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date d'achat (JJ/MM/AAAA)</label>
+            <input type="date" id="prop-purchase-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Coût</label>
+            <input type="number" step="0.01" id="prop-cost" placeholder="102" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-semibold text-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
+            <select id="prop-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Statut actuel du compte</label>
+          <select id="prop-status" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
+            <option value="eval">🟡 En Évaluation</option>
+            <option value="funded">🟢 Funded / XFA (Actif)</option>
+            <option value="blown">🔴 Cramé / Échoué</option>
+          </select>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
+          <button type="button" onclick="closePropAccountModal()" class="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Annuler</button>
+          <button type="button" onclick="savePropAccount()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">Enregistrer le compte</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : ENREGISTRER UN PAYOUT + CERTIFICAT -->
+  <div id="prop-payout-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-emerald-50/70">
+        <div>
+          <h3 class="text-base font-bold text-emerald-950">💸 Enregistrer un Payout &amp; Certificat</h3>
+          <p id="payout-modal-subtitle" class="text-xs text-emerald-700">Compte : Topstep 50K</p>
+        </div>
+        <button type="button" onclick="closePropPayoutModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/70 transition">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <input type="hidden" id="payout-account-id" value="" />
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date du Payout (JJ/MM/AAAA)</label>
+            <input type="date" id="payout-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Montant Net Reçu</label>
+            <input type="number" step="0.01" id="payout-amount" placeholder="1200" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold text-emerald-700" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
+            <select id="payout-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-800">🏆 Certificat de Payout (Image, PDF ou Lien)</span>
+            <label class="px-2.5 py-1 rounded-md bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 cursor-pointer transition">
+              Importer fichier
+              <input type="file" id="payout-cert-file" accept="image/*,.pdf" onchange="handlePayoutCertFile(event)" class="hidden" />
+            </label>
+          </div>
+          <input type="text" id="payout-cert-url" placeholder="Colle ici le lien du certificat (https://...) ou importe un fichier ci-dessus" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-800" />
+          <div id="payout-cert-preview" class="hidden flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-emerald-200 text-xs">
+            <span id="payout-cert-filename" class="font-medium text-emerald-800 truncate">Certificat joint</span>
+            <button type="button" onclick="clearPayoutCert()" class="text-rose-600 hover:underline font-semibold ml-2">Retirer</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Note / Méthode (Rise, Wise, Virement...)</label>
+          <input type="text" id="payout-note" placeholder="ex: Payout #1 via Rise • 90% split" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-700" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
+          <button type="button" onclick="closePropPayoutModal()" class="px-4 py-2 rounded-lg border border-zinc-300 bg-white text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Annuler</button>
+          <button type="button" onclick="savePropPayout()" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Valider le Payout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : CLÉ API GEMINI -->
+  <div id="apikey-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-zinc-900">✨ Clé API Google Gemini</h3>
+        <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+      <p class="text-xs text-zinc-500">Utilisée pour lire automatiquement tes captures d'écran (actif, sens, prix d'entrée/SL/TP et pré-notation des 7 critères). Détecte automatiquement les modèles actifs sur ton compte (<code>AIza...</code> ou <code>AQ....</code>).</p>
+      <input type="text" id="input-gemini-key" placeholder="AIzaSy... ou AQ.Ab8..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Fermer</button>
+        <button type="button" onclick="saveGeminiApiKey()" class="px-4 py-2 rounded-lg bg-amber-500 text-white text-xs font-bold">Sauvegarder la clé</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : CONFIGURATION GOOGLE DRIVE -->
+  <div id="gdrive-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-zinc-900">☁️ Synchronisation Google Drive</h3>
+        <button type="button" onclick="closeGdriveModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+        <div class="text-xs font-bold text-emerald-900">Option 1 — Dossier Google Drive Desktop (Sans Client ID)</div>
+        <p class="text-[11px] text-emerald-800 leading-relaxed">
+          Lie directement un fichier <code>lrx_trading_journal.json</code> dans ton dossier Google Drive sur ton PC : chaque modification sera enregistrée automatiquement dedans.
+        </p>
+        <div class="flex gap-2">
+          <button type="button" onclick="linkLocalDriveFile('open')" class="flex-1 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">📂 Ouvrir fichier existant</button>
+          <button type="button" onclick="linkLocalDriveFile('save')" class="flex-1 px-3 py-1.5 rounded-lg border border-emerald-600 bg-white text-emerald-800 text-xs font-bold hover:bg-emerald-50">💾 Créer fichier lié</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-1">
+        <div class="text-xs font-bold text-zinc-800">Option 2 — API Google Drive Web (OAuth 2.0)</div>
+        <label class="block text-[10px] font-bold uppercase text-zinc-500">Google OAuth Client ID</label>
+        <input type="text" id="input-gdrive-client-id" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
+      </div>
+
+      <div id="gdrive-connected-actions" class="hidden pt-2 border-t border-zinc-100 flex flex-wrap gap-2">
+        <button type="button" onclick="syncToGoogleDrive(true)" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">⬆ Envoyer vers Drive</button>
+        <button type="button" onclick="loadFromGoogleDrive(true)" class="flex-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">⬇ Charger depuis Drive</button>
+      </div>
+
+      <div id="gdrive-linked-file-actions" class="hidden pt-2 border-t border-zinc-100 flex flex-wrap gap-2">
+        <button type="button" onclick="reloadFromLinkedFile()" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">↻ Recharger le fichier lié</button>
+        <button type="button" onclick="exportJournalJSON()" class="flex-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:bg-zinc-50">⬇ Télécharger copie JSON</button>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeGdriveModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Fermer</button>
+        <button type="button" onclick="saveGdriveClientId()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Enregistrer Client ID</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : MODIFIER TITRE & RÈGLES DE L'EN-TÊTE -->
+  <div id="header-settings-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-zinc-900">✏️ Titre &amp; Règles du Journal</h3>
+        <button type="button" onclick="closeHeaderSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Badge Titre</label>
+          <input type="text" id="input-header-title" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Sous-titre / Modèle</label>
+          <input type="text" id="input-header-subtitle" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Règles clés de session</label>
+          <textarea id="input-header-rules" rows="3" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeHeaderSettingsModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Annuler</button>
+        <button type="button" onclick="saveHeaderSettings()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : ZOOM PLEIN ÉCRAN SUR UNE CAPTURE -->
+  <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[80] hidden bg-zinc-950/90 flex items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightbox-img" src="" alt="Capture agrandie" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl border border-zinc-700" />
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, ÉTAT GLOBAL & PERSISTANCE
+    // =========================================================================
+    const STORAGE_KEY = 'lrx_trading_journal_v4';
+    const API_KEY_STORAGE = 'lrx_gemini_api_key';
+    const GDRIVE_CLIENT_ID_STORAGE = 'lrx_gdrive_client_id';
+    const GDRIVE_FILE_NAME = 'lrx_trading_journal.json';
+    const DEFAULT_GEMINI_API_KEY = '';
+
+    const SETUP_CRITERIA = {
+      '1. Vwap Dev-2/3/4': [
+        { name: '1. Zone (Extrêmes Daily)', p0: 'Milieu / hors zone', p1: 'Zone secondaire (Dev-2 / VAH-VAL)', p2: 'Extrême Daily (Dev-3/4, LVN, POC)' },
+        { name: '2. Contexte Weekly', p0: 'Contre niveau Weekly majeur', p1: 'Neutre / entre niveaux W', p2: 'Conforté par W-VWAP / W-Dev' },
+        { name: '3. Arrivée', p0: 'Grattage / rampe lente', p1: 'Arrivée modérée', p2: 'Impulsion franche sur zone' },
+        { name: '4. Div CVD', p0: 'Absente / flux contraire', p1: 'Divergence CVD légère', p2: 'Divergence CVD claire (UE/DE/UA/DA)' },
+        { name: '5. Abso / Big Trades / VPOC', p0: 'Aucun signal micro', p1: 'Absorption partielle', p2: 'Abso + Big Trade piégé + VPOC mèche' },
+        { name: '6. Risque (SL)', p0: 'SL large / mal placé', p1: 'SL acceptable', p2: 'SL serré protégé derrière extrême' },
+        { name: '7. Cible (TP)', p0: 'Pas de cible / gourmande', p1: 'Cible intermédiaire', p2: 'TP propre (POC, VWAP, LVN)' }
+      ],
+      '2. Scalp CVD-Abso': [
+        { name: '1. Zone valide', p0: 'Milieu de range', p1: 'Borne secondaire', p2: 'Dev-2/3/4, LVN, VAH/VAL, Single Print' },
+        { name: '2. Clarté Div CVD', p0: 'Minuscule', p1: 'Moyenne', p2: 'UE/DE/UA/DA nette sans zoomer' },
+        { name: '3. Absorption', p0: 'Absente', p1: 'Légère', p2: 'POC bougie / gros prints bloqués' },
+        { name: '4. Big Trades / VPOC', p0: 'Flux contraire', p1: 'Neutre', p2: 'Big Trade piégé + VPOC bout de mèche' },
+        { name: '5. Exécution', p0: 'En retard', p1: 'Correcte', p2: 'Rejet immédiat / cassure micro' },
+        { name: '6. Risque (SL)', p0: 'Large', p1: 'Acceptable', p2: 'Court juste derrière l\'extrême' },
+        { name: '7. Cible rapide', p0: 'Gourmande', p1: 'Correcte', p2: 'LVN / POC proche / VWAP' }
+      ],
+      '3. ICT Model 2022': [
+        { name: '1. Biais HTF & Narrative', p0: 'Contre flux Daily / H4', p1: 'Range / biais neutre', p2: 'Aligné biais Daily + H4' },
+        { name: '2. Timing & Killzone', p0: 'Hors Killzone', p1: 'Début ou fin de session', p2: 'Pleine Killzone (London / NY AM)' },
+        { name: '3. Liquidity Sweep', p0: 'Aucune prise de liquidité', p1: 'Sweep interne mineur', p2: 'Sweep net (PDH/PDL, Session, Swing)' },
+        { name: '4. Displacement & MSS', p0: 'Cassure molle sans FVG', p1: 'MSS simple sans énergie', p2: 'MSS fort + Displacement franc' },
+        { name: '5. Zone d\'entrée (FVG / OTE)', p0: 'Entrée en poursuite / FOMO', p1: 'FVG secondaire / 50%', p2: 'FVG propre + OTE (62–79%)' },
+        { name: '6. Risque (SL structurel)', p0: 'SL arbitraire / exposé', p1: 'SL acceptable', p2: 'SL protégé derrière swing / FVG' },
+        { name: '7. Draw on Liquidity (DOL)', p0: 'Pas de cible claire', p1: 'Cible proche (R:R < 1:2)', p2: 'DOL opposé net (R:R ≥ 1:2)' }
+      ]
+    };
+
+    const PROP_PRESETS = {
+      'Topstep 50K': { firm: 'Topstep 50K', cost: 102, currency: 'USD', status: 'eval' },
+      'Lucid Flex 50K': { firm: 'Lucid Flex 50K', cost: 119, currency: 'USD', status: 'eval' },
+      'MyFundedFutures 50K': { firm: 'MyFundedFutures 50K', cost: 97, currency: 'USD', status: 'eval' },
+      'FTMO 50K': { firm: 'FTMO 50K', cost: 345, currency: 'EUR', status: 'eval' }
+    };
+
+    let trades = [];
+    let selectedTradeId = null;
+    let currentView = 'journal';
+    let portfolioFilter = 'all';
+    let journalTitle = 'L-RX JOURNAL';
+    let journalSubtitle = 'Orderflow (VWAP / CVD) & ICT Model 2022';
+    let journalRules = "Seuil qualité ≥ 10/14 pts • Max 2 pertes/session • Pas d'entrée sur grattage VWAP Dev-3/4 • BE à 0,5R ou structure • Décisions Sessions Londres & NY (14h–18h Paris).";
+    let personalCapital = 1000;
+    let personalCurrency = '€';
+    let capitalFlows = [];
+    let ecoEvents = [];
+    let ecoTab = 'today';
+    let ecoImpacts = { High: true, Medium: true, Low: false };
+
+    let propFirmAccounts = [];
+    let propUsdToEurRate = 0.92;
+    let propFirmFilter = 'all';
+    let propStatusFilter = 'all';
+    let propChartGroupBy = 'month';
+    let propSelectedMonthFilter = 'all';
+    let tempPayoutCertData = '';
+    let tempPayoutCertName = '';
+    let selectedShowcasePayoutId = null;
+
+    let tempScores = [1, 1, 1, 1, 1, 1, 1];
+    let tempScreenshot = '';
+
+    let gdriveAccessToken = null;
+    let gdriveFileId = null;
+    let linkedFileHandle = null;
+    let memoryGeminiApiKey = DEFAULT_GEMINI_API_KEY;
+    let discoveredGeminiModelsCache = null;
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        error: 'bg-rose-700 text-white border-rose-600',
+        info: 'bg-zinc-900 text-white border-zinc-700'
+      };
+      el.className = `px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatNumberFR(num, decimals = 1) {
+      if (typeof num !== 'number' || Number.isNaN(num)) return '0';
+      return num.toFixed(decimals).replace('.', ',');
+    }
+
+    function formatSignedR(num) {
+      const val = Number(num || 0);
+      const sign = val > 0 ? '+' : '';
+      return `${sign}${formatNumberFR(val, 2)} R`;
+    }
+
+    // Formatage standard français DD/MM/AAAA pour toutes les dates courtes
+    function formatDateFR(dateStr) {
+      if (!dateStr) return '—';
+      const clean = String(dateStr).trim().slice(0, 10);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
+        const [y, m, d] = clean.split('-');
+        return `${d}/${m}/${y}`;
+      }
+      return clean;
+    }
+
+    function formatFullDateFR(dateStr) {
+      if (!dateStr) return 'Date non renseignée';
+      const clean = String(dateStr).trim().slice(0, 10);
+      const d = new Date(clean + 'T12:00:00');
+      if (Number.isNaN(d.getTime())) return formatDateFR(clean);
+      const dayName = d.toLocaleDateString('fr-FR', { weekday: 'long' });
+      const capDay = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+      return `${capDay} ${formatDateFR(clean)}`;
+    }
+
+    function formatShortDayFR(dateStr) {
+      if (!dateStr) return { dayName: '', dayMonth: '' };
+      const clean = String(dateStr).trim().slice(0, 10);
+      const d = new Date(clean + 'T12:00:00');
+      if (Number.isNaN(d.getTime())) return { dayName: '', dayMonth: formatDateFR(clean) };
+      const dayName = d.toLocaleDateString('fr-FR', { weekday: 'short' });
+      return { dayName, dayMonth: formatDateFR(clean) };
+    }
+
+    function detectKillzoneNY(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 'Hors KZ';
+      const [hh, mm] = timeStr.split(':').map(Number);
+      const mins = hh * 60 + (mm || 0);
+      if (mins >= 20 * 60 || mins < 1 * 60) return 'Asia';
+      if (mins >= 2 * 60 && mins < 5 * 60) return 'London';
+      if (mins >= 7 * 60 && mins < 9 * 60) return 'Pre Market';
+      if (mins >= 9 * 60 + 30 && mins < 12 * 60) return 'NY AM';
+      if (mins >= 12 * 60 && mins < 16 * 60) return 'NY PM';
+      return 'Hors KZ';
+    }
+
+    function getTradeScore(trade) {
+      if (!Array.isArray(trade.scores)) return 0;
+      return trade.scores.reduce((acc, v) => acc + (Number(v) || 0), 0);
+    }
+
+    function getPrimaryScreenshot(trade) {
+      if (trade.screenshot && typeof trade.screenshot === 'string') return trade.screenshot;
+      if (Array.isArray(trade.screenshots)) {
+        return trade.screenshots.find((s) => Boolean(s)) || '';
+      }
+      return '';
+    }
+
+    // =========================================================================
+    // CLÉ API GEMINI (AIza... & AQ....) & PERSISTANCE LOCALE + URL
+    // =========================================================================
+    function isValidGeminiKeyFormat(val) {
+      const clean = (val || '').trim();
+      return /^(AIza|AQ\.)[0-9A-Za-z_.-]{15,}$/.test(clean);
+    }
+
+    function syncApiKeyToUrl(val) {
+      try {
+        const cleanVal = (val || '').trim();
+        if (isValidGeminiKeyFormat(cleanVal)) {
+          history.replaceState(null, '', '#apikey=' + encodeURIComponent(cleanVal));
+        } else if ((window.location.hash || '').includes('apikey=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      } catch (e) {}
+    }
+
+    function getStoredGeminiApiKey() {
+      if (isValidGeminiKeyFormat(memoryGeminiApiKey)) {
+        memoryGeminiApiKey = memoryGeminiApiKey.trim();
+        updateApiKeyBadgeUI();
+        return memoryGeminiApiKey;
+      }
+      try {
+        const hashRaw = decodeURIComponent(window.location.hash || '');
+        const hashMatch = hashRaw.match(/apikey=((?:AIza|AQ\.)[0-9A-Za-z_.-]{15,})/);
+        if (hashMatch && hashMatch[1]) {
+          memoryGeminiApiKey = hashMatch[1].trim();
+          try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
+          updateApiKeyBadgeUI();
+          return memoryGeminiApiKey;
+        }
+      } catch (e) {}
+      try {
+        const nameMatch = (window.name || '').match(/LRX_GEMINI_KEY:((?:AIza|AQ\.)[0-9A-Za-z_.-]{15,})/);
+        if (nameMatch && nameMatch[1]) {
+          memoryGeminiApiKey = nameMatch[1].trim();
+          try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
+          syncApiKeyToUrl(memoryGeminiApiKey);
+          updateApiKeyBadgeUI();
+          return memoryGeminiApiKey;
+        }
+      } catch (e) {}
+      try {
+        const direct = localStorage.getItem(API_KEY_STORAGE) || sessionStorage.getItem(API_KEY_STORAGE);
+        if (isValidGeminiKeyFormat(direct)) {
+          memoryGeminiApiKey = direct.trim();
+          syncApiKeyToUrl(memoryGeminiApiKey);
+          updateApiKeyBadgeUI();
+          return memoryGeminiApiKey;
+        }
+        for (const k of Object.keys(localStorage)) {
+          const raw = localStorage.getItem(k) || '';
+          const match = raw.match(/(?:AIza|AQ\.)[0-9A-Za-z_.-]{15,}/);
+          if (match) {
+            memoryGeminiApiKey = match[0].trim();
+            try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
+            syncApiKeyToUrl(memoryGeminiApiKey);
+            updateApiKeyBadgeUI();
+            return memoryGeminiApiKey;
+          }
+        }
+      } catch (e) {}
+      if (isValidGeminiKeyFormat(DEFAULT_GEMINI_API_KEY)) {
+        memoryGeminiApiKey = DEFAULT_GEMINI_API_KEY.trim();
+        updateApiKeyBadgeUI();
+        return memoryGeminiApiKey;
+      }
+      updateApiKeyBadgeUI();
+      return '';
+    }
+
+    function updateApiKeyBadgeUI() {
+      const badge = document.getElementById('apikey-active-badge');
+      if (!badge) return;
+      let hasKey = isValidGeminiKeyFormat(memoryGeminiApiKey);
+      if (!hasKey) {
+        try {
+          const hashDecoded = decodeURIComponent(window.location.hash || '');
+          hasKey = Boolean(
+            /apikey=(?:AIza|AQ\.)/.test(hashDecoded) ||
+            /LRX_GEMINI_KEY:(?:AIza|AQ\.)/.test(window.name || '') ||
+            isValidGeminiKeyFormat(localStorage.getItem(API_KEY_STORAGE)) ||
+            isValidGeminiKeyFormat(sessionStorage.getItem(API_KEY_STORAGE))
+          );
+        } catch (e) {}
+      }
+      badge.classList.toggle('hidden', !hasKey);
+    }
+
+    function saveGeminiApiKey() {
+      const inp = document.getElementById('input-gemini-key');
+      const val = (inp ? inp.value : '').trim();
+
+      if (val && !isValidGeminiKeyFormat(val)) {
+        showToast('Format de clé non reconnu (attendu : "AIza..." ou "AQ....").', 'error');
+        return;
+      }
+
+      memoryGeminiApiKey = val;
+      discoveredGeminiModelsCache = null;
+
+      let persisted = false;
+      try { localStorage.setItem(API_KEY_STORAGE, val); persisted = true; } catch (e) {}
+      try { sessionStorage.setItem(API_KEY_STORAGE, val); persisted = true; } catch (e) {}
+      try {
+        const cleanedName = (window.name || '').replace(/\|?LRX_GEMINI_KEY:(?:AIza|AQ\.)[0-9A-Za-z_.-]+/g, '');
+        window.name = val ? `${cleanedName}${cleanedName ? '|' : ''}LRX_GEMINI_KEY:${val}` : cleanedName;
+        persisted = true;
+      } catch (e) {}
+      syncApiKeyToUrl(val);
+
+      saveToStorage();
+      updateApiKeyBadgeUI();
+      closeApiKeyModal();
+      if (!val) {
+        showToast('Clé API effacée.', 'info');
+      } else if (persisted) {
+        showToast('Clé API Gemini enregistrée (stockage + URL + sauvegarde JSON) !', 'success');
+      } else {
+        showToast('Clé API activée pour cette session !', 'success');
+      }
+    }
+
+    function openApiKeyModal() {
+      const modal = document.getElementById('apikey-modal');
+      const inp = document.getElementById('input-gemini-key');
+      if (inp) inp.value = getStoredGeminiApiKey();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      const modal = document.getElementById('apikey-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function buildPayload() {
+      const apiKey = getStoredGeminiApiKey();
+      return {
+        version: 4,
+        updatedAt: new Date().toISOString(),
+        journalTitle,
+        journalSubtitle,
+        journalRules,
+        personalCapital,
+        personalCurrency,
+        capitalFlows,
+        propFirmAccounts,
+        propUsdToEurRate,
+        geminiApiKey: apiKey || undefined,
+        trades
+      };
+    }
+
+    function applyPayload(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data.trades)) trades = data.trades;
+      if (typeof data.journalTitle === 'string' && data.journalTitle.trim()) journalTitle = data.journalTitle.trim();
+      if (typeof data.journalSubtitle === 'string' && data.journalSubtitle.trim()) journalSubtitle = data.journalSubtitle.trim();
+      if (typeof data.journalRules === 'string') journalRules = data.journalRules;
+      if (typeof data.personalCapital === 'number' && !Number.isNaN(data.personalCapital)) personalCapital = data.personalCapital;
+      if (typeof data.personalCurrency === 'string') personalCurrency = data.personalCurrency;
+      if (Array.isArray(data.capitalFlows)) capitalFlows = data.capitalFlows;
+      if (Array.isArray(data.propFirmAccounts)) propFirmAccounts = data.propFirmAccounts;
+      if (typeof data.propUsdToEurRate === 'number' && data.propUsdToEurRate > 0) propUsdToEurRate = data.propUsdToEurRate;
+
+      if (typeof data.geminiApiKey === 'string' && isValidGeminiKeyFormat(data.geminiApiKey)) {
+        memoryGeminiApiKey = data.geminiApiKey.trim();
+        try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
+        try { sessionStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
+        try {
+          const cleanedName = (window.name || '').replace(/\|?LRX_GEMINI_KEY:(?:AIza|AQ\.)[0-9A-Za-z_.-]+/g, '');
+          window.name = `${cleanedName}${cleanedName ? '|' : ''}LRX_GEMINI_KEY:${memoryGeminiApiKey}`;
+        } catch (e) {}
+        syncApiKeyToUrl(memoryGeminiApiKey);
+      }
+      updateApiKeyBadgeUI();
+    }
+
+    function saveToStorage(skipLinkedFile = false) {
+      try {
+        const payload = buildPayload();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (!skipLinkedFile && linkedFileHandle) {
+          writeLinkedFile(payload).catch(() => {});
+        }
+      } catch (e) {
+        console.warn('Erreur sauvegarde localStorage:', e);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          applyPayload(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.warn('Erreur lecture localStorage:', e);
+      }
+      getStoredGeminiApiKey();
+    }
+
+    function exportJournalJSON() {
+      const payload = buildPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `lrx_journal_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée (inclut trades, Prop Firm & clé IA).', 'success');
+    }
+
+    function importJournalJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          applyPayload(parsed);
+          saveToStorage(true);
+          selectedTradeId = trades[0] ? trades[0].id : null;
+          renderAll();
+          showToast(`Journal importé (${trades.length} trade(s)).`, 'success');
+        } catch (err) {
+          showToast('Fichier JSON invalide.', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // FICHIER LIÉ LOCAL / GOOGLE DRIVE DESKTOP & OAUTH
+    // =========================================================================
+    function updateSyncStatusUI() {
+      const dot = document.getElementById('sync-status-dot');
+      const txt = document.getElementById('sync-status-text');
+      const reloadBtn = document.getElementById('gdrive-reload-btn');
+      const linkedBox = document.getElementById('gdrive-linked-file-actions');
+      const oauthBox = document.getElementById('gdrive-connected-actions');
+
+      if (linkedFileHandle) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (txt) txt.textContent = `Fichier Drive Lié (${linkedFileHandle.name})`;
+        if (reloadBtn) reloadBtn.classList.remove('hidden');
+        if (linkedBox) linkedBox.classList.remove('hidden');
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        if (txt) txt.textContent = 'Mode Local';
+        if (reloadBtn) reloadBtn.classList.add('hidden');
+        if (linkedBox) linkedBox.classList.add('hidden');
+      }
+
+      if (oauthBox) {
+        oauthBox.classList.toggle('hidden', !gdriveAccessToken);
+      }
+    }
+
+    async function writeLinkedFile(payload) {
+      if (!linkedFileHandle || typeof linkedFileHandle.createWritable !== 'function') return;
+      const writable = await linkedFileHandle.createWritable();
+      await writable.write(JSON.stringify(payload, null, 2));
+      await writable.close();
+    }
+
+    async function linkLocalDriveFile(mode = 'open') {
+      if (typeof window.showOpenFilePicker !== 'function' && typeof window.showSaveFilePicker !== 'function') {
+        showToast('Utilise Chrome ou Edge pour lier directement un fichier local.', 'info');
+        return;
+      }
+      try {
+        if (mode === 'save' && typeof window.showSaveFilePicker === 'function') {
+          linkedFileHandle = await window.showSaveFilePicker({
+            suggestedName: GDRIVE_FILE_NAME,
+            types: [{ description: 'Fichier JSON Journal', accept: { 'application/json': ['.json'] } }]
+          });
+          await writeLinkedFile(buildPayload());
+          updateSyncStatusUI();
+          closeGdriveModal();
+          showToast(`Fichier lié créé (${linkedFileHandle.name}) !`, 'success');
+        } else if (typeof window.showOpenFilePicker === 'function') {
+          const [handle] = await window.showOpenFilePicker({
+            multiple: false,
+            types: [{ description: 'Fichier JSON Journal', accept: { 'application/json': ['.json'] } }]
+          });
+          if (!handle) return;
+          linkedFileHandle = handle;
+          const file = await handle.getFile();
+          const text = await file.text();
+          if (text.trim()) {
+            applyPayload(JSON.parse(text));
+            saveToStorage(true);
+            selectedTradeId = trades[0] ? trades[0].id : null;
+            renderAll();
+          }
+          updateSyncStatusUI();
+          closeGdriveModal();
+          showToast(`Fichier lié chargé (${handle.name}) !`, 'success');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Impossible de lier le fichier sélectionné.', 'error');
+        }
+      }
+    }
+
+    async function reloadFromLinkedFile() {
+      if (!linkedFileHandle) return;
+      try {
+        const file = await linkedFileHandle.getFile();
+        const text = await file.text();
+        applyPayload(JSON.parse(text));
+        saveToStorage(true);
+        selectedTradeId = trades[0] ? trades[0].id : null;
+        renderAll();
+        showToast(`Rechargé depuis ${linkedFileHandle.name} (${trades.length} trade(s)).`, 'success');
+      } catch (err) {
+        showToast('Erreur lors de la relecture du fichier lié.', 'error');
+      }
+    }
+
+    function handleGoogleDriveAuth(openSettingsOnly = false) {
+      const modal = document.getElementById('gdrive-modal');
+      const cidInput = document.getElementById('input-gdrive-client-id');
+      let savedCid = '';
+      try { savedCid = localStorage.getItem(GDRIVE_CLIENT_ID_STORAGE) || ''; } catch (e) {}
+      if (cidInput && !cidInput.value) cidInput.value = savedCid;
+      updateSyncStatusUI();
+      if (modal) modal.classList.remove('hidden');
+
+      if (!openSettingsOnly && savedCid && window.google && window.google.accounts && window.google.accounts.oauth2) {
+        try {
+          const tokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: savedCid,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: async (tokenResponse) => {
+              if (tokenResponse && tokenResponse.access_token) {
+                gdriveAccessToken = tokenResponse.access_token;
+                updateSyncStatusUI();
+                showToast('Connecté à Google Drive (OAuth) !', 'success');
+              }
+            }
+          });
+          tokenClient.requestAccessToken({ prompt: '' });
+        } catch (e) {}
+      }
+    }
+
+    function closeGdriveModal() {
+      const modal = document.getElementById('gdrive-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveGdriveClientId() {
+      const inp = document.getElementById('input-gdrive-client-id');
+      const cid = (inp ? inp.value : '').trim();
+      try { localStorage.setItem(GDRIVE_CLIENT_ID_STORAGE, cid); } catch (e) {}
+      closeGdriveModal();
+      showToast('Client ID Google Drive enregistré.', 'success');
+    }
+
+    async function syncToGoogleDrive(showFeedback = true) {
+      if (!gdriveAccessToken) {
+        if (showFeedback) showToast('Connecte-toi d\'abord via OAuth ou lie un fichier local.', 'info');
+        return;
+      }
+      try {
+        const content = JSON.stringify(buildPayload(), null, 2);
+        const metadata = { name: GDRIVE_FILE_NAME, mimeType: 'application/json' };
+        const boundary = 'lrx_boundary_98765';
+        const body =
+          `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+          `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+
+        const url = gdriveFileId
+          ? `https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=multipart`
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        const method = gdriveFileId ? 'PATCH' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            Authorization: `Bearer ${gdriveAccessToken}`,
+            'Content-Type': `multipart/related; boundary=${boundary}`
+          },
+          body
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        if (json.id) gdriveFileId = json.id;
+        if (showFeedback) showToast('Sauvegardé sur Google Drive !', 'success');
+      } catch (err) {
+        if (showFeedback) showToast('Échec de l\'envoi vers Google Drive.', 'error');
+      }
+    }
+
+    async function loadFromGoogleDrive(showFeedback = true) {
+      if (!gdriveAccessToken) {
+        if (showFeedback) showToast('Connecte-toi d\'abord via OAuth.', 'info');
+        return;
+      }
+      try {
+        const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
+        const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+          headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+        });
+        if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
+        const listData = await listRes.json();
+        const file = listData.files && listData.files[0];
+        if (!file) {
+          if (showFeedback) showToast('Aucun fichier journal trouvé sur Drive.', 'info');
+          return;
+        }
+        gdriveFileId = file.id;
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+        });
+        if (!fileRes.ok) throw new Error('HTTP ' + fileRes.status);
+        const data = await fileRes.json();
+        applyPayload(data);
+        saveToStorage(true);
+        selectedTradeId = trades[0] ? trades[0].id : null;
+        renderAll();
+        if (showFeedback) showToast('Journal chargé depuis Google Drive !', 'success');
+      } catch (err) {
+        if (showFeedback) showToast('Erreur de chargement depuis Google Drive.', 'error');
+      }
+    }
+
+    // =========================================================================
+    // EN-TÊTE, THÈME SOMBRE & CAPITAL COMPTE PROPRE
+    // =========================================================================
+    function renderHeaderText() {
+      const badge = document.getElementById('header-title-badge');
+      const sub = document.getElementById('header-subtitle');
+      const rules = document.getElementById('header-rules');
+      if (badge) badge.textContent = journalTitle;
+      if (sub) sub.textContent = journalSubtitle;
+      if (rules) rules.textContent = journalRules;
+    }
+
+    function openHeaderSettingsModal() {
+      const modal = document.getElementById('header-settings-modal');
+      if (document.getElementById('input-header-title')) document.getElementById('input-header-title').value = journalTitle;
+      if (document.getElementById('input-header-subtitle')) document.getElementById('input-header-subtitle').value = journalSubtitle;
+      if (document.getElementById('input-header-rules')) document.getElementById('input-header-rules').value = journalRules;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeHeaderSettingsModal() {
+      const modal = document.getElementById('header-settings-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveHeaderSettings() {
+      const t = document.getElementById('input-header-title');
+      const s = document.getElementById('input-header-subtitle');
+      const r = document.getElementById('input-header-rules');
+      if (t && t.value.trim()) journalTitle = t.value.trim();
+      if (s && s.value.trim()) journalSubtitle = s.value.trim();
+      if (r) journalRules = r.value.trim();
+      renderHeaderText();
+      saveToStorage();
+      closeHeaderSettingsModal();
+      showToast('En-tête et règles mis à jour !', 'success');
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.body.classList.toggle('dark-mode');
+      const btn = document.getElementById('theme-toggle-btn');
+      if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
+      try { localStorage.setItem('lrx_dark_mode', isDark ? '1' : '0'); } catch (e) {}
+    }
+
+    function initDarkMode() {
+      try {
+        if (localStorage.getItem('lrx_dark_mode') === '1') {
+          document.body.classList.add('dark-mode');
+          const btn = document.getElementById('theme-toggle-btn');
+          if (btn) btn.textContent = '☀️ Clair';
+        }
+      } catch (e) {}
+    }
+
+    function computeCurrentPersonalCapital() {
+      const base = Number(personalCapital || 0);
+      const flowsSum = (capitalFlows || []).reduce((acc, f) => {
+        const amt = Number(f.amount || 0);
+        return acc + (f.type === 'withdraw' ? -amt : amt);
+      }, 0);
+      const tradesPnl = (trades || [])
+        .filter((t) => t.portfolio === 'Compte Propre')
+        .reduce((acc, t) => acc + (Number(t.pnlAmount) || 0), 0);
+      return base + flowsSum + tradesPnl;
+    }
+
+    function renderCapitalHeader() {
+      const disp = document.getElementById('header-capital-display');
+      if (disp) {
+        disp.textContent = `${formatNumberFR(computeCurrentPersonalCapital(), 0)} ${personalCurrency}`;
+      }
+    }
+
+    function refreshCapitalPreview() {
+      const capInput = document.getElementById('input-initial-capital');
+      const curInput = document.getElementById('input-personal-currency');
+      const preview = document.getElementById('capital-current-balance-preview');
+      const base = Number(capInput ? capInput.value : personalCapital) || 0;
+      const cur = curInput ? curInput.value : personalCurrency;
+      const flowsSum = (capitalFlows || []).reduce((acc, f) => acc + (f.type === 'withdraw' ? -Number(f.amount || 0) : Number(f.amount || 0)), 0);
+      const tradesPnl = (trades || []).filter((t) => t.portfolio === 'Compte Propre').reduce((acc, t) => acc + (Number(t.pnlAmount) || 0), 0);
+      if (preview) preview.textContent = `${formatNumberFR(base + flowsSum + tradesPnl, 0)} ${cur}`;
+    }
+
+    function renderCapitalFlowsList() {
+      const list = document.getElementById('capital-flows-list');
+      if (!list) return;
+      if (!capitalFlows.length) {
+        list.innerHTML = `<div class="p-4 text-center text-zinc-400">Aucun dépôt ou retrait enregistré.</div>`;
+        return;
+      }
+      list.innerHTML = capitalFlows.map((f, idx) => {
+        const isDeposit = f.type !== 'withdraw';
+        return `
+          <div class="px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-zinc-400 mr-2">${escapeHtml(formatDateFR(f.date))}</span>
+              <span class="font-bold ${isDeposit ? 'text-emerald-600' : 'text-rose-600'}">${isDeposit ? '+ Dépôt' : '- Retrait'}</span>
+              <span class="text-zinc-600 ml-2">${escapeHtml(f.note || '')}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-mono font-bold ${isDeposit ? 'text-emerald-700' : 'text-rose-700'}">${isDeposit ? '+' : '-'}${formatNumberFR(Number(f.amount || 0), 2)} ${escapeHtml(personalCurrency)}</span>
+              <button type="button" onclick="deleteCapitalFlow(${idx})" class="text-zinc-400 hover:text-rose-600">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addCapitalFlow() {
+      const typeEl = document.getElementById('flow-type');
+      const dateEl = document.getElementById('flow-date');
+      const amtEl = document.getElementById('flow-amount');
+      const noteEl = document.getElementById('flow-note');
+      const amount = parseFloat(amtEl ? amtEl.value : '');
+      if (!amount || amount <= 0) {
+        showToast('Saisis un montant valide.', 'error');
+        return;
+      }
+      capitalFlows.unshift({
+        id: 'flow_' + Date.now(),
+        type: typeEl ? typeEl.value : 'deposit',
+        date: (dateEl && dateEl.value) || new Date().toISOString().slice(0, 10),
+        amount,
+        note: noteEl ? noteEl.value.trim() : ''
+      });
+      if (amtEl) amtEl.value = '';
+      if (noteEl) noteEl.value = '';
+      renderCapitalFlowsList();
+      refreshCapitalPreview();
+      saveToStorage();
+      renderCapitalHeader();
+      if (currentView === 'stats') renderStatsView();
+      showToast('Mouvement enregistré.', 'success');
+    }
+
+    function deleteCapitalFlow(index) {
+      capitalFlows.splice(index, 1);
+      renderCapitalFlowsList();
+      refreshCapitalPreview();
+      saveToStorage();
+      renderCapitalHeader();
+      if (currentView === 'stats') renderStatsView();
+    }
+
+    function openCapitalModal() {
+      const modal = document.getElementById('capital-modal');
+      if (document.getElementById('input-initial-capital')) document.getElementById('input-initial-capital').value = personalCapital;
+      if (document.getElementById('input-personal-currency')) document.getElementById('input-personal-currency').value = personalCurrency;
+      if (document.getElementById('flow-date')) document.getElementById('flow-date').value = new Date().toISOString().slice(0, 10);
+      renderCapitalFlowsList();
+      refreshCapitalPreview();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeCapitalModal() {
+      const modal = document.getElementById('capital-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveCapitalSettings() {
+      const capInput = document.getElementById('input-initial-capital');
+      const curInput = document.getElementById('input-personal-currency');
+      const val = parseFloat(capInput ? capInput.value : '');
+      if (!Number.isNaN(val) && val >= 0) personalCapital = val;
+      if (curInput && curInput.value) personalCurrency = curInput.value;
+      saveToStorage();
+      renderCapitalHeader();
+      closeCapitalModal();
+      if (currentView === 'stats') renderStatsView();
+      showToast('Capital Compte Propre enregistré !', 'success');
+    }
+
+    // =========================================================================
+    // FILTRES, VUES & KPIs
+    // =========================================================================
+    function setPortfolioFilter(pf) {
+      portfolioFilter = pf;
+      const map = {
+        all: document.getElementById('pf-all'),
+        'Compte Propre': document.getElementById('pf-propre'),
+        'Prop Firm': document.getElementById('pf-propfirm')
+      };
+      Object.entries(map).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === pf) {
+          btn.className = 'px-3 py-1 rounded-md font-semibold bg-zinc-900 text-white transition';
+        } else {
+          btn.className = 'px-3 py-1 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition';
+        }
+      });
+      renderAll();
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      const tabs = {
+        journal: document.getElementById('tab-journal'),
+        validated: document.getElementById('tab-validated'),
+        stats: document.getElementById('tab-stats'),
+        propfirm: document.getElementById('tab-propfirm')
+      };
+      Object.entries(tabs).forEach(([key, btn]) => {
+        if (!btn) return;
+        if (key === viewName) {
+          btn.className = 'px-3 py-1.5 rounded-md font-semibold bg-white text-zinc-900 shadow-xs transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition';
+        }
+      });
+
+      const mainGrid = document.getElementById('main-journal-grid');
+      const statsView = document.getElementById('stats-view-container');
+      const propView = document.getElementById('propfirm-view-container');
+      const kpiBar = document.getElementById('kpi-bar');
+      const filtersBar = document.getElementById('filters-bar');
+
+      if (viewName === 'journal' || viewName === 'validated') {
+        if (mainGrid) mainGrid.classList.remove('hidden');
+        if (statsView) statsView.classList.add('hidden');
+        if (propView) propView.classList.add('hidden');
+        if (kpiBar) kpiBar.classList.remove('hidden');
+        if (filtersBar) filtersBar.classList.remove('hidden');
+        renderJournalListAndDetail();
+      } else if (viewName === 'stats') {
+        if (mainGrid) mainGrid.classList.add('hidden');
+        if (statsView) statsView.classList.remove('hidden');
+        if (propView) propView.classList.add('hidden');
+        if (kpiBar) kpiBar.classList.remove('hidden');
+        if (filtersBar) filtersBar.classList.remove('hidden');
+        renderStatsView();
+      } else if (viewName === 'propfirm') {
+        if (mainGrid) mainGrid.classList.add('hidden');
+        if (statsView) statsView.classList.add('hidden');
+        if (propView) propView.classList.remove('hidden');
+        if (kpiBar) kpiBar.classList.add('hidden');
+        if (filtersBar) filtersBar.classList.add('hidden');
+        renderPropFirmView();
+      }
+    }
+
+    function populateYearFilter() {
+      const sel = document.getElementById('filter-year');
+      if (!sel) return;
+      const currentVal = sel.value;
+      const years = new Set();
+      trades.forEach((t) => {
+        if (t.date && t.date.length >= 4) years.add(t.date.slice(0, 4));
+      });
+      const sorted = Array.from(years).sort().reverse();
+      sel.innerHTML = `<option value="all">Toutes</option>` + sorted.map((y) => `<option value="${y}">${y}</option>`).join('');
+      if (sorted.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function getFilteredTrades() {
+      const year = document.getElementById('filter-year')?.value || 'all';
+      const status = document.getElementById('filter-status')?.value || 'all';
+      const setup = document.getElementById('filter-setup')?.value || 'all';
+      const score = document.getElementById('filter-score')?.value || 'all';
+      const side = document.getElementById('filter-side')?.value || 'all';
+      const asset = document.getElementById('filter-asset')?.value || 'all';
+      const tf = document.getElementById('filter-tf')?.value || 'all';
+      const kz = document.getElementById('filter-kz')?.value || 'all';
+
+      return trades.filter((t) => {
+        if (portfolioFilter !== 'all' && t.portfolio !== portfolioFilter) return false;
+        if (currentView === 'validated' && getTradeScore(t) < 10) return false;
+        if (year !== 'all' && !(t.date || '').startsWith(year)) return false;
+        if (status !== 'all' && t.status !== status) return false;
+        if (setup !== 'all' && t.setup !== setup) return false;
+        if (score === 'aplus' && getTradeScore(t) < 10) return false;
+        if (score === 'low' && getTradeScore(t) >= 10) return false;
+        if (side !== 'all' && t.side !== side) return false;
+        if (asset !== 'all' && t.asset !== asset) return false;
+        if (tf !== 'all' && t.tf !== tf) return false;
+        const tradeKz = t.killzone || detectKillzoneNY(t.time);
+        if (kz !== 'all' && tradeKz !== kz) return false;
+        return true;
+      });
+    }
+
+    function applyFilters() {
+      const list = getFilteredTrades();
+      if (!list.some((t) => t.id === selectedTradeId)) {
+        selectedTradeId = list[0] ? list[0].id : null;
+      }
+      renderKPIs(list);
+      if (currentView === 'stats') {
+        renderStatsView();
+      } else {
+        renderJournalListAndDetail();
+      }
+    }
+
+    function resetFilters() {
+      ['filter-year', 'filter-status', 'filter-setup', 'filter-score', 'filter-side', 'filter-asset', 'filter-tf', 'filter-kz'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = 'all';
+      });
+      applyFilters();
+    }
+
+    function clearAllTradesConfirm() {
+      trades = [];
+      selectedTradeId = null;
+      saveToStorage();
+      renderAll();
+      showToast('Journal vidé (vierge).', 'info');
+    }
+
+    function renderKPIs(list) {
+      const total = list.length;
+      const tps = list.filter((t) => t.status === 'TP').length;
+      const bes = list.filter((t) => t.status === 'BE').length;
+      const sls = list.filter((t) => t.status === 'SL').length;
+      const winrate = total > 0 ? Math.round((tps / total) * 100) : 0;
+
+      const netR = list.reduce((acc, t) => acc + (Number(t.resultR) || 0), 0);
+      const avgR = total > 0 ? netR / total : 0;
+
+      let cum = 0, peak = 0, maxDd = 0;
+      const ordered = [...list].sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+      ordered.forEach((t) => {
+        cum += Number(t.resultR) || 0;
+        if (cum > peak) peak = cum;
+        const dd = peak - cum;
+        if (dd > maxDd) maxDd = dd;
+      });
+
+      const aplusList = list.filter((t) => getTradeScore(t) >= 10);
+      const aplusR = aplusList.reduce((acc, t) => acc + (Number(t.resultR) || 0), 0);
+
+      const tpTrades = list.filter((t) => t.status === 'TP' && (Number(t.resultR) || 0) > 0);
+      const slTrades = list.filter((t) => t.status === 'SL' && (Number(t.resultR) || 0) < 0);
+      const grossWin = tpTrades.reduce((acc, t) => acc + (Number(t.resultR) || 0), 0);
+      const grossLoss = Math.abs(slTrades.reduce((acc, t) => acc + (Number(t.resultR) || 0), 0));
+      const avgWin = tpTrades.length > 0 ? grossWin / tpTrades.length : 0;
+      const pf = grossLoss > 0 ? grossWin / grossLoss : (grossWin > 0 ? 99.9 : 0);
+
+      let bestStreak = 0, curTp = 0, worstStreak = 0, curSl = 0;
+      ordered.forEach((t) => {
+        if (t.status === 'TP') {
+          curTp += 1;
+          curSl = 0;
+          if (curTp > bestStreak) bestStreak = curTp;
+        } else if (t.status === 'SL') {
+          curSl += 1;
+          curTp = 0;
+          if (curSl > worstStreak) worstStreak = curSl;
+        } else {
+          curTp = 0;
+          curSl = 0;
+        }
+      });
+
+      let curStreakLabel = '—';
+      if (ordered.length > 0) {
+        const last = ordered[ordered.length - 1];
+        if (last.status === 'TP') curStreakLabel = `${curTp} TP`;
+        else if (last.status === 'SL') curStreakLabel = `${curSl} SL`;
+        else curStreakLabel = 'BE';
+      }
+
+      const monthMap = {};
+      list.forEach((t) => {
+        const m = (t.date || '').slice(0, 7) || 'N/A';
+        monthMap[m] = (monthMap[m] || 0) + (Number(t.resultR) || 0);
+      });
+      const monthVals = Object.values(monthMap);
+      const bestMonth = monthVals.length ? Math.max(...monthVals) : 0;
+      const worstMonth = monthVals.length ? Math.min(...monthVals) : 0;
+
+      const setText = (id, html) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      };
+
+      setText('kpi-total', String(total));
+      setText('kpi-breakdown', `<span class="text-emerald-600">${tps}</span> • <span class="text-blue-600">${bes}</span> • <span class="text-rose-600">${sls}</span>`);
+      setText('kpi-winrate', `${winrate} %`);
+      setText('kpi-net-r', `<span class="${netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedR(netR)}</span>`);
+      setText('kpi-avg-r', `<span class="${avgR >= 0 ? 'text-zinc-900' : 'text-rose-600'}">${avgR >= 0 ? '+' : ''}${formatNumberFR(avgR, 2)} R</span>`);
+      setText('kpi-max-dd', `-${formatNumberFR(maxDd, 1)} R <span class="text-[10px] font-normal text-zinc-400">Max DD</span>`);
+      setText('kpi-aplus-count', `${aplusList.length} <span class="text-xs font-normal text-zinc-400">/ ${total} pris</span>`);
+      setText('kpi-aplus-r', `<span class="${aplusR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedR(aplusR)}</span>`);
+
+      setText('kpi-avg-rr', `1:${formatNumberFR(Math.max(0, avgWin), 1)}`);
+      setText('kpi-avg-win', `+${formatNumberFR(avgWin, 1)} R`);
+      setText('kpi-pf', formatNumberFR(pf, 2));
+      setText('kpi-best-streak', `${bestStreak} TP`);
+      setText('kpi-worst-streak', `${worstStreak} SL`);
+      setText('kpi-cur-streak', curStreakLabel);
+      setText('kpi-best-month', `${bestMonth > 0 ? '+' : ''}${formatNumberFR(bestMonth, 1)} R`);
+      setText('kpi-worst-month', `${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R`);
+    }
+
+    function navigateTrade(delta) {
+      const list = getFilteredTrades();
+      if (!list.length) return;
+      const idx = list.findIndex((t) => t.id === selectedTradeId);
+      const nextIdx = idx === -1 ? 0 : (idx + delta + list.length) % list.length;
+      selectedTradeId = list[nextIdx].id;
+      renderJournalListAndDetail();
+    }
+
+    function renderJournalListAndDetail() {
+      const list = getFilteredTrades();
+      const counter = document.getElementById('trade-list-counter');
+      const listContainer = document.getElementById('trade-list-container');
+      const detailContainer = document.getElementById('trade-detail-container');
+      if (counter) counter.textContent = `${list.length} fiche(s) (${list.length} trades pris)`;
+
+      if (!listContainer || !detailContainer) return;
+
+      if (!list.length) {
+        listContainer.innerHTML = `
+          <div class="p-8 text-center space-y-3">
+            <p class="text-xs text-zinc-400">Aucun trade ne correspond aux filtres.</p>
+            <button type="button" onclick="openTradeModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">+ Ajouter un trade</button>
+          </div>
+        `;
+        detailContainer.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 space-y-3">
+            <p class="text-sm font-semibold text-zinc-500">Aucune fiche sélectionnée</p>
+            <button type="button" onclick="openTradeModal()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-semibold hover:bg-zinc-800">+ Créer mon premier trade</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (!list.some((t) => t.id === selectedTradeId)) {
+        selectedTradeId = list[0].id;
+      }
+
+      listContainer.innerHTML = list.map((t) => {
+        const isSel = t.id === selectedTradeId;
+        const score = getTradeScore(t);
+        const isAplus = score >= 10;
+        const { dayName, dayMonth } = formatShortDayFR(t.date);
+        const kz = t.killzone || detectKillzoneNY(t.time);
+        const shortSetup = (t.setup || '').replace(/^\d+\.\s*/, '');
+        const isPropre = t.portfolio === 'Compte Propre';
+
+        const portfolioBadge = isPropre
+          ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Compte Propre</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">Prop Firm</span>`;
+
+        const statusBadge =
+          t.status === 'TP'
+            ? `<span class="font-mono font-bold text-[11px] text-emerald-600">■ TP ${formatSignedR(t.resultR)}</span>`
+            : t.status === 'SL'
+            ? `<span class="font-mono font-bold text-[11px] text-rose-600">■ SL ${formatSignedR(t.resultR)}</span>`
+            : `<span class="font-mono font-bold text-[11px] text-blue-600">■ BE 0,00 R</span>`;
+
+        return `
+          <div onclick="selectTrade('${t.id}')" class="p-3.5 cursor-pointer transition ${isSel ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : 'hover:bg-zinc-50'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="text-center shrink-0 w-16">
+                  <div class="text-[10px] text-zinc-400 lowercase">${escapeHtml(dayName)}</div>
+                  <div class="text-[11px] font-extrabold font-mono text-zinc-900">${escapeHtml(dayMonth)}</div>
+                  <div class="text-[10px] font-mono text-zinc-400">${escapeHtml(t.time || '')}</div>
+                  <div class="text-[9px] font-semibold text-zinc-400 truncate">${escapeHtml(kz)}</div>
+                </div>
+                <div class="min-w-0 space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-800">${escapeHtml(shortSetup)}</span>
+                    <span class="text-xs font-extrabold text-zinc-900">${escapeHtml(t.asset || '')}</span>
+                    <span class="text-xs font-semibold ${t.side === 'LONG' ? 'text-emerald-700' : 'text-rose-700'}">${t.side === 'LONG' ? 'Achat' : 'Vente'}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px] font-mono text-zinc-500">${escapeHtml(t.tf || '')}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${portfolioBadge}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded font-mono font-bold text-[11px] ${isAplus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${score}/14</span>
+                  ${statusBadge}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const activeIdx = list.findIndex((t) => t.id === selectedTradeId);
+      const activeTrade = list[activeIdx >= 0 ? activeIdx : 0];
+      const score = getTradeScore(activeTrade);
+      const isAplus = score >= 10;
+      const mainShot = getPrimaryScreenshot(activeTrade);
+      const criteriaDefs = SETUP_CRITERIA[activeTrade.setup] || SETUP_CRITERIA['1. Vwap Dev-2/3/4'];
+      const shortSetupUpper = (activeTrade.setup || '').toUpperCase();
+      const kz = activeTrade.killzone || detectKillzoneNY(activeTrade.time);
+      const isPropre = activeTrade.portfolio === 'Compte Propre';
+
+      const entryNum = parseFloat(activeTrade.entryPrice);
+      const slNum = parseFloat(activeTrade.slPrice);
+      const exitNum = parseFloat(activeTrade.exitPrice);
+      const slPts = !Number.isNaN(entryNum) && !Number.isNaN(slNum) ? Math.abs(entryNum - slNum) : null;
+      const tpPts = !Number.isNaN(entryNum) && !Number.isNaN(exitNum) ? Math.abs(exitNum - entryNum) : null;
+
+      const headerResultBadge =
+        activeTrade.status === 'TP'
+          ? `<span class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white font-mono font-extrabold text-sm shadow-2xs">TP ${formatSignedR(activeTrade.resultR)}</span>`
+          : activeTrade.status === 'SL'
+          ? `<span class="px-3.5 py-1.5 rounded-lg bg-rose-600 text-white font-mono font-extrabold text-sm shadow-2xs">SL ${formatSignedR(activeTrade.resultR)}</span>`
+          : `<span class="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-mono font-extrabold text-sm shadow-2xs">BE 0,00 R</span>`;
+
+      const sideLabelUpper = activeTrade.side === 'LONG' ? 'ACHAT' : 'VENTE';
+      const entryTypeUpper = (activeTrade.entryType || 'Market').toUpperCase() === 'LIMIT' ? 'ORDRE LIMITE' : 'ORDRE MARKET';
+
+      detailContainer.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-mono text-zinc-400 font-semibold">${activeIdx + 1} / ${list.length}</span>
+              <span class="text-zinc-300">•</span>
+              <span class="font-extrabold text-zinc-900">${escapeHtml(activeTrade.asset)}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">KZ : ${escapeHtml(kz)}</span>
+              <span class="px-2.5 py-0.5 rounded-md font-bold ${isPropre ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-violet-100 text-violet-800 border border-violet-200'}">${escapeHtml(activeTrade.portfolio)}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openTradeModal('${activeTrade.id}')" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition">Éditer</button>
+              <button type="button" onclick="deleteTrade('${activeTrade.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 transition">Supprimer</button>
+              <button type="button" onclick="navigateTrade(-1)" title="Trade précédent" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-600">←</button>
+              <button type="button" onclick="navigateTrade(1)" title="Trade suivant" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-600">→</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">${escapeHtml(formatFullDateFR(activeTrade.date))}</h2>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">
+                ${escapeHtml(shortSetupUpper)} • TF ${escapeHtml(activeTrade.tf)} • ${sideLabelUpper} • ${entryTypeUpper} • DÉCISION À ${escapeHtml(activeTrade.time)} NY
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${activeTrade.pnlAmount !== undefined && activeTrade.pnlAmount !== '' ? `
+                <span class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 font-mono font-bold text-xs text-zinc-800">
+                  ${Number(activeTrade.pnlAmount) >= 0 ? '+' : ''}${formatNumberFR(Number(activeTrade.pnlAmount), 2)} ${escapeHtml(personalCurrency)}
+                </span>
+              ` : ''}
+              ${headerResultBadge}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-zinc-50/80 border border-zinc-200">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Prix d'entrée</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-zinc-900">${escapeHtml(activeTrade.entryPrice || '—')}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Stop Loss (SL)</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-rose-600">
+                ${escapeHtml(activeTrade.slPrice || '—')}
+                ${slPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(slPts, 2)} pts)</span>` : ''}
+              </div>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">TP envisagé / Sortie</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-emerald-600">
+                ${escapeHtml(activeTrade.exitPrice || '—')}
+                ${tpPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(tpPts, 2)} pts)</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${mainShot ? `
+            <div class="rounded-xl border border-zinc-200 overflow-hidden bg-zinc-950 shadow-2xs">
+              <img src="${mainShot}" onclick="openLightbox('${mainShot.replace(/'/g, "\\'")}')" alt="Capture du trade" class="w-full max-h-[420px] object-contain mx-auto cursor-zoom-in" />
+            </div>
+          ` : ''}
+
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-700">
+                Notation des confirmations (${escapeHtml((activeTrade.setup || '').replace(/^\d+\.\s*/, ''))})
+              </span>
+              <span class="px-3 py-1 rounded-md text-xs font-mono font-extrabold ${isAplus ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+                Score : ${score} / 14 pts — ${isAplus ? 'VALIDÉ (≥10)' : 'SOUS SEUIL (<10)'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2">
+              ${criteriaDefs.map((c, idx) => {
+                const pt = Number((activeTrade.scores || [])[idx] ?? 0);
+                const labels = [c.p0, c.p1, c.p2];
+                const shortTitle = c.name.replace(/^\d+\.\s*/, '');
+                const cardStyle = pt === 2
+                  ? 'border-emerald-200 bg-emerald-50/40'
+                  : pt === 1
+                  ? 'border-amber-200 bg-amber-50/40'
+                  : 'border-rose-200 bg-rose-50/40';
+                const ptColor = pt === 2
+                  ? 'text-emerald-700'
+                  : pt === 1
+                  ? 'text-amber-700'
+                  : 'text-rose-700';
+
+                return `
+                  <div class="p-2.5 rounded-xl border ${cardStyle} flex flex-col justify-between min-h-[84px]">
+                    <div class="flex items-start justify-between gap-1">
+                      <span class="text-[10px] font-extrabold uppercase tracking-tight text-zinc-500 leading-tight">${escapeHtml(shortTitle)}</span>
+                      <span class="text-[10px] font-mono font-extrabold ${ptColor} shrink-0">${pt} pt${pt > 1 ? 's' : ''}</span>
+                    </div>
+                    <div class="mt-2 text-[11px] font-semibold text-zinc-800 leading-snug">
+                      ${escapeHtml(labels[pt] || '')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Notes d'exécution &amp; Leçon</div>
+            <p class="text-xs text-zinc-700 whitespace-pre-line leading-relaxed">
+              ${activeTrade.notes ? escapeHtml(activeTrade.notes) : '<span class="text-zinc-400 italic">Aucune note enregistrée pour ce trade.</span>'}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTrade(id) {
+      selectedTradeId = id;
+      renderJournalListAndDetail();
+    }
+
+    function deleteTrade(id) {
+      trades = trades.filter((t) => t.id !== id);
+      if (selectedTradeId === id) {
+        selectedTradeId = trades[0] ? trades[0].id : null;
+      }
+      saveToStorage();
+      renderAll();
+      showToast('Fiche supprimée.', 'info');
+    }
+
+    // =========================================================================
+    // MODALE AJOUT / ÉDITION DE TRADE, CAPTURE UNIQUE & IA GEMINI
+    // =========================================================================
+    function updateModalKillzoneBadge() {
+      const timeVal = document.getElementById('field-time')?.value || '';
+      const kz = detectKillzoneNY(timeVal);
+      const badge = document.getElementById('field-killzone-badge');
+      const map = {
+        'Asia': 'Asia (20:00–01:00)',
+        'London': 'London (02:00–05:00)',
+        'Pre Market': 'Pre Market (07:00–09:00)',
+        'NY AM': 'NY AM (09:30–12:00)',
+        'NY PM': 'NY PM (12:00–16:00)',
+        'Hors KZ': 'Hors Killzone'
+      };
+      if (badge) badge.textContent = map[kz] || kz;
+    }
+
+    function autoAdjustRFromStatus() {
+      const status = document.getElementById('field-status')?.value;
+      const rInput = document.getElementById('field-result-r');
+      if (!rInput) return;
+      if (status === 'BE') {
+        rInput.value = '0';
+      } else if (status === 'SL' && Number(rInput.value) > 0) {
+        rInput.value = '-1';
+      } else if (status === 'TP' && Number(rInput.value) <= 0) {
+        rInput.value = '2';
+      }
+    }
+
+    function recalculateRRFromPrices() {
+      const entry = parseFloat(document.getElementById('field-entry-price')?.value);
+      const sl = parseFloat(document.getElementById('field-sl-price')?.value);
+      const exit = parseFloat(document.getElementById('field-exit-price')?.value);
+      const rInput = document.getElementById('field-result-r');
+      if (Number.isNaN(entry) || Number.isNaN(sl) || Number.isNaN(exit)) return;
+      const risk = Math.abs(entry - sl);
+      if (risk <= 0) return;
+      const reward = Math.abs(exit - entry);
+      const rr = Number((reward / risk).toFixed(2));
+      const status = document.getElementById('field-status')?.value;
+      if (rInput) {
+        rInput.value = String(status === 'SL' ? -rr : status === 'BE' ? 0 : rr);
+      }
+    }
+
+    function renderModalScreenshotBox() {
+      const box = document.getElementById('modal-screenshot-box');
+      if (!box) return;
+      if (!tempScreenshot) {
+        box.innerHTML = `
+          <p class="text-xs font-semibold text-zinc-600">Colle une capture avec <kbd class="px-1.5 py-0.5 bg-zinc-100 border rounded text-[11px]">Ctrl + V</kbd> ou importe une image</p>
+          <label class="mt-2 px-3 py-1.5 rounded-lg border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 cursor-pointer">
+            Importer capture PNG/JPG
+            <input type="file" accept="image/*" onchange="handleScreenshotFileInput(event)" class="hidden" />
+          </label>
+        `;
+      } else {
+        box.innerHTML = `
+          <img src="${tempScreenshot}" alt="Capture du trade" class="max-h-56 rounded-lg border border-zinc-200 object-contain" />
+          <div class="mt-2 flex items-center gap-3">
+            <span class="text-xs font-semibold text-emerald-700">Capture chargée ✓</span>
+            <button type="button" onclick="clearCurrentShot()" class="px-3 py-1 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700">
+              Supprimer la capture
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function handleScreenshotFileInput(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempScreenshot = e.target.result;
+        renderModalScreenshotBox();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCurrentShot() {
+      tempScreenshot = '';
+      renderModalScreenshotBox();
+    }
+
+    document.addEventListener('paste', (e) => {
+      const modal = document.getElementById('trade-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const blob = item.getAsFile();
+          if (!blob) continue;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            tempScreenshot = ev.target.result;
+            renderModalScreenshotBox();
+            showToast('Capture collée !', 'success');
+          };
+          reader.readAsDataURL(blob);
+          break;
+        }
+      }
+    });
+
+    function setCriterionScore(index, value) {
+      tempScores[index] = Number(value) || 0;
+      renderCriteriaGrid();
+    }
+
+    function renderCriteriaGrid() {
+      const setupName = document.getElementById('field-setup')?.value || '1. Vwap Dev-2/3/4';
+      const labelEl = document.getElementById('criteria-setup-label');
+      const totalBadge = document.getElementById('criteria-total-badge');
+      const body = document.getElementById('criteria-grid-body');
+      if (labelEl) labelEl.textContent = `Grille de qualité — ${setupName}`;
+
+      const defs = SETUP_CRITERIA[setupName] || SETUP_CRITERIA['1. Vwap Dev-2/3/4'];
+      const total = tempScores.reduce((a, b) => a + (Number(b) || 0), 0);
+      if (totalBadge) {
+        totalBadge.textContent = `${total} / 14 pts`;
+        totalBadge.className = total >= 10
+          ? 'px-2.5 py-0.5 rounded-full bg-emerald-400 text-zinc-950 font-mono font-extrabold'
+          : 'px-2.5 py-0.5 rounded-full bg-amber-400 text-zinc-950 font-mono font-extrabold';
+      }
+
+      if (!body) return;
+      body.innerHTML = defs.map((c, idx) => {
+        const cur = Number(tempScores[idx] ?? 1);
+        const options = [
+          { val: 0, text: c.p0, active: 'bg-rose-600 text-white border-rose-600', idle: 'bg-rose-50/50 text-zinc-700 border-zinc-200 hover:border-rose-300' },
+          { val: 1, text: c.p1, active: 'bg-amber-500 text-white border-amber-500', idle: 'bg-amber-50/50 text-zinc-700 border-zinc-200 hover:border-amber-300' },
+          { val: 2, text: c.p2, active: 'bg-emerald-600 text-white border-emerald-600', idle: 'bg-emerald-50/50 text-zinc-700 border-zinc-200 hover:border-emerald-300' }
+        ];
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2 px-3 py-2 items-center text-xs">
+            <div class="md:col-span-3 font-bold text-zinc-800">${escapeHtml(c.name)}</div>
+            <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+              ${options.map((o) => `
+                <button type="button" onclick="setCriterionScore(${idx}, ${o.val})" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold text-left transition ${cur === o.val ? o.active : o.idle}">
+                  ${escapeHtml(o.text)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openTradeModal(tradeId = null) {
+      const modal = document.getElementById('trade-modal');
+      const titleEl = document.getElementById('trade-modal-title');
+      const idEl = document.getElementById('edit-trade-id');
+
+      if (tradeId) {
+        const t = trades.find((item) => item.id === tradeId);
+        if (!t) return;
+        if (titleEl) titleEl.textContent = `Modifier la fiche — ${t.asset} (${formatDateFR(t.date)})`;
+        if (idEl) idEl.value = t.id;
+        if (document.getElementById('field-portfolio')) document.getElementById('field-portfolio').value = t.portfolio || 'Prop Firm';
+        if (document.getElementById('field-date')) document.getElementById('field-date').value = t.date || new Date().toISOString().slice(0, 10);
+        if (document.getElementById('field-time')) document.getElementById('field-time').value = t.time || '09:45';
+        if (document.getElementById('field-asset')) document.getElementById('field-asset').value = t.asset || 'MNQ';
+        if (document.getElementById('field-tf')) document.getElementById('field-tf').value = t.tf || '600T';
+        if (document.getElementById('field-setup')) document.getElementById('field-setup').value = t.setup || '1. Vwap Dev-2/3/4';
+        if (document.getElementById('field-side')) document.getElementById('field-side').value = t.side || 'LONG';
+        if (document.getElementById('field-entry-type')) document.getElementById('field-entry-type').value = t.entryType || 'Market';
+        if (document.getElementById('field-status')) document.getElementById('field-status').value = t.status || 'TP';
+        if (document.getElementById('field-result-r')) document.getElementById('field-result-r').value = t.resultR ?? 2;
+        if (document.getElementById('field-pnl-amount')) document.getElementById('field-pnl-amount').value = t.pnlAmount ?? '';
+        if (document.getElementById('field-entry-price')) document.getElementById('field-entry-price').value = t.entryPrice ?? '';
+        if (document.getElementById('field-sl-price')) document.getElementById('field-sl-price').value = t.slPrice ?? '';
+        if (document.getElementById('field-exit-price')) document.getElementById('field-exit-price').value = t.exitPrice ?? '';
+        if (document.getElementById('field-notes')) document.getElementById('field-notes').value = t.notes || '';
+        tempScores = Array.isArray(t.scores) && t.scores.length === 7 ? t.scores.map((n) => Number(n) || 0) : [1, 1, 1, 1, 1, 1, 1];
+        tempScreenshot = getPrimaryScreenshot(t);
+      } else {
+        if (titleEl) titleEl.textContent = 'Nouvelle fiche de trade';
+        if (idEl) idEl.value = '';
+        if (document.getElementById('field-portfolio')) document.getElementById('field-portfolio').value = portfolioFilter === 'Compte Propre' ? 'Compte Propre' : 'Prop Firm';
+        if (document.getElementById('field-date')) document.getElementById('field-date').value = new Date().toISOString().slice(0, 10);
+        if (document.getElementById('field-time')) document.getElementById('field-time').value = '09:45';
+        if (document.getElementById('field-asset')) document.getElementById('field-asset').value = 'MNQ';
+        if (document.getElementById('field-tf')) document.getElementById('field-tf').value = '600T';
+        if (document.getElementById('field-setup')) document.getElementById('field-setup').value = '1. Vwap Dev-2/3/4';
+        if (document.getElementById('field-side')) document.getElementById('field-side').value = 'LONG';
+        if (document.getElementById('field-entry-type')) document.getElementById('field-entry-type').value = 'Market';
+        if (document.getElementById('field-status')) document.getElementById('field-status').value = 'TP';
+        if (document.getElementById('field-result-r')) document.getElementById('field-result-r').value = '2';
+        if (document.getElementById('field-pnl-amount')) document.getElementById('field-pnl-amount').value = '';
+        if (document.getElementById('field-entry-price')) document.getElementById('field-entry-price').value = '';
+        if (document.getElementById('field-sl-price')) document.getElementById('field-sl-price').value = '';
+        if (document.getElementById('field-exit-price')) document.getElementById('field-exit-price').value = '';
+        if (document.getElementById('field-notes')) document.getElementById('field-notes').value = '';
+        tempScores = [1, 1, 1, 1, 1, 1, 1];
+        tempScreenshot = '';
+      }
+
+      renderModalScreenshotBox();
+      updateModalKillzoneBadge();
+      renderCriteriaGrid();
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeTradeModal() {
+      const modal = document.getElementById('trade-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveTradeFromModal() {
+      const editId = document.getElementById('edit-trade-id')?.value || '';
+      const timeVal = document.getElementById('field-time')?.value || '09:45';
+      const pnlRaw = document.getElementById('field-pnl-amount')?.value;
+      const tradeObj = {
+        id: editId || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        portfolio: document.getElementById('field-portfolio')?.value || 'Prop Firm',
+        date: document.getElementById('field-date')?.value || new Date().toISOString().slice(0, 10),
+        time: timeVal,
+        killzone: detectKillzoneNY(timeVal),
+        asset: document.getElementById('field-asset')?.value || 'MNQ',
+        tf: document.getElementById('field-tf')?.value || '600T',
+        setup: document.getElementById('field-setup')?.value || '1. Vwap Dev-2/3/4',
+        side: document.getElementById('field-side')?.value || 'LONG',
+        entryType: document.getElementById('field-entry-type')?.value || 'Market',
+        status: document.getElementById('field-status')?.value || 'TP',
+        resultR: parseFloat(document.getElementById('field-result-r')?.value) || 0,
+        pnlAmount: pnlRaw !== '' && pnlRaw !== undefined ? parseFloat(pnlRaw) : '',
+        entryPrice: document.getElementById('field-entry-price')?.value || '',
+        slPrice: document.getElementById('field-sl-price')?.value || '',
+        exitPrice: document.getElementById('field-exit-price')?.value || '',
+        scores: [...tempScores],
+        screenshot: tempScreenshot,
+        notes: document.getElementById('field-notes')?.value || ''
+      };
+
+      if (editId) {
+        const idx = trades.findIndex((t) => t.id === editId);
+        if (idx >= 0) trades[idx] = tradeObj;
+        else trades.unshift(tradeObj);
+      } else {
+        trades.unshift(tradeObj);
+      }
+
+      selectedTradeId = tradeObj.id;
+      saveToStorage();
+      closeTradeModal();
+      renderAll();
+      showToast(editId ? 'Fiche mise à jour !' : 'Nouvelle fiche enregistrée !', 'success');
+    }
+
+    // =========================================================================
+    // ANALYSE IA GEMINI AVEC DÉCOUVERTE AUTOMATIQUE DES MODÈLES DISPONIBLES
+    // =========================================================================
+    function extractJsonObjectFromText(rawText) {
+      if (!rawText || typeof rawText !== 'string') {
+        throw new Error('Réponse vide de l\'IA.');
+      }
+      const trimmed = rawText.trim();
+      try {
+        return JSON.parse(trimmed);
+      } catch (e) {}
+
+      const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fencedMatch && fencedMatch[1]) {
+        try {
+          return JSON.parse(fencedMatch[1].trim());
+        } catch (e) {}
+      }
+
+      const firstBrace = trimmed.indexOf('{');
+      const lastBrace = trimmed.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace > firstBrace) {
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+      }
+      throw new Error('Format JSON non reconnu dans la réponse IA.');
+    }
+
+    async function discoverAvailableGeminiModels(apiKey) {
+      if (Array.isArray(discoveredGeminiModelsCache) && discoveredGeminiModelsCache.length > 0) {
+        return discoveredGeminiModelsCache;
+      }
+
+      const fallbackDefaults = [
+        'gemini-2.5-flash',
+        'gemini-2.5-pro',
+        'gemini-2.5-flash-lite',
+        'gemini-3-flash-preview',
+        'gemini-3.1-pro-preview',
+        'gemini-2.0-flash'
+      ];
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return fallbackDefaults;
+        const data = await res.json();
+        const rawList = Array.isArray(data.models) ? data.models : [];
+
+        const validNames = rawList
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => String(m.name || '').replace(/^models\//, ''))
+          .filter((name) => name.includes('gemini') && !/embedding|aqa|imagen|veo|tts|audio|robotics/i.test(name));
+
+        if (!validNames.length) return fallbackDefaults;
+
+        const scoreModel = (name) => {
+          let s = 0;
+          if (/flash/i.test(name)) s += 50;
+          if (/2\.5/i.test(name)) s += 30;
+          if (/3\./i.test(name)) s += 25;
+          if (/pro/i.test(name)) s += 15;
+          if (/latest/i.test(name)) s += 10;
+          if (/exp|preview/i.test(name)) s -= 5;
+          return s;
+        };
+
+        validNames.sort((a, b) => scoreModel(b) - scoreModel(a));
+        discoveredGeminiModelsCache = validNames;
+        return validNames;
+      } catch (e) {
+        return fallbackDefaults;
+      }
+    }
+
+    async function callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt) {
+      const models = await discoverAvailableGeminiModels(apiKey);
+      let lastError = null;
+
+      for (const model of models) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              generationConfig: {
+                temperature: 0.15,
+                responseMimeType: 'application/json'
+              },
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType, data: base64Data } }
+                ]
+              }]
+            })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data?.error?.message || `Erreur HTTP ${res.status}`;
+            if (res.status === 401 || res.status === 403) {
+              throw new Error(msg);
+            }
+            lastError = new Error(`${model} : ${msg}`);
+            continue;
+          }
+
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          return extractJsonObjectFromText(rawText);
+        } catch (err) {
+          lastError = err;
+          if (/API key|permission|unauthenticated|invalid argument/i.test(err.message || '')) {
+            throw err;
+          }
+        }
+      }
+
+      throw lastError || new Error('Aucun modèle Gemini compatible trouvé sur ce compte.');
+    }
+
+    async function analyzeScreenshotWithGemini() {
+      const apiKey = getStoredGeminiApiKey();
+      if (!apiKey) {
+        openApiKeyModal();
+        showToast('Saisis d\'abord ta clé API Google Gemini.', 'info');
+        return;
+      }
+
+      if (!tempScreenshot) {
+        showToast('Colle ou importe d\'abord une capture d\'écran (Ctrl+V).', 'info');
+        return;
+      }
+
+      const btn = document.getElementById('ai-analyze-btn');
+      const originalText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Analyse en cours...';
+      }
+
+      try {
+        const match = tempScreenshot.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        const mimeType = match ? match[1] : 'image/png';
+        const base64Data = match ? match[2] : tempScreenshot;
+
+        const setupName = document.getElementById('field-setup')?.value || '1. Vwap Dev-2/3/4';
+        const criteriaList = (SETUP_CRITERIA[setupName] || SETUP_CRITERIA['1. Vwap Dev-2/3/4'])
+          .map((c, idx) => `${idx}: ${c.name} (0=${c.p0} | 1=${c.p1} | 2=${c.p2})`)
+          .join('\n');
+
+        const prompt = `Tu es un assistant d'analyse de trades Orderflow / VWAP / ICT.
+Analyse cette capture d'écran (setup sélectionné : "${setupName}").
+Retourne UNIQUEMENT un objet JSON valide avec ces clés :
+{
+  "asset": "MNQ" | "NQ" | "ES" | "MES",
+  "side": "LONG" | "SHORT",
+  "entryPrice": number | null,
+  "slPrice": number | null,
+  "exitPrice": number | null,
+  "status": "TP" | "SL" | "BE",
+  "resultR": number,
+  "scores": [s0, s1, s2, s3, s4, s5, s6],
+  "notes": "synthèse concise en français"
+}
+Barème des 7 critères (chaque valeur entre 0, 1 ou 2) :
+${criteriaList}`;
+
+        const parsed = await callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt);
+
+        if (parsed.asset && ['MNQ', 'NQ', 'ES', 'MES'].includes(String(parsed.asset).toUpperCase())) {
+          const el = document.getElementById('field-asset');
+          if (el) el.value = String(parsed.asset).toUpperCase();
+        }
+        if (parsed.side && ['LONG', 'SHORT'].includes(String(parsed.side).toUpperCase())) {
+          const el = document.getElementById('field-side');
+          if (el) el.value = String(parsed.side).toUpperCase();
+        }
+        if (parsed.entryPrice !== undefined && parsed.entryPrice !== null && parsed.entryPrice !== '') {
+          const n = Number(parsed.entryPrice);
+          const el = document.getElementById('field-entry-price');
+          if (el && !Number.isNaN(n)) el.value = String(n);
+        }
+        if (parsed.slPrice !== undefined && parsed.slPrice !== null && parsed.slPrice !== '') {
+          const n = Number(parsed.slPrice);
+          const el = document.getElementById('field-sl-price');
+          if (el && !Number.isNaN(n)) el.value = String(n);
+        }
+        if (parsed.exitPrice !== undefined && parsed.exitPrice !== null && parsed.exitPrice !== '') {
+          const n = Number(parsed.exitPrice);
+          const el = document.getElementById('field-exit-price');
+          if (el && !Number.isNaN(n)) el.value = String(n);
+        }
+        if (parsed.status && ['TP', 'SL', 'BE'].includes(String(parsed.status).toUpperCase())) {
+          const el = document.getElementById('field-status');
+          if (el) el.value = String(parsed.status).toUpperCase();
+        }
+        if (parsed.resultR !== undefined && parsed.resultR !== null && parsed.resultR !== '') {
+          const rNum = Number(parsed.resultR);
+          const el = document.getElementById('field-result-r');
+          if (el && !Number.isNaN(rNum)) el.value = String(rNum);
+        } else {
+          recalculateRRFromPrices();
+        }
+        if (Array.isArray(parsed.scores) && parsed.scores.length === 7) {
+          tempScores = parsed.scores.map((s) => Math.max(0, Math.min(2, Math.round(Number(s) || 0))));
+          renderCriteriaGrid();
+        }
+        if (parsed.notes) {
+          const notesEl = document.getElementById('field-notes');
+          if (notesEl) {
+            const cleanNote = String(parsed.notes).trim();
+            notesEl.value = notesEl.value ? `${notesEl.value}\n${cleanNote}` : cleanNote;
+          }
+        }
+
+        showToast('Capture analysée par l\'IA et fiche pré-remplie !', 'success');
+      } catch (err) {
+        console.error('Erreur analyse IA:', err);
+        showToast(`Erreur IA : ${err.message || 'impossible d\'analyser la capture'}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalText || "✨ Analyser la capture (IA)";
+        }
+      }
+    }
+
+    // =========================================================================
+    // CALENDRIER ÉCONOMIQUE FOREXFACTORY
+    // =========================================================================
+    function openEcoCalendarModal() {
+      document.getElementById('eco-calendar-modal')?.classList.remove('hidden');
+      fetchForexFactoryCalendar(false);
+    }
+
+    function closeEcoCalendarModal() {
+      document.getElementById('eco-calendar-modal')?.classList.add('hidden');
+    }
+
+    function setEcoTab(tab) {
+      ecoTab = tab;
+      ['today', 'week', 'history'].forEach((t) => {
+        const btn = document.getElementById(`eco-tab-${t}`);
+        if (!btn) return;
+        btn.className = t === tab
+          ? 'px-4 py-1.5 rounded-full font-bold bg-zinc-900 text-white transition'
+          : 'px-4 py-1.5 rounded-full font-semibold text-zinc-600 hover:text-zinc-900 transition';
+      });
+      renderEcoEventsList();
+    }
+
+    function toggleEcoImpact(imp) {
+      ecoImpacts[imp] = !ecoImpacts[imp];
+      const btn = document.getElementById(`eco-imp-${imp}`);
+      if (btn) {
+        btn.className = ecoImpacts[imp]
+          ? 'px-3 py-1 rounded-full border border-zinc-900 bg-white text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition'
+          : 'px-3 py-1 rounded-full border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-400 flex items-center gap-1.5 transition';
+      }
+      renderEcoEventsList();
+    }
+
+    function resetEcoFilters() {
+      ecoImpacts = { High: true, Medium: true, Low: false };
+      ['High', 'Medium', 'Low'].forEach((imp) => {
+        const btn = document.getElementById(`eco-imp-${imp}`);
+        if (btn) {
+          btn.className = ecoImpacts[imp]
+            ? 'px-3 py-1 rounded-full border border-zinc-900 bg-white text-xs font-bold text-zinc-800 flex items-center gap-1.5 transition'
+            : 'px-3 py-1 rounded-full border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-400 flex items-center gap-1.5 transition';
+        }
+      });
+      const cur = document.getElementById('eco-currency-filter');
+      if (cur) cur.value = 'USD';
+      renderEcoEventsList();
+    }
+
+    async function fetchForexFactoryCalendar(force = false) {
+      const list = document.getElementById('eco-events-list');
+      if (ecoEvents.length && !force) {
+        renderEcoEventsList();
+        return;
+      }
+      if (list) list.innerHTML = `<div class="p-10 text-center text-zinc-400">Récupération des annonces économiques en cours...</div>`;
+      try {
+        const res = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        ecoEvents = Array.isArray(data) ? data : [];
+        renderEcoEventsList();
+      } catch (e) {
+        if (list) {
+          list.innerHTML = `<div class="p-8 text-center text-zinc-500">Impossible de charger le flux ForexFactory directement en local (CORS ou hors ligne). Tu peux consulter <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">forexfactory.com/calendar</a>.</div>`;
+        }
+      }
+    }
+
+    function renderEcoEventsList() {
+      const list = document.getElementById('eco-events-list');
+      if (!list) return;
+      const curFilter = document.getElementById('eco-currency-filter')?.value || 'USD';
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      const filtered = ecoEvents.filter((ev) => {
+        const imp = ev.impact || 'Low';
+        if (!ecoImpacts[imp]) return false;
+        if (curFilter !== 'ALL' && (ev.country || '').toUpperCase() !== curFilter) return false;
+        const evDate = (ev.date || '').slice(0, 10);
+        if (ecoTab === 'today' && evDate && evDate !== todayStr) return false;
+        if (ecoTab === 'history' && evDate && evDate > todayStr) return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="p-8 text-center text-zinc-400">Aucune annonce correspondant aux filtres sélectionnés.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((ev) => {
+        const dotColor = ev.impact === 'High' ? 'bg-rose-500' : ev.impact === 'Medium' ? 'bg-amber-500' : 'bg-zinc-400';
+        return `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span>
+              <span class="font-mono text-zinc-400 shrink-0">${escapeHtml(formatDateFR((ev.date || '').slice(0, 10)))}</span>
+              <span class="font-mono font-bold text-zinc-700 shrink-0">${escapeHtml(ev.time || '')}</span>
+              <span class="px-1.5 py-0.5 rounded bg-zinc-100 font-mono font-bold text-zinc-800 shrink-0">${escapeHtml(ev.country || '')}</span>
+              <span class="font-semibold text-zinc-900 truncate">${escapeHtml(ev.title || '')}</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono text-[11px] text-zinc-500 shrink-0">
+              ${ev.forecast ? `<span>Prév: <b>${escapeHtml(ev.forecast)}</b></span>` : ''}
+              ${ev.previous ? `<span>Préc: ${escapeHtml(ev.previous)}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // VUE STATISTIQUES & ANALYSE
+    // =========================================================================
+    function renderStatsView() {
+      const container = document.getElementById('stats-view-container');
+      if (!container) return;
+      const list = getFilteredTrades();
+
+      const buildSubsetStats = (label, sub, subset) => {
+        const sl = subset.filter((t) => t.status === 'SL').length;
+        const tp = subset.filter((t) => t.status === 'TP').length;
+        const be = subset.filter((t) => t.status === 'BE').length;
+        const netR = subset.reduce((a, t) => a + (Number(t.resultR) || 0), 0);
+        const wr = subset.length ? Math.round((tp / subset.length) * 100) : 0;
+        return { label, sub, count: subset.length, sl, tp, be, netR, wr };
+      };
+
+      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+      const dayStats = [1, 2, 3, 4, 5].map((dow, idx) => {
+        const subset = list.filter((t) => {
+          if (!t.date) return false;
+          const d = new Date(t.date + 'T12:00:00');
+          return d.getDay() === dow;
+        });
+        return buildSubsetStats(days[idx], `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxDayCount = Math.max(1, ...dayStats.flatMap((d) => [d.sl, d.tp, d.be]));
+
+      const sessions = ['Asia', 'London', 'Pre Market', 'NY AM', 'NY PM', 'Hors KZ'];
+      const sessionSub = {
+        'Asia': '20:00–01:00',
+        'London': '02:00–05:00',
+        'Pre Market': '07:00–09:00',
+        'NY AM': '09:30–12:00',
+        'NY PM': '12:00–16:00',
+        'Hors KZ': 'Autre'
+      };
+      const kzStats = sessions.map((kz) => {
+        const subset = list.filter((t) => (t.killzone || detectKillzoneNY(t.time)) === kz);
+        return buildSubsetStats(kz, sessionSub[kz], subset);
+      });
+      const maxKzCount = Math.max(1, ...kzStats.flatMap((k) => [k.sl, k.tp, k.be]));
+
+      const setupsList = [
+        { key: '1. Vwap Dev-2/3/4', short: 'Vwap Dev-2/3/4' },
+        { key: '2. Scalp CVD-Abso', short: 'Scalp CVD-Abso' },
+        { key: '3. ICT Model 2022', short: 'ICT Model 2022' }
+      ];
+      const setupStats = setupsList.map((s) => {
+        const subset = list.filter((t) => t.setup === s.key);
+        return buildSubsetStats(s.short, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxSetupCount = Math.max(1, ...setupStats.flatMap((s) => [s.sl, s.tp, s.be]));
+
+      const tfList = [
+        { key: '200T', label: '200 ticks' },
+        { key: '600T', label: '600 ticks' },
+        { key: 'S15', label: 'S15' },
+        { key: 'S30', label: 'S30' },
+        { key: 'M1', label: 'M1' },
+        { key: 'M2', label: 'M2' },
+        { key: 'M3', label: 'M3' },
+        { key: 'M5', label: 'M5' }
+      ];
+      const tfStats = tfList.map((tfItem) => {
+        const subset = list.filter((t) => t.tf === tfItem.key);
+        return buildSubsetStats(tfItem.label, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxTfCount = Math.max(1, ...tfStats.flatMap((t) => [t.sl, t.tp, t.be]));
+
+      const showEquityCurve = portfolioFilter !== 'Prop Firm';
+      let equityCardHtml = '';
+      if (showEquityCurve) {
+        const curSymbol = personalCurrency || '$';
+        const baseCap = portfolioFilter === 'Compte Propre' ? Number(personalCapital || 0) : 0;
+
+        const timeline = [];
+        if (portfolioFilter === 'Compte Propre' && baseCap > 0) {
+          timeline.push({
+            sortKey: '0000-00-00 00:00',
+            type: 'init',
+            delta: baseCap,
+            label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})`
+          });
+        }
+
+        list.forEach((t) => {
+          const pnl = Number(t.pnlAmount);
+          if (!Number.isNaN(pnl) && t.pnlAmount !== '' && t.pnlAmount !== undefined) {
+            timeline.push({
+              sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
+              type: 'trade',
+              delta: pnl,
+              label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
+            });
+          }
+        });
+
+        if (portfolioFilter === 'Compte Propre' || portfolioFilter === 'all') {
+          (capitalFlows || []).forEach((f) => {
+            const amt = Number(f.amount || 0);
+            if (amt > 0) {
+              const isDep = f.type !== 'withdraw';
+              timeline.push({
+                sortKey: `${f.date || '9999-99-99'} 00:01`,
+                type: isDep ? 'deposit' : 'withdraw',
+                delta: isDep ? amt : -amt,
+                label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
+              });
+            }
+          });
+        }
+
+        timeline.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+        let runningVal = 0;
+        const points = [];
+        if (!timeline.length) {
+          points.push({ val: 0, type: 'init', label: `0 ${curSymbol}` });
+        } else {
+          if (timeline[0].type !== 'init') {
+            points.push({ val: 0, type: 'init', label: `Départ : 0 ${curSymbol}` });
+          }
+          timeline.forEach((ev) => {
+            runningVal += ev.delta;
+            points.push({ val: runningVal, type: ev.type, label: ev.label });
+          });
+        }
+
+        const vals = points.map((p) => p.val);
+        const minY = Math.min(...vals, baseCap > 0 ? baseCap : 0);
+        const maxY = Math.max(...vals, baseCap > 0 ? baseCap : 100);
+        const spanY = Math.max(1, maxY - minY);
+        const w = 960, h = 210, padX = 28, padY = 24;
+
+        const mappedPts = points.map((p, i) => {
+          const x = padX + (points.length > 1 ? (i / (points.length - 1)) * (w - padX * 2) : w / 2);
+          const y = h - padY - ((p.val - minY) / spanY) * (h - padY * 2);
+          return { ...p, x, y };
+        });
+
+        const polyCoords = mappedPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const finalBalance = mappedPts[mappedPts.length - 1]?.val ?? 0;
+
+        const markersSvg = mappedPts
+          .filter((p) => p.type === 'deposit' || p.type === 'withdraw')
+          .map((p) => {
+            const isDep = p.type === 'deposit';
+            const fill = isDep ? '#10b981' : '#ef4444';
+            const tag = isDep ? '▲ Dépôt' : '▼ Retrait';
+            const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(h - 6, p.y + 16);
+            return `
+              <g>
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${fill}" stroke="#ffffff" stroke-width="2">
+                  <title>${escapeHtml(p.label)}</title>
+                </circle>
+                <text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">
+                  ${tag}
+                </text>
+              </g>
+            `;
+          })
+          .join('');
+
+        equityCardHtml = `
+          <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">
+                  Courbe d'équité cumulée (${escapeHtml(curSymbol)}) ${portfolioFilter === 'Compte Propre' ? '— Compte Propre' : ''}
+                </h3>
+                <p class="text-[11px] text-zinc-400">Évolution du solde en ${escapeHtml(curSymbol)} incluant les marqueurs de dépôts et retraits.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+                <span class="inline-flex items-center gap-1 text-emerald-600 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Dépôt</span>
+                <span class="inline-flex items-center gap-1 text-rose-600 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Retrait</span>
+                <span class="px-2.5 py-0.5 rounded bg-zinc-100 font-extrabold text-zinc-900">
+                  Solde : ${formatNumberFR(finalBalance, 0)} ${escapeHtml(curSymbol)}
+                </span>
+              </div>
+            </div>
+            <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 overflow-visible">
+              <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#e4e4e7" stroke-width="1" />
+              <polyline fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
+              ${markersSvg}
+            </svg>
+          </div>
+        `;
+      }
+
+      const renderBarGroup = (items, maxVal, highlightLabelPill = false) => `
+        <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 8)} gap-2.5 pt-4 items-end">
+          ${items.map((it) => {
+            const hSl = Math.round((it.sl / maxVal) * 105);
+            const hTp = Math.round((it.tp / maxVal) * 105);
+            const hBe = Math.round((it.be / maxVal) * 105);
+            return `
+              <div class="flex flex-col items-center text-center">
+                <div class="h-32 flex items-end justify-center gap-1.5 w-full">
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-mono font-bold text-rose-600 mb-0.5">${it.sl || ''}</span>
+                    <div class="w-3.5 rounded-t bg-rose-500" style="height:${hSl}px"></div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-mono font-bold text-emerald-600 mb-0.5">${it.tp || ''}</span>
+                    <div class="w-3.5 rounded-t bg-emerald-500" style="height:${hTp}px"></div>
+                  </div>
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] font-mono font-bold text-blue-600 mb-0.5">${it.be || ''}</span>
+                    <div class="w-3.5 rounded-t bg-blue-500" style="height:${hBe}px"></div>
+                  </div>
+                </div>
+                <div class="w-full mt-2 pt-2 border-t border-zinc-100">
+                  <div class="${highlightLabelPill ? 'inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px]' : 'text-xs'} font-bold text-zinc-900 truncate max-w-full">
+                    ${escapeHtml(it.label)}
+                  </div>
+                  <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(it.sub)}</div>
+                  <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      container.innerHTML = `
+        ${equityCardHtml}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-900">Histogramme par Jours de Trading (Lundi – Vendredi)</h3>
+                <p class="text-xs text-zinc-400">Comparaison SL / TP / BE et rendement net en R pour chaque jour de la semaine.</p>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                <span class="text-rose-600">■ SL</span>
+                <span class="text-emerald-600">■ TP</span>
+                <span class="text-blue-600">■ BE</span>
+              </div>
+            </div>
+            ${renderBarGroup(dayStats, maxDayCount, true)}
+          </div>
+
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-900">Histogramme par Sessions de Trading (Heure NY)</h3>
+                <p class="text-xs text-zinc-400">Répartition SL / TP / BE sur Asia, London, Pre Market, NY AM, NY PM et Hors KZ.</p>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                <span class="text-rose-600">■ SL</span>
+                <span class="text-emerald-600">■ TP</span>
+                <span class="text-blue-600">■ BE</span>
+              </div>
+            </div>
+            ${renderBarGroup(kzStats, maxKzCount, true)}
+          </div>
+
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-900">Histogramme par Stratégie / Setup</h3>
+                <p class="text-xs text-zinc-400">Performance comparative SL / TP / BE de tes 3 modèles de trading.</p>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                <span class="text-rose-600">■ SL</span>
+                <span class="text-emerald-600">■ TP</span>
+                <span class="text-blue-600">■ BE</span>
+              </div>
+            </div>
+            ${renderBarGroup(setupStats, maxSetupCount, true)}
+          </div>
+
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-900">Histogramme par Unité de Temps (Timeframe)</h3>
+                <p class="text-xs text-zinc-400">Répartition SL / TP / BE selon la timeframe d'exécution.</p>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                <span class="text-rose-600">■ SL</span>
+                <span class="text-emerald-600">■ TP</span>
+                <span class="text-blue-600">■ BE</span>
+              </div>
+            </div>
+            ${renderBarGroup(tfStats, maxTfCount, true)}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VUE PROP FIRM & ROI (HISTOGRAMME RECETTES vs DÉPENSES + CERTIFICATS)
+    // =========================================================================
+    function getPropFirmFamily(firmName) {
+      const raw = String(firmName || '').trim();
+      if (!raw) return 'Autre';
+      if (/topstep/i.test(raw)) return 'Topstep';
+      if (/lucid/i.test(raw)) return 'Lucid';
+      if (/myfundedfutures|mffu/i.test(raw)) return 'MyFundedFutures';
+      if (/ftmo/i.test(raw)) return 'FTMO';
+      if (/apex/i.test(raw)) return 'Apex';
+      if (/tradeify/i.test(raw)) return 'Tradeify';
+      return raw.split(/\s+/)[0];
+    }
+
+    function setPropFirmFilter(family) {
+      propFirmFilter = family;
+      propSelectedMonthFilter = 'all';
+      renderPropFirmView();
+    }
+
+    function setPropStatusFilter(st) {
+      propStatusFilter = st;
+      renderPropFirmView();
+    }
+
+    function setPropChartGroupBy(mode) {
+      propChartGroupBy = mode;
+      propSelectedMonthFilter = 'all';
+      renderPropFirmView();
+    }
+
+    function selectPropChartBucket(bucketKey) {
+      if (propChartGroupBy === 'firm') {
+        propFirmFilter = propFirmFilter === bucketKey ? 'all' : bucketKey;
+        propSelectedMonthFilter = 'all';
+      } else {
+        propSelectedMonthFilter = propSelectedMonthFilter === bucketKey ? 'all' : bucketKey;
+      }
+      renderPropFirmView();
+    }
+
+    function formatMonthBadgeFR(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'N/A';
+      const [y, m] = ym.split('-');
+      return `${m}/${y}`;
+    }
+
+    function applyPropPreset(presetName) {
+      const p = PROP_PRESETS[presetName];
+      if (!p) return;
+      if (document.getElementById('prop-firm-name')) document.getElementById('prop-firm-name').value = p.firm;
+      if (document.getElementById('prop-cost')) document.getElementById('prop-cost').value = p.cost;
+      if (document.getElementById('prop-currency')) document.getElementById('prop-currency').value = p.currency;
+      if (document.getElementById('prop-status')) document.getElementById('prop-status').value = p.status;
+    }
+
+    function openPropAccountModal(accountId = null) {
+      const modal = document.getElementById('prop-account-modal');
+      const title = document.getElementById('prop-modal-title');
+      const editId = document.getElementById('prop-edit-id');
+      if (accountId) {
+        const acc = propFirmAccounts.find((a) => a.id === accountId);
+        if (!acc) return;
+        if (title) title.textContent = 'Modifier le Challenge Prop Firm';
+        if (editId) editId.value = acc.id;
+        if (document.getElementById('prop-firm-name')) document.getElementById('prop-firm-name').value = acc.firm;
+        if (document.getElementById('prop-account-label')) document.getElementById('prop-account-label').value = acc.label || '';
+        if (document.getElementById('prop-purchase-date')) document.getElementById('prop-purchase-date').value = acc.purchaseDate || new Date().toISOString().slice(0, 10);
+        if (document.getElementById('prop-cost')) document.getElementById('prop-cost').value = acc.cost ?? 0;
+        if (document.getElementById('prop-currency')) document.getElementById('prop-currency').value = acc.currency || 'USD';
+        if (document.getElementById('prop-status')) document.getElementById('prop-status').value = acc.status || 'eval';
+      } else {
+        if (title) title.textContent = 'Nouveau Challenge Prop Firm';
+        if (editId) editId.value = '';
+        if (document.getElementById('prop-firm-name')) document.getElementById('prop-firm-name').value = 'Topstep 50K';
+        if (document.getElementById('prop-account-label')) document.getElementById('prop-account-label').value = '';
+        if (document.getElementById('prop-purchase-date')) document.getElementById('prop-purchase-date').value = new Date().toISOString().slice(0, 10);
+        if (document.getElementById('prop-cost')) document.getElementById('prop-cost').value = '102';
+        if (document.getElementById('prop-currency')) document.getElementById('prop-currency').value = 'USD';
+        if (document.getElementById('prop-status')) document.getElementById('prop-status').value = 'eval';
+      }
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closePropAccountModal() {
+      document.getElementById('prop-account-modal')?.classList.add('hidden');
+    }
+
+    function savePropAccount() {
+      const editId = document.getElementById('prop-edit-id')?.value || '';
+      const firm = (document.getElementById('prop-firm-name')?.value || '').trim();
+      if (!firm) {
+        showToast('Indique le nom de la Prop Firm.', 'error');
+        return;
+      }
+      const obj = {
+        id: editId || ('prop_' + Date.now()),
+        firm,
+        label: (document.getElementById('prop-account-label')?.value || '').trim(),
+        purchaseDate: document.getElementById('prop-purchase-date')?.value || new Date().toISOString().slice(0, 10),
+        cost: parseFloat(document.getElementById('prop-cost')?.value) || 0,
+        currency: document.getElementById('prop-currency')?.value || 'USD',
+        status: document.getElementById('prop-status')?.value || 'eval',
+        payouts: editId ? (propFirmAccounts.find((a) => a.id === editId)?.payouts || []) : []
+      };
+
+      if (editId) {
+        const idx = propFirmAccounts.findIndex((a) => a.id === editId);
+        if (idx >= 0) propFirmAccounts[idx] = obj;
+      } else {
+        propFirmAccounts.unshift(obj);
+      }
+
+      saveToStorage();
+      closePropAccountModal();
+      renderPropFirmView();
+      showToast('Challenge Prop Firm enregistré !', 'success');
+    }
+
+    function deletePropAccount(id) {
+      propFirmAccounts = propFirmAccounts.filter((a) => a.id !== id);
+      saveToStorage();
+      renderPropFirmView();
+      showToast('Compte Prop Firm supprimé.', 'info');
+    }
+
+    function openPropPayoutModal(accountId) {
+      const acc = propFirmAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      tempPayoutCertData = '';
+      tempPayoutCertName = '';
+      if (document.getElementById('payout-account-id')) document.getElementById('payout-account-id').value = accountId;
+      if (document.getElementById('payout-modal-subtitle')) document.getElementById('payout-modal-subtitle').textContent = `Compte : ${acc.firm} ${acc.label ? `(${acc.label})` : ''}`;
+      if (document.getElementById('payout-date')) document.getElementById('payout-date').value = new Date().toISOString().slice(0, 10);
+      if (document.getElementById('payout-amount')) document.getElementById('payout-amount').value = '';
+      if (document.getElementById('payout-currency')) document.getElementById('payout-currency').value = acc.currency || 'USD';
+      if (document.getElementById('payout-cert-url')) document.getElementById('payout-cert-url').value = '';
+      if (document.getElementById('payout-note')) document.getElementById('payout-note').value = '';
+      document.getElementById('payout-cert-preview')?.classList.add('hidden');
+      document.getElementById('prop-payout-modal')?.classList.remove('hidden');
+    }
+
+    function closePropPayoutModal() {
+      document.getElementById('prop-payout-modal')?.classList.add('hidden');
+    }
+
+    function handlePayoutCertFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      tempPayoutCertName = file.name;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        tempPayoutCertData = e.target.result;
+        const prev = document.getElementById('payout-cert-preview');
+        const fname = document.getElementById('payout-cert-filename');
+        if (fname) fname.textContent = tempPayoutCertName;
+        if (prev) prev.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPayoutCert() {
+      tempPayoutCertData = '';
+      tempPayoutCertName = '';
+      const f = document.getElementById('payout-cert-file');
+      if (f) f.value = '';
+      document.getElementById('payout-cert-preview')?.classList.add('hidden');
+    }
+
+    function savePropPayout() {
+      const accId = document.getElementById('payout-account-id')?.value || '';
+      const acc = propFirmAccounts.find((a) => a.id === accId);
+      if (!acc) return;
+      const amount = parseFloat(document.getElementById('payout-amount')?.value);
+      if (!amount || amount <= 0) {
+        showToast('Saisis un montant de payout valide.', 'error');
+        return;
+      }
+      const certUrl = (document.getElementById('payout-cert-url')?.value || '').trim();
+      const cert = tempPayoutCertData || certUrl || '';
+      const payoutObj = {
+        id: 'pay_' + Date.now(),
+        date: document.getElementById('payout-date')?.value || new Date().toISOString().slice(0, 10),
+        amount,
+        currency: document.getElementById('payout-currency')?.value || acc.currency || 'USD',
+        note: (document.getElementById('payout-note')?.value || '').trim(),
+        cert,
+        certName: tempPayoutCertName || (certUrl ? 'Certificat (lien)' : '')
+      };
+      acc.payouts = Array.isArray(acc.payouts) ? acc.payouts : [];
+      acc.payouts.unshift(payoutObj);
+      selectedShowcasePayoutId = payoutObj.id;
+      saveToStorage();
+      closePropPayoutModal();
+      renderPropFirmView();
+      showToast('Payout enregistré !', 'success');
+    }
+
+    function deletePropPayout(accountId, payoutId) {
+      const acc = propFirmAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      acc.payouts = (acc.payouts || []).filter((p) => p.id !== payoutId);
+      if (selectedShowcasePayoutId === payoutId) {
+        selectedShowcasePayoutId = null;
+      }
+      saveToStorage();
+      renderPropFirmView();
+      showToast('Payout supprimé.', 'info');
+    }
+
+    function downloadPayoutCertificate(payoutId) {
+      let target = null;
+      for (const acc of propFirmAccounts) {
+        const found = (acc.payouts || []).find((p) => p.id === payoutId);
+        if (found) {
+          target = { ...found, firm: acc.firm, accountLabel: acc.label };
+          break;
+        }
+      }
+      if (!target || !target.cert) {
+        showToast('Aucun certificat joint à ce payout.', 'info');
+        return;
+      }
+
+      const cert = target.cert;
+      const cleanFirm = (target.firm || 'PropFirm').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const cleanDate = formatDateFR(target.date || 'payout').replace(/\//g, '-');
+
+      if (cert.startsWith('data:')) {
+        const mimeMatch = cert.match(/^data:([^;]+);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+        let ext = 'png';
+        if (mime.includes('jpeg') || mime.includes('jpg')) ext = 'jpg';
+        else if (mime.includes('webp')) ext = 'webp';
+        else if (mime.includes('pdf')) ext = 'pdf';
+
+        const filename = target.certName && target.certName.includes('.')
+          ? target.certName
+          : `Certificat_${cleanFirm}_${cleanDate}.${ext}`;
+
+        const a = document.createElement('a');
+        a.href = cert;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`Téléchargement lancé : ${filename}`, 'success');
+      } else {
+        window.open(cert, '_blank', 'noopener');
+      }
+    }
+
+    function updatePropFxRate(val) {
+      const n = parseFloat(val);
+      if (n > 0) {
+        propUsdToEurRate = n;
+        saveToStorage();
+        renderPropFirmView();
+      }
+    }
+
+    function selectShowcasePayout(id) {
+      selectedShowcasePayoutId = id;
+      renderPropFirmView();
+    }
+
+    function renderPropFirmView() {
+      const container = document.getElementById('propfirm-view-container');
+      if (!container) return;
+
+      const familyCounts = {};
+      propFirmAccounts.forEach((a) => {
+        const fam = getPropFirmFamily(a.firm);
+        familyCounts[fam] = (familyCounts[fam] || 0) + 1;
+      });
+      const families = Object.keys(familyCounts);
+      if (propFirmFilter !== 'all' && !families.includes(propFirmFilter)) {
+        propFirmFilter = 'all';
+      }
+
+      const filteredAccounts = propFirmAccounts.filter((a) => {
+        if (propFirmFilter !== 'all' && getPropFirmFamily(a.firm) !== propFirmFilter) return false;
+        if (propStatusFilter !== 'all' && (a.status || 'eval') !== propStatusFilter) return false;
+        return true;
+      });
+
+      const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
+      const totalCostEur = filteredAccounts.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
+
+      const allPayouts = [];
+      filteredAccounts.forEach((a) => {
+        (a.payouts || []).forEach((p) => {
+          allPayouts.push({ ...p, accountId: a.id, firm: a.firm, accountLabel: a.label });
+        });
+      });
+      allPayouts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const totalPayoutEur = allPayouts.reduce((s, p) => s + toEur(p.amount, p.currency), 0);
+      const netProfitEur = totalPayoutEur - totalCostEur;
+      const roiPct = totalCostEur > 0 ? ((netProfitEur / totalCostEur) * 100) : 0;
+
+      // Construction des données des histogrammes (Recettes vs Dépenses)
+      const bucketsMap = {};
+      if (propChartGroupBy === 'firm') {
+        filteredAccounts.forEach((acc) => {
+          const key = getPropFirmFamily(acc.firm);
+          if (!bucketsMap[key]) bucketsMap[key] = { key, label: key, revEur: 0, expEur: 0 };
+          bucketsMap[key].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => {
+            bucketsMap[key].revEur += toEur(p.amount, p.currency);
+          });
+        });
+      } else {
+        filteredAccounts.forEach((acc) => {
+          const ym = (acc.purchaseDate || '').slice(0, 7) || 'N/A';
+          if (!bucketsMap[ym]) bucketsMap[ym] = { key: ym, label: formatMonthBadgeFR(ym), revEur: 0, expEur: 0 };
+          bucketsMap[ym].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => {
+            const pYm = (p.date || '').slice(0, 7) || ym;
+            if (!bucketsMap[pYm]) bucketsMap[pYm] = { key: pYm, label: formatMonthBadgeFR(pYm), revEur: 0, expEur: 0 };
+            bucketsMap[pYm].revEur += toEur(p.amount, p.currency);
+          });
+        });
+      }
+
+      const sortedKeys = Object.keys(bucketsMap).sort();
+      const chartBuckets = sortedKeys.map((k) => {
+        const b = bucketsMap[k];
+        return { ...b, netEur: b.revEur - b.expEur };
+      });
+
+      // Génération du graphique SVG (Barres Recettes vs Dépenses uniquement)
+      let roiChartHtml = '';
+      if (chartBuckets.length > 0) {
+        const svgW = Math.max(760, chartBuckets.length * 115 + 140);
+        const svgH = 260;
+        const padLeft = 58;
+        const padRight = 32;
+        const padTop = 36;
+        const padBottom = 42;
+        const plotW = svgW - padLeft - padRight;
+        const plotH = svgH - padTop - padBottom;
+
+        const maxBarVal = Math.max(100, ...chartBuckets.flatMap((b) => [b.revEur, b.expEur]));
+        const groupStep = plotW / chartBuckets.length;
+        const barWidth = Math.min(28, Math.max(16, groupStep * 0.24));
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+          const y = padTop + plotH - ratio * plotH;
+          const valLabel = Math.round(ratio * maxBarVal);
+          return `
+            <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${svgW - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" />
+            <text x="${padLeft - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="#a1a1aa">${valLabel}€</text>
+          `;
+        }).join('');
+
+        const barsSvg = chartBuckets.map((b, idx) => {
+          const centerX = padLeft + groupStep * (idx + 0.5);
+          const revH = Math.max(b.revEur > 0 ? 4 : 0, (b.revEur / maxBarVal) * plotH);
+          const expH = Math.max(b.expEur > 0 ? 4 : 0, (b.expEur / maxBarVal) * plotH);
+
+          const revX = centerX - barWidth - 2;
+          const revY = padTop + plotH - revH;
+          const expX = centerX + 2;
+          const expY = padTop + plotH - expH;
+
+          const isSelected = (propChartGroupBy === 'month' && propSelectedMonthFilter === b.key) ||
+                             (propChartGroupBy === 'firm' && propFirmFilter === b.key);
+
+          const tooltipText = `${b.label} — Recettes: +${formatNumberFR(b.revEur, 0)} € | Dépenses: -${formatNumberFR(b.expEur, 0)} € | Net: ${b.netEur >= 0 ? '+' : ''}${formatNumberFR(b.netEur, 0)} €`;
+
+          return `
+            <g class="cursor-pointer group" onclick="selectPropChartBucket('${escapeHtml(b.key)}')">
+              <title>${escapeHtml(tooltipText)}</title>
+              <line x1="${centerX.toFixed(1)}" y1="${padTop}" x2="${centerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />
+              ${isSelected ? `<rect x="${(centerX - barWidth - 10).toFixed(1)}" y="${padTop - 6}" width="${(barWidth * 2 + 20).toFixed(1)}" height="${plotH + 34}" rx="8" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-width="1.2" />` : ''}
+
+              <!-- Barre Recettes (Payouts) en Vert Émeraude -->
+              <rect x="${revX.toFixed(1)}" y="${revY.toFixed(1)}" width="${barWidth}" height="${revH.toFixed(1)}" rx="3" fill="#10b981" class="transition-opacity group-hover:opacity-85" />
+              ${b.revEur > 0 ? `
+                <rect x="${(revX - 6).toFixed(1)}" y="${Math.max(4, revY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#a7f3d0" stroke-width="1" />
+                <text x="${(revX + barWidth / 2).toFixed(1)}" y="${Math.max(15, revY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#059669">
+                  ${Math.round(b.revEur)}€
+                </text>
+              ` : ''}
+
+              <!-- Barre Dépenses (Challenges) en Rose/Rouge -->
+              <rect x="${expX.toFixed(1)}" y="${expY.toFixed(1)}" width="${barWidth}" height="${expH.toFixed(1)}" rx="3" fill="#f43f5e" class="transition-opacity group-hover:opacity-85" />
+              ${b.expEur > 0 ? `
+                <rect x="${(expX - 6).toFixed(1)}" y="${Math.max(4, expY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#fecdd3" stroke-width="1" />
+                <text x="${(expX + barWidth / 2).toFixed(1)}" y="${Math.max(15, expY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#e11d48">
+                  ${Math.round(b.expEur)}€
+                </text>
+              ` : ''}
+
+              <!-- Badge Mois/Année (MM/AAAA) ou Prop Firm sur l'axe X -->
+              <rect x="${(centerX - 30).toFixed(1)}" y="${(padTop + plotH + 8).toFixed(1)}" width="60" height="20" rx="5" fill="${isSelected ? '#18181b' : '#f4f4f5'}" />
+              <text x="${centerX.toFixed(1)}" y="${(padTop + plotH + 21).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="${isSelected ? '#ffffff' : '#166534'}">
+                ${escapeHtml(b.label)}
+              </text>
+            </g>
+          `;
+        }).join('');
+
+        roiChartHtml = `
+          <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-zinc-900">📊 Recettes (Payouts) vs Dépenses (Challenges)</h3>
+                  ${propSelectedMonthFilter !== 'all' ? `
+                    <button type="button" onclick="selectPropChartBucket('${escapeHtml(propSelectedMonthFilter)}')" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold hover:bg-indigo-200">
+                      Filtre : ${escapeHtml(formatMonthBadgeFR(propSelectedMonthFilter))} ✕
+                    </button>
+                  ` : ''}
+                </div>
+                <p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats correspondants à droite.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Recettes (Payouts)</span>
+                  <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span> Dépenses (Challenges)</span>
+                </div>
+
+                <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+                  <button type="button" onclick="setPropChartGroupBy('month')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}">Par mois</button>
+                  <button type="button" onclick="setPropChartGroupBy('firm')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'firm' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}">Par Prop Firm</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto pb-1">
+              <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[640px] h-64 overflow-visible">
+                ${gridLines}
+                <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />
+                <line x1="${padLeft}" y1="${padTop + plotH}" x2="${svgW - padRight}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />
+                ${barsSvg}
+              </svg>
+            </div>
+          </div>
+        `;
+      }
+
+      // Filtrage des payouts affichés à droite si un mois est cliqué dans le graphique
+      const displayedPayouts = propSelectedMonthFilter !== 'all'
+        ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter))
+        : allPayouts;
+
+      const activeCertPayout = displayedPayouts.find((p) => p.id === selectedShowcasePayoutId) || displayedPayouts.find((p) => p.cert) || displayedPayouts[0];
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2>
+              <p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes retraits/payouts et ton retour sur investissement net.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold text-zinc-600 flex items-center gap-1.5">
+                Taux USD → EUR :
+                <input type="number" step="0.01" value="${propUsdToEurRate}" onchange="updatePropFxRate(this.value)" class="w-20 px-2 py-1 rounded-lg border border-zinc-300 font-mono text-xs font-bold" />
+              </label>
+              <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">
+                + Nouveau Challenge
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setPropFirmFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">
+                Toutes Prop Firms (${propFirmAccounts.length})
+              </button>
+              ${families.map((fam) => `
+                <button type="button" onclick="setPropFirmFilter('${escapeHtml(fam)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === fam ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">
+                  ${escapeHtml(fam)} (${familyCounts[fam]})
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-1.5 text-xs">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Statut :</span>
+              <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
+                <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
+                <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
+                <option value="funded" ${propStatusFilter === 'funded' ? 'selected' : ''}>🟢 Funded / XFA</option>
+                <option value="blown" ${propStatusFilter === 'blown' ? 'selected' : ''}>🔴 Cramé / Échoué</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div>
+            </div>
+          </div>
+        </div>
+
+        ${roiChartHtml}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            ${filteredAccounts.length ? filteredAccounts.map((acc) => {
+              const accPayouts = acc.payouts || [];
+              const accPaySum = accPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+              const sym = acc.currency === 'EUR' ? '€' : '$';
+              const statusMap = {
+                eval: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🟡 En Évaluation</span>',
+                funded: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 Funded / XFA</span>',
+                blown: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">🔴 Cramé</span>'
+              };
+              return `
+                <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>
+                        ${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}
+                        ${statusMap[acc.status] || statusMap.eval}
+                      </div>
+                      <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="openPropPayoutModal('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Payout</button>
+                      <button type="button" onclick="openPropAccountModal('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold">Éditer</button>
+                      <button type="button" onclick="deletePropAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">✕</button>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs">
+                    <span class="text-zinc-500">${accPayouts.length} payout(s)</span>
+                    <span class="font-mono font-bold text-emerald-700">Total reçu : +${formatNumberFR(accPaySum, 2)} ${sym}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="bg-white rounded-xl border border-zinc-200 p-8 text-center space-y-2">
+                <p class="text-xs text-zinc-400">${propFirmAccounts.length ? 'Aucun compte ne correspond à ce filtre.' : 'Aucun challenge Prop Firm enregistré pour le moment.'}</p>
+                ${propFirmAccounts.length
+                  ? `<button type="button" onclick="setPropFirmFilter('all'); setPropStatusFilter('all');" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">Réinitialiser les filtres</button>`
+                  : `<button type="button" onclick="openPropAccountModal()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">+ Ajouter mon premier challenge</button>`}
+              </div>
+            `}
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🏆 Certificats &amp; Historique Payouts</h3>
+              ${propSelectedMonthFilter !== 'all' ? `
+                <button type="button" onclick="selectPropChartBucket('${escapeHtml(propSelectedMonthFilter)}')" class="text-[11px] font-bold text-indigo-600 hover:underline">Tout voir</button>
+              ` : ''}
+            </div>
+            ${displayedPayouts.length ? `
+              <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                ${displayedPayouts.map((p) => {
+                  const sym = p.currency === 'EUR' ? '€' : '$';
+                  const isActive = activeCertPayout && activeCertPayout.id === p.id;
+                  return `
+                    <div onclick="selectShowcasePayout('${p.id}')" class="p-3 rounded-xl border cursor-pointer transition ${isActive ? 'border-emerald-500 bg-emerald-50/50' : 'border-zinc-200 hover:bg-zinc-50'}">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)} ${p.accountLabel ? `<span class="font-mono font-normal text-zinc-500">(${escapeHtml(p.accountLabel)})</span>` : ''}</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
+                          ${p.cert ? `
+                            <button type="button" onclick="event.stopPropagation(); downloadPayoutCertificate('${p.id}');" title="Télécharger le certificat" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">
+                              ⬇ Certificat
+                            </button>
+                          ` : ''}
+                          <button type="button" onclick="event.stopPropagation(); deletePropPayout('${p.accountId}', '${p.id}');" title="Supprimer ce payout" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatDateFR(p.date))} ${p.note ? `• ${escapeHtml(p.note)}` : ''}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              ${activeCertPayout && activeCertPayout.cert ? `
+                <div class="pt-3 border-t border-zinc-100 space-y-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-zinc-700 truncate">Aperçu : ${escapeHtml(activeCertPayout.certName || activeCertPayout.firm)}</span>
+                    <button type="button" onclick="downloadPayoutCertificate('${activeCertPayout.id}')" class="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold transition shrink-0">
+                      ⬇ Télécharger le certificat
+                    </button>
+                  </div>
+                  ${activeCertPayout.cert.startsWith('data:image') || (activeCertPayout.cert.startsWith('http') && !activeCertPayout.cert.toLowerCase().endsWith('.pdf')) ? `
+                    <img src="${activeCertPayout.cert}" onclick="openLightbox('${activeCertPayout.cert.replace(/'/g, "\\'")}')" alt="Certificat Payout" class="w-full max-h-60 object-contain rounded-lg border border-zinc-200 cursor-zoom-in" />
+                  ` : `
+                    <div class="p-4 rounded-lg bg-zinc-50 border border-zinc-200 flex items-center justify-between text-xs text-zinc-700">
+                      <span>📄 Document PDF / Lien : <b>${escapeHtml(activeCertPayout.certName || 'Certificat')}</b></span>
+                      <button type="button" onclick="downloadPayoutCertificate('${activeCertPayout.id}')" class="text-indigo-600 font-bold hover:underline">Ouvrir / Enregistrer</button>
+                    </div>
+                  `}
+                </div>
+              ` : ''}
+            ` : `<p class="text-xs text-zinc-400 py-4 text-center">Aucun payout enregistré pour cette sélection.</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // LIGHTBOX & INITIALISATION GLOBALE
+    // =========================================================================
+    function openLightbox(src) {
+      const modal = document.getElementById('lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      if (img) img.src = src;
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal')?.classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderHeaderText();
+      renderCapitalHeader();
+      updateSyncStatusUI();
+      updateApiKeyBadgeUI();
+      populateYearFilter();
+      const filtered = getFilteredTrades();
+      if (!filtered.some((t) => t.id === selectedTradeId)) {
+        selectedTradeId = filtered[0] ? filtered[0].id : null;
+      }
+      renderKPIs(filtered);
+      if (currentView === 'stats') {
+        renderStatsView();
+      } else if (currentView === 'propfirm') {
+        renderPropFirmView();
+      } else {
+        renderJournalListAndDetail();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      loadFromStorage();
+      if (!selectedTradeId && trades[0]) {
+        selectedTradeId = trades[0].id;
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>

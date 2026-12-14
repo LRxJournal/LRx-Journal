@@ -137,9 +137,9 @@
             <button type="button" onclick="exportJournalJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition">
               Exporter
             </button>
-            <label class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
-              Importer
-              <input type="file" accept=".json" onchange="importJournalJSON(event)" class="hidden" />
+            <label title="Importer une sauvegarde .json ou des exports .csv TradingView / Tradovate (Historique des trades + Historique d'ordres)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
+              Importer JSON / CSV
+              <input type="file" accept=".json,.csv" multiple onchange="handleJournalImport(event)" class="hidden" />
             </label>
             <button type="button" onclick="openTradeModal()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition shadow-2xs">
               + Nouveau trade / Revue
@@ -259,6 +259,7 @@
             <option value="all">Tous les scores</option>
             <option value="aplus">≥ 10/14 (Validés A+)</option>
             <option value="low">&lt; 10/14 (Hors plan)</option>
+            <option value="unreviewed">À compléter (Import CSV)</option>
           </select>
         </div>
         <div>
@@ -1394,24 +1395,455 @@
       showToast('Sauvegarde JSON téléchargée (inclut trades, Prop Firm, Client ID & clé IA).', 'success');
     }
 
-    function importJournalJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          applyPayload(parsed);
-          saveToStorage(true);
-          selectedTradeId = trades[0] ? trades[0].id : null;
-          renderAll();
-          showToast(`Journal importé (${trades.length} trade(s)).`, 'success');
-        } catch (err) {
-          showToast('Fichier JSON invalide.', 'error');
+    // =========================================================================
+    // IMPORT UNIVERSEL JSON + CSV TRADINGVIEW / TRADOVATE (COMPTE PROPRE)
+    // =========================================================================
+    function parseCSVRows(text) {
+      const cleanText = String(text || '').replace(/^\uFEFF/, '');
+      const firstLine = (cleanText.split(/\r?\n/)[0] || '');
+      const commaCount = (firstLine.match(/,/g) || []).length;
+      const semiCount = (firstLine.match(/;/g) || []).length;
+      const delimiter = semiCount > commaCount ? ';' : ',';
+
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const ch = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (ch === '"') {
+          if (inQuotes && next === '"') {
+            cur += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          row.push(cur.trim());
+          cur = '';
+        } else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(cur.trim());
+          if (row.some((c) => c !== '')) rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += ch;
         }
-        event.target.value = '';
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        if (row.some((c) => c !== '')) rows.push(row);
+      }
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => h.replace(/^"|"$/g, '').trim());
+      return rows.slice(1).map((cells) => {
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = (cells[idx] ?? '').replace(/^"|"$/g, '').trim();
+        });
+        return obj;
+      });
+    }
+
+    function parseLocalizedNumber(val) {
+      if (val === undefined || val === null || val === '') return NaN;
+      if (typeof val === 'number') return val;
+      const cleaned = String(val)
+        .replace(/[\u00A0\u202F\s]/g, '')
+        .replace(/USD|EUR|\$|€/gi, '')
+        .replace(',', '.');
+      const n = parseFloat(cleaned);
+      return Number.isNaN(n) ? NaN : n;
+    }
+
+    function normalizeFuturesAsset(symbolRaw) {
+      const raw = String(symbolRaw || '').toUpperCase().trim();
+      const base = raw.includes(':') ? raw.split(':').pop() : raw;
+      if (base.startsWith('MNQ')) return 'MNQ';
+      if (base.startsWith('NQ')) return 'NQ';
+      if (base.startsWith('MES')) return 'MES';
+      if (base.startsWith('ES')) return 'ES';
+      return base.replace(/[FGHJKMNQUVXZ]\d{2,4}$/, '').replace(/1!$/, '') || 'MNQ';
+    }
+
+    function parseTradingViewTimestampToParisDate(rawStr) {
+      const s = String(rawStr || '').trim();
+      if (!s) return null;
+
+      // Format ISO standard : "2026-12-14 21:39:42" ou "2026-12-14T21:39:42"
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (isoMatch) {
+        const [, y, mo, d, hh, mm, ss] = isoMatch;
+        return new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss || 0));
+      }
+
+      // Format français TradingView : "14 déc. 2026, 21:39" ou "13 avr. 2025, 11:24"
+      const frMonths = {
+        janv: 0, jan: 0,
+        févr: 1, fevr: 1, fev: 1, fév: 1,
+        mars: 2, mar: 2,
+        avr: 3, avril: 3,
+        mai: 4,
+        juin: 5,
+        juil: 6,
+        août: 7, aout: 7,
+        sept: 8, sep: 8,
+        oct: 9,
+        nov: 10,
+        déc: 11, dec: 11
       };
-      reader.readAsText(file);
+      const frMatch = s.toLowerCase().match(/(\d{1,2})\s+([a-zûé]+)\.?\s+(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (frMatch) {
+        const [, d, mStr, y, hh, mm, ss] = frMatch;
+        const mIdx = frMonths[mStr];
+        if (mIdx !== undefined) {
+          return new Date(Number(y), mIdx, Number(d), Number(hh), Number(mm), Number(ss || 0));
+        }
+      }
+
+      // Format US Tradovate / TradingView : "12/14/2026 15:39:42"
+      const usMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+      if (usMatch) {
+        const [, mo, d, y, hh, mm, ss] = usMatch;
+        return new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss || 0));
+      }
+
+      const fallback = new Date(s);
+      return Number.isNaN(fallback.getTime()) ? null : fallback;
+    }
+
+    function convertParisDateToNewYorkParts(parisDateObj) {
+      if (!parisDateObj || Number.isNaN(parisDateObj.getTime())) {
+        return {
+          date: new Date().toISOString().slice(0, 10),
+          time: '09:45'
+        };
+      }
+      try {
+        // Calcul exact du décalage entre Europe/Paris et America/New_York (gère DST été/hiver automatiquement)
+        const parisStr = parisDateObj.toLocaleString('en-US', { timeZone: 'Europe/Paris' });
+        const nyStr = parisDateObj.toLocaleString('en-US', { timeZone: 'America/New_York' });
+        const diffMs = new Date(nyStr).getTime() - new Date(parisStr).getTime();
+        const nyShifted = new Date(parisDateObj.getTime() + diffMs);
+
+        const yyyy = nyShifted.getFullYear();
+        const mm = String(nyShifted.getMonth() + 1).padStart(2, '0');
+        const dd = String(nyShifted.getDate()).padStart(2, '0');
+        const hh = String(nyShifted.getHours()).padStart(2, '0');
+        const min = String(nyShifted.getMinutes()).padStart(2, '0');
+        return { date: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}` };
+      } catch (e) {
+        // Repli -6h si Intl timeZone indisponible
+        const nyShifted = new Date(parisDateObj.getTime() - 6 * 3600 * 1000);
+        return {
+          date: nyShifted.toISOString().slice(0, 10),
+          time: nyShifted.toTimeString().slice(0, 5)
+        };
+      }
+    }
+
+    function parseOrdersMapFromRows(rows) {
+      const orderById = {};
+      const allOrders = [];
+
+      rows.forEach((r) => {
+        const id = String(r["ID d'ordre"] || r['Order ID'] || r['orderId'] || '').trim();
+        const symbol = r['Symbole'] || r['Symbol'] || r['Contract'] || '';
+        const sideRaw = String(r['Côté'] || r['Side'] || r['B/S'] || '').toLowerCase();
+        const typeRaw = String(r['Type'] || r['Order Type'] || '').toLowerCase();
+        const statusRaw = String(r['Statut'] || r['Status'] || '').toLowerCase();
+        const limitPrice = parseLocalizedNumber(r['Prix limite'] ?? r['Limit Price']);
+        const stopPrice = parseLocalizedNumber(r['Prix d’arrêt'] ?? r["Prix d'arrêt"] ?? r['Stop Price']);
+        const fillPrice = parseLocalizedNumber(r['Prix de remplissage'] ?? r['Fill Price'] ?? r['Avg Fill Price']);
+        const placedRaw = r['Heure de placement'] || r['Placing Time'] || r['Timestamp'] || '';
+        const closedRaw = r['Heure de clôture'] || r['Closing Time'] || r['Fill Time'] || '';
+        const qty = parseLocalizedNumber(r['Quantité'] ?? r['Qty'] ?? r['Filled Qty']) || 1;
+
+        const orderObj = {
+          id,
+          symbol,
+          side: sideRaw.includes('buy') || sideRaw.includes('achat') ? 'BUY' : 'SELL',
+          typeRaw,
+          entryType: typeRaw.includes('limit') ? 'Limit' : 'Market',
+          statusRaw,
+          isFilled: statusRaw.includes('rempli') || statusRaw.includes('filled'),
+          limitPrice,
+          stopPrice,
+          fillPrice,
+          placedRaw,
+          closedRaw,
+          qty
+        };
+        if (id) orderById[id] = orderObj;
+        allOrders.push(orderObj);
+      });
+
+      // Associe le Stop Loss posé sur le même symbole et à la même seconde que l'ordre d'entrée
+      Object.values(orderById).forEach((ord) => {
+        if (!ord.isFilled) return;
+        const oppositeSide = ord.side === 'BUY' ? 'SELL' : 'BUY';
+        const stopMatch = allOrders.find((cand) => {
+          if (cand.id === ord.id) return false;
+          if (cand.symbol !== ord.symbol) return false;
+          if (cand.side !== oppositeSide) return false;
+          if (!cand.typeRaw.includes('stop')) return false;
+          if (Number.isNaN(cand.stopPrice)) return false;
+          return cand.placedRaw && ord.placedRaw && cand.placedRaw === ord.placedRaw;
+        });
+        if (stopMatch) {
+          ord.attachedStopLoss = stopMatch.stopPrice;
+        }
+      });
+
+      return { orderById, allOrders };
+    }
+
+    function buildImportedTradesFromCsvSets(tradeRows, orderRows) {
+      const { orderById, allOrders } = parseOrdersMapFromRows(orderRows);
+      const imported = [];
+
+      // Cas 1 : Le fichier "Historique des trades" est présent (format privilégié)
+      if (tradeRows.length > 0) {
+        const groups = {};
+        tradeRows.forEach((r, idx) => {
+          const tradeNum = String(r['Numéro de trade'] || r['Trade #'] || r['Trade Number'] || idx).trim();
+          const sym = r['Symbole'] || r['Symbol'] || '';
+          const key = `${sym}__${tradeNum}`;
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(r);
+        });
+
+        Object.values(groups).forEach((pair) => {
+          const entryRow = pair.find((r) => /entrer|entry/i.test(String(r['Type'] || ''))) || pair[pair.length - 1];
+          const exitRow = pair.find((r) => /sortir|exit/i.test(String(r['Type'] || ''))) || pair[0];
+
+          const symbolRaw = entryRow['Symbole'] || entryRow['Symbol'] || '';
+          const asset = normalizeFuturesAsset(symbolRaw);
+
+          const typeStr = String(entryRow['Type'] || '').toLowerCase();
+          const side = typeStr.includes('short') || typeStr.includes('vendre') ? 'SHORT' : 'LONG';
+
+          const entryOrderId = String(entryRow["ID de l'ordre"] || entryRow['Order ID'] || '').trim();
+          const exitOrderId = String(exitRow["ID de l'ordre"] || exitRow['Order ID'] || '').trim();
+          const linkedEntryOrder = orderById[entryOrderId] || null;
+          const linkedExitOrder = orderById[exitOrderId] || null;
+
+          const entryPrice = parseLocalizedNumber(entryRow['Prix'] ?? entryRow['Price']);
+          const exitPrice = parseLocalizedNumber(exitRow['Prix'] ?? exitRow['Price']);
+          const pnlNet = parseLocalizedNumber(exitRow['P&L net USD'] ?? exitRow['Net P&L'] ?? entryRow['P&L net USD']);
+          const qty = parseLocalizedNumber(entryRow['Taille (qté)'] ?? entryRow['Qty']) || 1;
+          const tradeNum = String(entryRow['Numéro de trade'] || entryRow['Trade #'] || '').trim();
+
+          const rawTimeStr = (linkedEntryOrder && linkedEntryOrder.closedRaw)
+            ? linkedEntryOrder.closedRaw
+            : (entryRow['Date et heure'] || entryRow['Date/Time'] || '');
+          const parisDate = parseTradingViewTimestampToParisDate(rawTimeStr);
+          const { date: nyDate, time: nyTime } = convertParisDateToNewYorkParts(parisDate);
+
+          const slPriceNum = linkedEntryOrder && !Number.isNaN(linkedEntryOrder.attachedStopLoss)
+            ? linkedEntryOrder.attachedStopLoss
+            : null;
+
+          let status = 'TP';
+          if (!Number.isNaN(pnlNet)) {
+            if (Math.abs(pnlNet) < 0.01) status = 'BE';
+            else if (pnlNet < 0) status = 'SL';
+            else status = 'TP';
+          }
+
+          let resultR = status === 'TP' ? 1 : status === 'SL' ? -1 : 0;
+          if (slPriceNum !== null && !Number.isNaN(entryPrice) && !Number.isNaN(exitPrice)) {
+            const riskPts = Math.abs(entryPrice - slPriceNum);
+            if (riskPts > 0) {
+              const rewardPts = Math.abs(exitPrice - entryPrice);
+              const rr = Number((rewardPts / riskPts).toFixed(2));
+              resultR = status === 'SL' ? -rr : status === 'BE' ? 0 : rr;
+            }
+          }
+
+          const externalId = entryOrderId
+            ? `tv_${entryOrderId}`
+            : `tv_${asset}_${nyDate}_${nyTime}_${entryPrice}`;
+
+          const noteParts = [
+            `Import CSV TradingView/Tradovate (Trade #${tradeNum || '?'} • ${qty} contrat${qty > 1 ? 's' : ''} • ${symbolRaw})`
+          ];
+          if (linkedExitOrder && linkedExitOrder.typeRaw) {
+            noteParts.push(`Sortie : ${linkedExitOrder.typeRaw}`);
+          }
+
+          imported.push({
+            id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            externalId,
+            unreviewed: true,
+            portfolio: 'Compte Propre',
+            date: nyDate,
+            time: nyTime,
+            killzone: detectKillzoneNY(nyTime),
+            asset,
+            tf: '600T',
+            setup: '1. Vwap Dev-2/3/4',
+            side,
+            entryType: linkedEntryOrder ? linkedEntryOrder.entryType : 'Market',
+            status,
+            resultR,
+            pnlAmount: !Number.isNaN(pnlNet) ? Number(pnlNet.toFixed(2)) : '',
+            entryPrice: !Number.isNaN(entryPrice) ? String(entryPrice) : '',
+            slPrice: slPriceNum !== null ? String(slPriceNum) : '',
+            exitPrice: !Number.isNaN(exitPrice) ? String(exitPrice) : '',
+            scores: [0, 0, 0, 0, 0, 0, 0],
+            screenshot: '',
+            notes: noteParts.join(' • ')
+          });
+        });
+      } else if (allOrders.length > 0) {
+        // Cas 2 : L'utilisateur n'a importé que le fichier "Historique d'ordres" -> appariement FIFO des ordres remplis
+        const filledChrono = allOrders
+          .filter((o) => o.isFilled && !Number.isNaN(o.fillPrice))
+          .sort((a, b) => (a.closedRaw || a.placedRaw).localeCompare(b.closedRaw || b.placedRaw));
+
+        const openBySymbol = {};
+        const pointMultiplier = { NQ: 20, MNQ: 2, ES: 50, MES: 5 };
+
+        filledChrono.forEach((ord) => {
+          const asset = normalizeFuturesAsset(ord.symbol);
+          if (!openBySymbol[ord.symbol]) openBySymbol[ord.symbol] = [];
+          const queue = openBySymbol[ord.symbol];
+
+          if (queue.length === 0 || queue[0].side === ord.side) {
+            queue.push(ord);
+          } else {
+            const entryOrd = queue.shift();
+            const side = entryOrd.side === 'BUY' ? 'LONG' : 'SHORT';
+            const parisDate = parseTradingViewTimestampToParisDate(entryOrd.closedRaw || entryOrd.placedRaw);
+            const { date: nyDate, time: nyTime } = convertParisDateToNewYorkParts(parisDate);
+
+            const diffPts = side === 'LONG'
+              ? (ord.fillPrice - entryOrd.fillPrice)
+              : (entryOrd.fillPrice - ord.fillPrice);
+            const mult = pointMultiplier[asset] || 2;
+            const pnlEst = Number((diffPts * mult * (entryOrd.qty || 1)).toFixed(2));
+            const status = Math.abs(pnlEst) < 0.01 ? 'BE' : pnlEst < 0 ? 'SL' : 'TP';
+
+            const slPriceNum = !Number.isNaN(entryOrd.attachedStopLoss) ? entryOrd.attachedStopLoss : null;
+            let resultR = status === 'TP' ? 1 : status === 'SL' ? -1 : 0;
+            if (slPriceNum !== null) {
+              const riskPts = Math.abs(entryOrd.fillPrice - slPriceNum);
+              if (riskPts > 0) {
+                const rr = Number((Math.abs(diffPts) / riskPts).toFixed(2));
+                resultR = status === 'SL' ? -rr : status === 'BE' ? 0 : rr;
+              }
+            }
+
+            imported.push({
+              id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              externalId: entryOrd.id ? `tv_${entryOrd.id}` : `tv_${asset}_${nyDate}_${nyTime}_${entryOrd.fillPrice}`,
+              unreviewed: true,
+              portfolio: 'Compte Propre',
+              date: nyDate,
+              time: nyTime,
+              killzone: detectKillzoneNY(nyTime),
+              asset,
+              tf: '600T',
+              setup: '1. Vwap Dev-2/3/4',
+              side,
+              entryType: entryOrd.entryType,
+              status,
+              resultR,
+              pnlAmount: pnlEst,
+              entryPrice: String(entryOrd.fillPrice),
+              slPrice: slPriceNum !== null ? String(slPriceNum) : '',
+              exitPrice: String(ord.fillPrice),
+              scores: [0, 0, 0, 0, 0, 0, 0],
+              screenshot: '',
+              notes: `Import CSV Ordres TradingView/Tradovate (${entryOrd.symbol} • ${entryOrd.qty} contrat${entryOrd.qty > 1 ? 's' : ''})`
+            });
+          }
+        });
+      }
+
+      return imported;
+    }
+
+    async function handleJournalImport(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      let jsonImportedCount = 0;
+      const csvTradeRows = [];
+      const csvOrderRows = [];
+
+      for (const file of files) {
+        const text = await file.text();
+        const lowerName = file.name.toLowerCase();
+
+        if (lowerName.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(text);
+            applyPayload(parsed);
+            jsonImportedCount++;
+          } catch (err) {
+            showToast(`Fichier JSON invalide : ${file.name}`, 'error');
+          }
+        } else if (lowerName.endsWith('.csv')) {
+          const rows = parseCSVRows(text);
+          if (!rows.length) continue;
+          const headers = Object.keys(rows[0]).map((h) => h.toLowerCase());
+
+          if (headers.some((h) => h.includes('numéro de trade') || h.includes('trade #') || h.includes('p&l net'))) {
+            csvTradeRows.push(...rows);
+          } else if (headers.some((h) => h.includes('statut') || h.includes('status') || h.includes('prix de remplissage'))) {
+            csvOrderRows.push(...rows);
+          } else {
+            csvTradeRows.push(...rows);
+          }
+        }
+      }
+
+      let addedCsvCount = 0;
+      let skippedDuplicates = 0;
+
+      if (csvTradeRows.length > 0 || csvOrderRows.length > 0) {
+        const newTrades = buildImportedTradesFromCsvSets(csvTradeRows, csvOrderRows);
+        const existingExtIds = new Set(trades.map((t) => t.externalId).filter(Boolean));
+
+        // Trie du plus ancien au plus récent pour un unshift propre (le plus récent en tête de liste)
+        newTrades.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+        newTrades.forEach((tr) => {
+          if (tr.externalId && existingExtIds.has(tr.externalId)) {
+            skippedDuplicates++;
+          } else {
+            trades.unshift(tr);
+            if (tr.externalId) existingExtIds.add(tr.externalId);
+            addedCsvCount++;
+          }
+        });
+      }
+
+      if (jsonImportedCount > 0 || addedCsvCount > 0) {
+        saveToStorage(jsonImportedCount > 0 && addedCsvCount === 0);
+        selectedTradeId = trades[0] ? trades[0].id : null;
+        renderAll();
+      }
+
+      if (addedCsvCount > 0) {
+        const dupMsg = skippedDuplicates > 0 ? ` (${skippedDuplicates} doublon(s) ignoré(s))` : '';
+        showToast(`${addedCsvCount} trade(s) importé(s) dans Compte Propre ✓${dupMsg}`, 'success');
+      } else if (skippedDuplicates > 0) {
+        showToast(`Tous les trades du CSV (${skippedDuplicates}) sont déjà dans ton journal.`, 'info');
+      } else if (jsonImportedCount > 0) {
+        showToast(`Sauvegarde JSON importée (${trades.length} trade(s)).`, 'success');
+      } else {
+        showToast('Aucune donnée exploitable trouvée dans le(s) fichier(s).', 'error');
+      }
+
+      event.target.value = '';
     }
 
     // =========================================================================
@@ -2007,6 +2439,7 @@
         if (setup !== 'all' && t.setup !== setup) return false;
         if (score === 'aplus' && getTradeScore(t) < 10) return false;
         if (score === 'low' && getTradeScore(t) >= 10) return false;
+        if (score === 'unreviewed' && !t.unreviewed) return false;
         if (side !== 'all' && t.side !== side) return false;
         if (asset !== 'all' && t.asset !== asset) return false;
         if (tf !== 'all' && t.tf !== tf) return false;
@@ -2182,6 +2615,10 @@
           ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Compte Propre</span>`
           : `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">Prop Firm</span>`;
 
+        const unreviewedBadge = t.unreviewed
+          ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">À compléter</span>`
+          : '';
+
         const statusBadge =
           t.status === 'TP'
             ? `<span class="font-mono font-bold text-[11px] text-emerald-600">■ TP ${formatSignedR(t.resultR)}</span>`
@@ -2208,6 +2645,7 @@
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${portfolioBadge}
+                    ${unreviewedBadge}
                   </div>
                 </div>
               </div>
@@ -2258,6 +2696,7 @@
               <span class="font-extrabold text-zinc-900">${escapeHtml(activeTrade.asset)}</span>
               <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">KZ : ${escapeHtml(kz)}</span>
               <span class="px-2.5 py-0.5 rounded-md font-bold ${isPropre ? 'bg-sky-100 text-sky-800 border border-sky-200' : 'bg-violet-100 text-violet-800 border border-violet-200'}">${escapeHtml(activeTrade.portfolio)}</span>
+              ${activeTrade.unreviewed ? `<span class="px-2.5 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200">Import CSV • À compléter</span>` : ''}
             </div>
 
             <div class="flex items-center gap-1.5">
@@ -2618,10 +3057,13 @@
 
     function saveTradeFromModal() {
       const editId = document.getElementById('edit-trade-id')?.value || '';
+      const existing = editId ? trades.find((t) => t.id === editId) : null;
       const timeVal = document.getElementById('field-time')?.value || '09:45';
       const pnlRaw = document.getElementById('field-pnl-amount')?.value;
       const tradeObj = {
         id: editId || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        externalId: existing ? existing.externalId : undefined,
+        unreviewed: false,
         portfolio: document.getElementById('field-portfolio')?.value || 'Prop Firm',
         date: document.getElementById('field-date')?.value || new Date().toISOString().slice(0, 10),
         time: timeVal,

@@ -735,7 +735,7 @@
         <h3 class="text-base font-bold text-zinc-900">✨ Clé API Google Gemini</h3>
         <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
-      <p class="text-xs text-zinc-500">Utilisée pour lire automatiquement tes captures d'écran (actif, sens, prix d'entrée/SL/TP et pré-notation des 7 critères). Détecte automatiquement les modèles actifs sur ton compte (<code>AIza...</code> ou <code>AQ....</code>).</p>
+      <p class="text-xs text-zinc-500">Utilisée pour lire automatiquement tes captures d'écran (actif, timeframe, heure NY, sens, prix d'entrée/SL/TP et pré-notation des 7 critères). Détecte automatiquement les modèles actifs sur ton compte (<code>AIza...</code> ou <code>AQ....</code>).</p>
       <input type="text" id="input-gemini-key" placeholder="AIzaSy... ou AQ.Ab8..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
       <div class="flex justify-end gap-2">
         <button type="button" onclick="closeApiKeyModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Fermer</button>
@@ -936,7 +936,6 @@
       return `${sign}${formatNumberFR(val, 2)} R`;
     }
 
-    // Formatage standard français DD/MM/AAAA pour toutes les dates courtes
     function formatDateFR(dateStr) {
       if (!dateStr) return '—';
       const clean = String(dateStr).trim().slice(0, 10);
@@ -2476,11 +2475,20 @@
           .map((c, idx) => `${idx}: ${c.name} (0=${c.p0} | 1=${c.p1} | 2=${c.p2})`)
           .join('\n');
 
-        const prompt = `Tu es un assistant d'analyse de trades Orderflow / VWAP / ICT.
-Analyse cette capture d'écran (setup sélectionné : "${setupName}").
-Retourne UNIQUEMENT un objet JSON valide avec ces clés :
+        const prompt = `Tu es un expert en lecture de graphiques MotiveWave et TradingView (Orderflow / VWAP / ICT).
+Analyse attentivement cette capture d'écran (setup sélectionné : "${setupName}").
+
+Instructions spécifiques de lecture :
+1. "tf" (Timeframe) : Lis l'en-tête en haut à gauche du graphique (ex: sur MotiveWave "30 sec" -> "S30", "15 sec" -> "S15", "200t" -> "200T", "600t" -> "600T", "1m" ou "1 min" -> "M1", "2m" -> "M2", "3m" -> "M3", "5m" -> "M5", "15m" -> "M15", "1h" -> "H1", "4h" -> "H4"). Doit correspondre exactement à l'une des valeurs autorisées.
+2. "time" (Heure d'entrée au format "HH:MM") : Regarde l'axe horizontal du temps tout en bas du graphique, exactement à la verticale du début (bord gauche) de l'outil de position (rectangle rouge/bleu ou flèche d'entrée). Si l'axe est en heure de Paris (CET/CEST), convertis-le en heure de New York (NY / EST, soit -6h par rapport à Paris).
+3. "date" : Si une date complète est visible sur l'axe du bas ou en haut, retourne-la au format "YYYY-MM-DD", sinon null.
+
+Retourne UNIQUEMENT un objet JSON valide avec ces clés exactes :
 {
   "asset": "MNQ" | "NQ" | "ES" | "MES",
+  "tf": "S15" | "S30" | "200T" | "600T" | "M1" | "M2" | "M3" | "M5" | "M15" | "H1" | "H4" | null,
+  "time": "HH:MM" | null,
+  "date": "YYYY-MM-DD" | null,
   "side": "LONG" | "SHORT",
   "entryPrice": number | null,
   "slPrice": number | null,
@@ -2498,6 +2506,40 @@ ${criteriaList}`;
         if (parsed.asset && ['MNQ', 'NQ', 'ES', 'MES'].includes(String(parsed.asset).toUpperCase())) {
           const el = document.getElementById('field-asset');
           if (el) el.value = String(parsed.asset).toUpperCase();
+        }
+        if (parsed.tf) {
+          const rawTf = String(parsed.tf).toUpperCase().replace(/\s+/g, '');
+          const tfMap = {
+            '15S': 'S15', '15SEC': 'S15', 'S15': 'S15',
+            '30S': 'S30', '30SEC': 'S30', 'S30': 'S30',
+            '200T': '200T', '200TICKS': '200T',
+            '600T': '600T', '600TICKS': '600T',
+            '1M': 'M1', '1MIN': 'M1', 'M1': 'M1',
+            '2M': 'M2', '2MIN': 'M2', 'M2': 'M2',
+            '3M': 'M3', '3MIN': 'M3', 'M3': 'M3',
+            '5M': 'M5', '5MIN': 'M5', 'M5': 'M5',
+            '15M': 'M15', '15MIN': 'M15', 'M15': 'M15',
+            '1H': 'H1', '60M': 'H1', 'H1': 'H1',
+            '4H': 'H4', '240M': 'H4', 'H4': 'H4'
+          };
+          const normalizedTf = tfMap[rawTf] || rawTf;
+          const tfEl = document.getElementById('field-tf');
+          if (tfEl && Array.from(tfEl.options).some((o) => o.value === normalizedTf)) {
+            tfEl.value = normalizedTf;
+          }
+        }
+        if (parsed.time && /^\d{1,2}:\d{2}$/.test(String(parsed.time).trim())) {
+          const [hh, mm] = String(parsed.time).trim().split(':');
+          const formattedTime = `${hh.padStart(2, '0')}:${mm}`;
+          const timeEl = document.getElementById('field-time');
+          if (timeEl) {
+            timeEl.value = formattedTime;
+            updateModalKillzoneBadge();
+          }
+        }
+        if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date).trim())) {
+          const dateEl = document.getElementById('field-date');
+          if (dateEl) dateEl.value = String(parsed.date).trim();
         }
         if (parsed.side && ['LONG', 'SHORT'].includes(String(parsed.side).toUpperCase())) {
           const el = document.getElementById('field-side');
@@ -2541,7 +2583,7 @@ ${criteriaList}`;
           }
         }
 
-        showToast('Capture analysée par l\'IA et fiche pré-remplie !', 'success');
+        showToast('Capture analysée par l\'IA (TF & Horaire inclus) !', 'success');
       } catch (err) {
         console.error('Erreur analyse IA:', err);
         showToast(`Erreur IA : ${err.message || 'impossible d\'analyser la capture'}`, 'error');
@@ -2609,17 +2651,33 @@ ${criteriaList}`;
         renderEcoEventsList();
         return;
       }
-      if (list) list.innerHTML = `<div class="p-10 text-center text-zinc-400">Récupération des annonces économiques en cours...</div>`;
-      try {
-        const res = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        ecoEvents = Array.isArray(data) ? data : [];
+      if (list) list.innerHTML = `<div class="p-10 text-center text-zinc-400">Récupération des annonces économiques ForexFactory en cours...</div>`;
+
+      const targetUrl = 'https://nfs.faireconomy.media/ff_calendar_thisweek.json';
+      const endpoints = [
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+        targetUrl
+      ];
+
+      let loadedData = null;
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            loadedData = data;
+            break;
+          }
+        } catch (e) {}
+      }
+
+      if (loadedData) {
+        ecoEvents = loadedData;
         renderEcoEventsList();
-      } catch (e) {
-        if (list) {
-          list.innerHTML = `<div class="p-8 text-center text-zinc-500">Impossible de charger le flux ForexFactory directement en local (CORS ou hors ligne). Tu peux consulter <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">forexfactory.com/calendar</a>.</div>`;
-        }
+      } else if (list) {
+        list.innerHTML = `<div class="p-8 text-center text-zinc-500">Le flux ForexFactory est temporairement indisponible. Consulte <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" class="text-indigo-600 underline font-semibold">forexfactory.com/calendar</a>.</div>`;
       }
     }
 
@@ -2646,12 +2704,21 @@ ${criteriaList}`;
 
       list.innerHTML = filtered.map((ev) => {
         const dotColor = ev.impact === 'High' ? 'bg-rose-500' : ev.impact === 'Medium' ? 'bg-amber-500' : 'bg-zinc-400';
+        let displayTime = ev.time || '';
+        if (ev.date && ev.date.includes('T')) {
+          const parsedDate = new Date(ev.date);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            const parisTime = parsedDate.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' });
+            const nyTime = parsedDate.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' });
+            displayTime = `${nyTime} NY (${parisTime} FR)`;
+          }
+        }
         return `
           <div class="px-4 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span>
               <span class="font-mono text-zinc-400 shrink-0">${escapeHtml(formatDateFR((ev.date || '').slice(0, 10)))}</span>
-              <span class="font-mono font-bold text-zinc-700 shrink-0">${escapeHtml(ev.time || '')}</span>
+              <span class="font-mono font-bold text-zinc-700 shrink-0">${escapeHtml(displayTime)}</span>
               <span class="px-1.5 py-0.5 rounded bg-zinc-100 font-mono font-bold text-zinc-800 shrink-0">${escapeHtml(ev.country || '')}</span>
               <span class="font-semibold text-zinc-900 truncate">${escapeHtml(ev.title || '')}</span>
             </div>
@@ -3259,7 +3326,6 @@ ${criteriaList}`;
       const netProfitEur = totalPayoutEur - totalCostEur;
       const roiPct = totalCostEur > 0 ? ((netProfitEur / totalCostEur) * 100) : 0;
 
-      // Construction des données des histogrammes (Recettes vs Dépenses)
       const bucketsMap = {};
       if (propChartGroupBy === 'firm') {
         filteredAccounts.forEach((acc) => {
@@ -3289,7 +3355,6 @@ ${criteriaList}`;
         return { ...b, netEur: b.revEur - b.expEur };
       });
 
-      // Génération du graphique SVG (Barres Recettes vs Dépenses uniquement)
       let roiChartHtml = '';
       if (chartBuckets.length > 0) {
         const svgW = Math.max(760, chartBuckets.length * 115 + 140);
@@ -3335,7 +3400,6 @@ ${criteriaList}`;
               <line x1="${centerX.toFixed(1)}" y1="${padTop}" x2="${centerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />
               ${isSelected ? `<rect x="${(centerX - barWidth - 10).toFixed(1)}" y="${padTop - 6}" width="${(barWidth * 2 + 20).toFixed(1)}" height="${plotH + 34}" rx="8" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-width="1.2" />` : ''}
 
-              <!-- Barre Recettes (Payouts) en Vert Émeraude -->
               <rect x="${revX.toFixed(1)}" y="${revY.toFixed(1)}" width="${barWidth}" height="${revH.toFixed(1)}" rx="3" fill="#10b981" class="transition-opacity group-hover:opacity-85" />
               ${b.revEur > 0 ? `
                 <rect x="${(revX - 6).toFixed(1)}" y="${Math.max(4, revY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#a7f3d0" stroke-width="1" />
@@ -3344,7 +3408,6 @@ ${criteriaList}`;
                 </text>
               ` : ''}
 
-              <!-- Barre Dépenses (Challenges) en Rose/Rouge -->
               <rect x="${expX.toFixed(1)}" y="${expY.toFixed(1)}" width="${barWidth}" height="${expH.toFixed(1)}" rx="3" fill="#f43f5e" class="transition-opacity group-hover:opacity-85" />
               ${b.expEur > 0 ? `
                 <rect x="${(expX - 6).toFixed(1)}" y="${Math.max(4, expY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#fecdd3" stroke-width="1" />
@@ -3353,7 +3416,6 @@ ${criteriaList}`;
                 </text>
               ` : ''}
 
-              <!-- Badge Mois/Année (MM/AAAA) ou Prop Firm sur l'axe X -->
               <rect x="${(centerX - 30).toFixed(1)}" y="${(padTop + plotH + 8).toFixed(1)}" width="60" height="20" rx="5" fill="${isSelected ? '#18181b' : '#f4f4f5'}" />
               <text x="${centerX.toFixed(1)}" y="${(padTop + plotH + 21).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="${isSelected ? '#ffffff' : '#166534'}">
                 ${escapeHtml(b.label)}
@@ -3402,7 +3464,6 @@ ${criteriaList}`;
         `;
       }
 
-      // Filtrage des payouts affichés à droite si un mois est cliqué dans le graphique
       const displayedPayouts = propSelectedMonthFilter !== 'all'
         ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter))
         : allPayouts;

@@ -85,11 +85,17 @@
           <button type="button" onclick="openApiKeyModal()" class="px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 transition">
             ✨ Clé IA<span id="apikey-active-badge" class="hidden ml-1 text-emerald-700 font-bold">✓</span>
           </button>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs">
+          <div id="sync-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs transition">
             <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
             <span id="sync-status-text" class="font-medium text-zinc-600">Mode Local</span>
             <button type="button" id="gdrive-btn" onclick="handleGoogleDriveAuth(false)" class="ml-1 px-2 py-0.5 rounded bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">
               G Connecter Drive
+            </button>
+            <button type="button" id="gdrive-oauth-sync-btn" onclick="syncToGoogleDrive(true)" title="Forcer l'envoi vers Google Drive" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
+              ⬆ Sync
+            </button>
+            <button type="button" id="gdrive-oauth-pull-btn" onclick="loadFromGoogleDrive(true)" title="Recharger depuis Google Drive" class="hidden px-2 py-0.5 rounded bg-sky-600 text-white font-semibold hover:bg-sky-700 transition">
+              ⬇ Charger
             </button>
             <button type="button" id="gdrive-reload-btn" onclick="reloadFromLinkedFile()" title="Recharger depuis le fichier lié" class="hidden px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700 transition">
               ↻ Recharger
@@ -699,26 +705,35 @@
         <button type="button" onclick="closeGdriveModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
 
-      <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
-        <div class="text-xs font-bold text-emerald-900">Option 1 — Dossier Google Drive Desktop (Sans Client ID)</div>
-        <p class="text-[11px] text-emerald-800 leading-relaxed">
-          Lie directement un fichier <code>lrx_trading_journal.json</code> dans ton dossier Google Drive sur ton PC : chaque modification sera enregistrée automatiquement dedans.
-        </p>
-        <div class="flex gap-2">
-          <button type="button" onclick="linkLocalDriveFile('open')" class="flex-1 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800">📂 Ouvrir fichier existant</button>
-          <button type="button" onclick="linkLocalDriveFile('save')" class="flex-1 px-3 py-1.5 rounded-lg border border-emerald-600 bg-white text-emerald-800 text-xs font-bold hover:bg-emerald-50">💾 Créer fichier lié</button>
+      <div class="space-y-2 p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-bold text-indigo-950">Option 1 — API Google Drive Cloud (OAuth 2.0 • Synchro Auto)</div>
+          <span id="gdrive-modal-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-700">Déconnecté</span>
         </div>
-      </div>
-
-      <div class="space-y-2 pt-1">
-        <div class="text-xs font-bold text-zinc-800">Option 2 — API Google Drive Web (OAuth 2.0)</div>
-        <label class="block text-[10px] font-bold uppercase text-zinc-500">Google OAuth Client ID</label>
-        <input type="text" id="input-gdrive-client-id" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
+        <p class="text-[11px] text-indigo-900 leading-relaxed">
+          Une fois connecté via OAuth, chaque ajout, édition ou suppression de trade est <strong>automatiquement sauvegardé</strong> dans <code>lrx_trading_journal.json</code> sur ton Google Drive.
+        </p>
+        <label class="block text-[10px] font-bold uppercase text-indigo-900 pt-1">Google OAuth Client ID</label>
+        <input type="text" id="input-gdrive-client-id" placeholder="1234567890-xxxx.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg border border-indigo-200 bg-white text-xs font-mono" />
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="saveGdriveClientIdAndConnect()" class="flex-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Enregistrer &amp; Connecter</button>
+        </div>
       </div>
 
       <div id="gdrive-connected-actions" class="hidden pt-2 border-t border-zinc-100 flex flex-wrap gap-2">
         <button type="button" onclick="syncToGoogleDrive(true)" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">⬆ Envoyer vers Drive</button>
-        <button type="button" onclick="loadFromGoogleDrive(true)" class="flex-1 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">⬇ Charger depuis Drive</button>
+        <button type="button" onclick="loadFromGoogleDrive(true)" class="flex-1 px-3 py-2 rounded-lg bg-sky-600 text-white text-xs font-bold hover:bg-sky-700">⬇ Charger depuis Drive</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+        <div class="text-xs font-bold text-zinc-800">Option 2 — Dossier Google Drive Desktop (Fichier local lié)</div>
+        <p class="text-[11px] text-zinc-600 leading-relaxed">
+          Alternative sans Client ID : lie directement un fichier <code>lrx_trading_journal.json</code> sur ton PC.
+        </p>
+        <div class="flex gap-2">
+          <button type="button" onclick="linkLocalDriveFile('open')" class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:bg-zinc-100">📂 Ouvrir existant</button>
+          <button type="button" onclick="linkLocalDriveFile('save')" class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:bg-zinc-100">💾 Créer lié</button>
+        </div>
       </div>
 
       <div id="gdrive-linked-file-actions" class="hidden pt-2 border-t border-zinc-100 flex flex-wrap gap-2">
@@ -726,9 +741,8 @@
         <button type="button" onclick="exportJournalJSON()" class="flex-1 px-3 py-2 rounded-lg border border-zinc-300 bg-white text-zinc-800 text-xs font-bold hover:bg-zinc-50">⬇ Télécharger copie JSON</button>
       </div>
 
-      <div class="flex justify-end gap-2 pt-2">
+      <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeGdriveModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Fermer</button>
-        <button type="button" onclick="saveGdriveClientId()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Enregistrer Client ID</button>
       </div>
     </div>
   </div>
@@ -775,6 +789,7 @@
     const GDRIVE_CLIENT_ID_STORAGE = 'lrx_gdrive_client_id';
     const GDRIVE_FILE_NAME = 'lrx_trading_journal.json';
     const DEFAULT_GEMINI_API_KEY = '';
+    const DEFAULT_GDRIVE_CLIENT_ID = '';
 
     const SETUP_CRITERIA = {
       '1. Vwap Dev-2/3/4': [
@@ -838,9 +853,12 @@
     let tempScreenshot = '';
 
     let gdriveAccessToken = null;
+    let gdriveTokenExpiresAt = 0;
     let gdriveFileId = null;
+    let gdriveAutoSyncTimer = null;
     let linkedFileHandle = null;
     let memoryGeminiApiKey = DEFAULT_GEMINI_API_KEY;
+    let memoryGdriveClientId = DEFAULT_GDRIVE_CLIENT_ID;
     let discoveredGeminiModelsCache = null;
 
     function showToast(message, type = 'info') {
@@ -935,22 +953,50 @@
     }
 
     // =========================================================================
-    // CLÉ API GEMINI (AIza... & AQ....) & PERSISTANCE LOCALE + URL
+    // CLÉ API GEMINI & CLIENT ID OAUTH (PERSISTANCE LOCALE + URL + JSON)
     // =========================================================================
     function isValidGeminiKeyFormat(val) {
       const clean = (val || '').trim();
       return /^(AIza|AQ\.)[0-9A-Za-z_.-]{15,}$/.test(clean);
     }
 
-    function syncApiKeyToUrl(val) {
+    function syncSecretsToUrl() {
       try {
-        const cleanVal = (val || '').trim();
-        if (isValidGeminiKeyFormat(cleanVal)) {
-          history.replaceState(null, '', '#apikey=' + encodeURIComponent(cleanVal));
-        } else if ((window.location.hash || '').includes('apikey=')) {
+        const params = [];
+        const apiKey = (memoryGeminiApiKey || '').trim();
+        const clientId = (memoryGdriveClientId || '').trim();
+        if (isValidGeminiKeyFormat(apiKey)) params.push('apikey=' + encodeURIComponent(apiKey));
+        if (clientId) params.push('clientid=' + encodeURIComponent(clientId));
+        if (params.length > 0) {
+          history.replaceState(null, '', '#' + params.join('&'));
+        } else if (window.location.hash) {
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
       } catch (e) {}
+    }
+
+    function getStoredGdriveClientId() {
+      if (memoryGdriveClientId && memoryGdriveClientId.trim()) {
+        return memoryGdriveClientId.trim();
+      }
+      try {
+        const hashRaw = decodeURIComponent(window.location.hash || '');
+        const match = hashRaw.match(/clientid=([^&]+)/);
+        if (match && match[1]) {
+          memoryGdriveClientId = match[1].trim();
+          try { localStorage.setItem(GDRIVE_CLIENT_ID_STORAGE, memoryGdriveClientId); } catch (e) {}
+          return memoryGdriveClientId;
+        }
+      } catch (e) {}
+      try {
+        const saved = localStorage.getItem(GDRIVE_CLIENT_ID_STORAGE) || '';
+        if (saved.trim()) {
+          memoryGdriveClientId = saved.trim();
+          syncSecretsToUrl();
+          return memoryGdriveClientId;
+        }
+      } catch (e) {}
+      return DEFAULT_GDRIVE_CLIENT_ID;
     }
 
     function getStoredGeminiApiKey() {
@@ -974,7 +1020,7 @@
         if (nameMatch && nameMatch[1]) {
           memoryGeminiApiKey = nameMatch[1].trim();
           try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
-          syncApiKeyToUrl(memoryGeminiApiKey);
+          syncSecretsToUrl();
           updateApiKeyBadgeUI();
           return memoryGeminiApiKey;
         }
@@ -983,7 +1029,7 @@
         const direct = localStorage.getItem(API_KEY_STORAGE) || sessionStorage.getItem(API_KEY_STORAGE);
         if (isValidGeminiKeyFormat(direct)) {
           memoryGeminiApiKey = direct.trim();
-          syncApiKeyToUrl(memoryGeminiApiKey);
+          syncSecretsToUrl();
           updateApiKeyBadgeUI();
           return memoryGeminiApiKey;
         }
@@ -993,7 +1039,7 @@
           if (match) {
             memoryGeminiApiKey = match[0].trim();
             try { localStorage.setItem(API_KEY_STORAGE, memoryGeminiApiKey); } catch (e) {}
-            syncApiKeyToUrl(memoryGeminiApiKey);
+            syncSecretsToUrl();
             updateApiKeyBadgeUI();
             return memoryGeminiApiKey;
           }
@@ -1046,7 +1092,7 @@
         window.name = val ? `${cleanedName}${cleanedName ? '|' : ''}LRX_GEMINI_KEY:${val}` : cleanedName;
         persisted = true;
       } catch (e) {}
-      syncApiKeyToUrl(val);
+      syncSecretsToUrl();
 
       saveToStorage();
       updateApiKeyBadgeUI();
@@ -1054,7 +1100,7 @@
       if (!val) {
         showToast('Clé API effacée.', 'info');
       } else if (persisted) {
-        showToast('Clé API Gemini enregistrée (stockage + URL + sauvegarde JSON) !', 'success');
+        showToast('Clé API Gemini enregistrée !', 'success');
       } else {
         showToast('Clé API activée pour cette session !', 'success');
       }
@@ -1074,6 +1120,7 @@
 
     function buildPayload() {
       const apiKey = getStoredGeminiApiKey();
+      const clientId = getStoredGdriveClientId();
       return {
         version: 4,
         updatedAt: new Date().toISOString(),
@@ -1086,6 +1133,7 @@
         propFirmAccounts,
         propUsdToEurRate,
         geminiApiKey: apiKey || undefined,
+        gdriveClientId: clientId || undefined,
         trades
       };
     }
@@ -1110,17 +1158,26 @@
           const cleanedName = (window.name || '').replace(/\|?LRX_GEMINI_KEY:(?:AIza|AQ\.)[0-9A-Za-z_.-]+/g, '');
           window.name = `${cleanedName}${cleanedName ? '|' : ''}LRX_GEMINI_KEY:${memoryGeminiApiKey}`;
         } catch (e) {}
-        syncApiKeyToUrl(memoryGeminiApiKey);
       }
+      if (typeof data.gdriveClientId === 'string' && data.gdriveClientId.trim()) {
+        memoryGdriveClientId = data.gdriveClientId.trim();
+        try { localStorage.setItem(GDRIVE_CLIENT_ID_STORAGE, memoryGdriveClientId); } catch (e) {}
+      }
+      syncSecretsToUrl();
       updateApiKeyBadgeUI();
     }
 
-    function saveToStorage(skipLinkedFile = false) {
+    function saveToStorage(skipExternalSync = false) {
       try {
         const payload = buildPayload();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        if (!skipLinkedFile && linkedFileHandle) {
-          writeLinkedFile(payload).catch(() => {});
+        if (!skipExternalSync) {
+          if (linkedFileHandle) {
+            writeLinkedFile(payload).catch(() => {});
+          }
+          if (isOAuthConnected()) {
+            scheduleAutoSyncToDrive();
+          }
         }
       } catch (e) {
         console.warn('Erreur sauvegarde localStorage:', e);
@@ -1137,6 +1194,7 @@
         console.warn('Erreur lecture localStorage:', e);
       }
       getStoredGeminiApiKey();
+      getStoredGdriveClientId();
     }
 
     function exportJournalJSON() {
@@ -1151,7 +1209,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Sauvegarde JSON téléchargée (inclut trades, Prop Firm & clé IA).', 'success');
+      showToast('Sauvegarde JSON téléchargée (inclut trades, Prop Firm, Client ID & clé IA).', 'success');
     }
 
     function importJournalJSON(event) {
@@ -1175,30 +1233,85 @@
     }
 
     // =========================================================================
-    // FICHIER LIÉ LOCAL / GOOGLE DRIVE DESKTOP & OAUTH
+    // GOOGLE DRIVE OAUTH (SYNCHRO AUTO + BADGE VERT) & FICHIER LIÉ LOCAL
     // =========================================================================
+    function isOAuthConnected() {
+      return Boolean(gdriveAccessToken && (!gdriveTokenExpiresAt || Date.now() < gdriveTokenExpiresAt));
+    }
+
+    function scheduleAutoSyncToDrive() {
+      if (!isOAuthConnected()) return;
+      const txt = document.getElementById('sync-status-text');
+      if (txt) txt.textContent = 'Synchro Drive...';
+      clearTimeout(gdriveAutoSyncTimer);
+      gdriveAutoSyncTimer = setTimeout(() => {
+        syncToGoogleDrive(false);
+      }, 600);
+    }
+
     function updateSyncStatusUI() {
+      const pill = document.getElementById('sync-status-pill');
       const dot = document.getElementById('sync-status-dot');
       const txt = document.getElementById('sync-status-text');
+      const connectBtn = document.getElementById('gdrive-btn');
+      const oauthSyncBtn = document.getElementById('gdrive-oauth-sync-btn');
+      const oauthPullBtn = document.getElementById('gdrive-oauth-pull-btn');
       const reloadBtn = document.getElementById('gdrive-reload-btn');
       const linkedBox = document.getElementById('gdrive-linked-file-actions');
       const oauthBox = document.getElementById('gdrive-connected-actions');
+      const modalBadge = document.getElementById('gdrive-modal-status-badge');
 
-      if (linkedFileHandle) {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-        if (txt) txt.textContent = `Fichier Drive Lié (${linkedFileHandle.name})`;
-        if (reloadBtn) reloadBtn.classList.remove('hidden');
-        if (linkedBox) linkedBox.classList.remove('hidden');
-      } else {
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
-        if (txt) txt.textContent = 'Mode Local';
+      const oauthActive = isOAuthConnected();
+
+      if (oauthActive) {
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-xs transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        if (txt) {
+          txt.className = 'font-bold text-emerald-800';
+          txt.textContent = 'Connecté Drive (Auto)';
+        }
+        if (connectBtn) connectBtn.classList.add('hidden');
+        if (oauthSyncBtn) oauthSyncBtn.classList.remove('hidden');
+        if (oauthPullBtn) oauthPullBtn.classList.remove('hidden');
         if (reloadBtn) reloadBtn.classList.add('hidden');
-        if (linkedBox) linkedBox.classList.add('hidden');
+        if (modalBadge) {
+          modalBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+          modalBadge.textContent = 'Connecté ✓';
+        }
+      } else if (linkedFileHandle) {
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 text-xs transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (txt) {
+          txt.className = 'font-bold text-emerald-800';
+          txt.textContent = `Fichier Lié (${linkedFileHandle.name})`;
+        }
+        if (connectBtn) connectBtn.classList.remove('hidden');
+        if (oauthSyncBtn) oauthSyncBtn.classList.add('hidden');
+        if (oauthPullBtn) oauthPullBtn.classList.add('hidden');
+        if (reloadBtn) reloadBtn.classList.remove('hidden');
+        if (modalBadge) {
+          modalBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-700';
+          modalBadge.textContent = 'Déconnecté';
+        }
+      } else {
+        if (pill) pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs transition';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        if (txt) {
+          txt.className = 'font-medium text-zinc-600';
+          txt.textContent = 'Mode Local';
+        }
+        if (connectBtn) connectBtn.classList.remove('hidden');
+        if (oauthSyncBtn) oauthSyncBtn.classList.add('hidden');
+        if (oauthPullBtn) oauthPullBtn.classList.add('hidden');
+        if (reloadBtn) reloadBtn.classList.add('hidden');
+        if (modalBadge) {
+          modalBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-200 text-zinc-700';
+          modalBadge.textContent = 'Déconnecté';
+        }
       }
 
-      if (oauthBox) {
-        oauthBox.classList.toggle('hidden', !gdriveAccessToken);
-      }
+      if (linkedBox) linkedBox.classList.toggle('hidden', !linkedFileHandle);
+      if (oauthBox) oauthBox.classList.toggle('hidden', !oauthActive);
     }
 
     async function writeLinkedFile(payload) {
@@ -1264,31 +1377,55 @@
       }
     }
 
+    function triggerOAuthPopup(clientId) {
+      if (!clientId) {
+        document.getElementById('gdrive-modal')?.classList.remove('hidden');
+        showToast('Renseigne d\'abord ton Google OAuth Client ID.', 'info');
+        return;
+      }
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('Service Google OAuth en cours de chargement, réessaie dans 2 secondes.', 'info');
+        return;
+      }
+      try {
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: async (tokenResponse) => {
+            if (tokenResponse && tokenResponse.access_token) {
+              gdriveAccessToken = tokenResponse.access_token;
+              const expiresInSec = Number(tokenResponse.expires_in) || 3500;
+              gdriveTokenExpiresAt = Date.now() + (expiresInSec - 60) * 1000;
+              updateSyncStatusUI();
+              closeGdriveModal();
+              showToast('Connecté à Google Drive (Synchro auto activée) !', 'success');
+
+              // Si le journal local est vide, charge automatiquement depuis Drive
+              if (trades.length === 0 && propFirmAccounts.length === 0) {
+                await loadFromGoogleDrive(true);
+              }
+            }
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: '' });
+      } catch (e) {
+        showToast('Impossible d\'ouvrir la fenêtre de connexion Google.', 'error');
+      }
+    }
+
     function handleGoogleDriveAuth(openSettingsOnly = false) {
       const modal = document.getElementById('gdrive-modal');
       const cidInput = document.getElementById('input-gdrive-client-id');
-      let savedCid = '';
-      try { savedCid = localStorage.getItem(GDRIVE_CLIENT_ID_STORAGE) || ''; } catch (e) {}
-      if (cidInput && !cidInput.value) cidInput.value = savedCid;
+      const savedCid = getStoredGdriveClientId();
+      if (cidInput && savedCid) cidInput.value = savedCid;
       updateSyncStatusUI();
-      if (modal) modal.classList.remove('hidden');
 
-      if (!openSettingsOnly && savedCid && window.google && window.google.accounts && window.google.accounts.oauth2) {
-        try {
-          const tokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: savedCid,
-            scope: 'https://www.googleapis.com/auth/drive.file',
-            callback: async (tokenResponse) => {
-              if (tokenResponse && tokenResponse.access_token) {
-                gdriveAccessToken = tokenResponse.access_token;
-                updateSyncStatusUI();
-                showToast('Connecté à Google Drive (OAuth) !', 'success');
-              }
-            }
-          });
-          tokenClient.requestAccessToken({ prompt: '' });
-        } catch (e) {}
+      if (openSettingsOnly || !savedCid) {
+        if (modal) modal.classList.remove('hidden');
+        return;
       }
+
+      triggerOAuthPopup(savedCid);
     }
 
     function closeGdriveModal() {
@@ -1296,17 +1433,25 @@
       if (modal) modal.classList.add('hidden');
     }
 
-    function saveGdriveClientId() {
+    function saveGdriveClientIdAndConnect() {
       const inp = document.getElementById('input-gdrive-client-id');
       const cid = (inp ? inp.value : '').trim();
+      if (!cid) {
+        showToast('Colle un Google OAuth Client ID valide.', 'error');
+        return;
+      }
+      memoryGdriveClientId = cid;
       try { localStorage.setItem(GDRIVE_CLIENT_ID_STORAGE, cid); } catch (e) {}
-      closeGdriveModal();
-      showToast('Client ID Google Drive enregistré.', 'success');
+      syncSecretsToUrl();
+      saveToStorage(true);
+      triggerOAuthPopup(cid);
     }
 
     async function syncToGoogleDrive(showFeedback = true) {
-      if (!gdriveAccessToken) {
-        if (showFeedback) showToast('Connecte-toi d\'abord via OAuth ou lie un fichier local.', 'info');
+      if (!isOAuthConnected()) {
+        gdriveAccessToken = null;
+        updateSyncStatusUI();
+        if (showFeedback) showToast('Session Google expirée : clique sur G Connecter Drive.', 'info');
         return;
       }
       try {
@@ -1316,6 +1461,20 @@
         const body =
           `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
           `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+
+        // Recherche l'ID du fichier s'il n'est pas encore connu en mémoire pour éviter les doublons
+        if (!gdriveFileId) {
+          const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
+          const checkRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`, {
+            headers: { Authorization: `Bearer ${gdriveAccessToken}` }
+          });
+          if (checkRes.ok) {
+            const checkData = await checkRes.json();
+            if (checkData.files && checkData.files[0]) {
+              gdriveFileId = checkData.files[0].id;
+            }
+          }
+        }
 
         const url = gdriveFileId
           ? `https://www.googleapis.com/upload/drive/v3/files/${gdriveFileId}?uploadType=multipart`
@@ -1330,30 +1489,53 @@
           },
           body
         });
+        if (res.status === 401) {
+          gdriveAccessToken = null;
+          updateSyncStatusUI();
+          showToast('Session Google expirée : clique sur G Connecter Drive.', 'info');
+          return;
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const json = await res.json();
         if (json.id) gdriveFileId = json.id;
-        if (showFeedback) showToast('Sauvegardé sur Google Drive !', 'success');
+
+        updateSyncStatusUI();
+        if (showFeedback) {
+          showToast('Synchronisé sur Google Drive ✓', 'success');
+        } else {
+          const txt = document.getElementById('sync-status-text');
+          const nowTime = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+          if (txt) txt.textContent = `Connecté Drive (${nowTime})`;
+        }
       } catch (err) {
+        updateSyncStatusUI();
         if (showFeedback) showToast('Échec de l\'envoi vers Google Drive.', 'error');
       }
     }
 
     async function loadFromGoogleDrive(showFeedback = true) {
-      if (!gdriveAccessToken) {
-        if (showFeedback) showToast('Connecte-toi d\'abord via OAuth.', 'info');
+      if (!isOAuthConnected()) {
+        gdriveAccessToken = null;
+        updateSyncStatusUI();
+        if (showFeedback) showToast('Connecte-toi d\'abord via G Connecter Drive.', 'info');
         return;
       }
       try {
         const q = encodeURIComponent(`name='${GDRIVE_FILE_NAME}' and trashed=false`);
-        const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        const listRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&fields=files(id,name,modifiedTime)`, {
           headers: { Authorization: `Bearer ${gdriveAccessToken}` }
         });
+        if (listRes.status === 401) {
+          gdriveAccessToken = null;
+          updateSyncStatusUI();
+          showToast('Session Google expirée : clique sur G Connecter Drive.', 'info');
+          return;
+        }
         if (!listRes.ok) throw new Error('HTTP ' + listRes.status);
         const listData = await listRes.json();
         const file = listData.files && listData.files[0];
         if (!file) {
-          if (showFeedback) showToast('Aucun fichier journal trouvé sur Drive.', 'info');
+          if (showFeedback) showToast('Aucun fichier journal sur Drive (le prochain trade le créera).', 'info');
           return;
         }
         gdriveFileId = file.id;
@@ -1366,7 +1548,7 @@
         saveToStorage(true);
         selectedTradeId = trades[0] ? trades[0].id : null;
         renderAll();
-        if (showFeedback) showToast('Journal chargé depuis Google Drive !', 'success');
+        if (showFeedback) showToast(`Journal chargé depuis Google Drive (${trades.length} trade(s)) !`, 'success');
       } catch (err) {
         if (showFeedback) showToast('Erreur de chargement depuis Google Drive.', 'error');
       }

@@ -79,9 +79,6 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openEcoCalendarModal()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition flex items-center gap-1.5">
-            <span>📅</span> Calendrier éco
-          </button>
           <button type="button" id="theme-toggle-btn" onclick="toggleDarkMode()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition">
             🌙 Sombre
           </button>
@@ -495,26 +492,6 @@
           </button>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL : CALENDRIER ÉCONOMIQUE (WIDGET TRADINGVIEW) -->
-  <div id="eco-calendar-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-3xl p-5 space-y-3">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <h3 class="text-lg font-extrabold text-zinc-900">Calendrier économique</h3>
-          <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-xs font-mono font-semibold text-zinc-600">USD &amp; EUR • Temps réel</span>
-        </div>
-        <div class="flex items-center gap-2">
-          <a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700 transition">
-            Ouvrir ForexFactory ↗
-          </a>
-          <button type="button" onclick="closeEcoCalendarModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 transition">✕</button>
-        </div>
-      </div>
-
-      <div id="tv-eco-widget-container" class="w-full h-[500px] rounded-xl overflow-hidden border border-zinc-200 bg-white"></div>
     </div>
   </div>
 
@@ -1438,10 +1415,6 @@
       const btn = document.getElementById('theme-toggle-btn');
       if (btn) btn.textContent = isDark ? '☀️ Clair' : '🌙 Sombre';
       try { localStorage.setItem('lrx_dark_mode', isDark ? '1' : '0'); } catch (e) {}
-      const ecoModal = document.getElementById('eco-calendar-modal');
-      if (ecoModal && !ecoModal.classList.contains('hidden')) {
-        renderTradingViewEcoCalendar();
-      }
     }
 
     function initDarkMode() {
@@ -2564,46 +2537,6 @@ ${criteriaList}`;
           btn.textContent = originalText || "✨ Analyser la capture (IA)";
         }
       }
-    }
-
-    // =========================================================================
-    // CALENDRIER ÉCONOMIQUE (WIDGET OFFICIEL TRADINGVIEW SANS BLOCAGE CORS)
-    // =========================================================================
-    function openEcoCalendarModal() {
-      document.getElementById('eco-calendar-modal')?.classList.remove('hidden');
-      renderTradingViewEcoCalendar();
-    }
-
-    function closeEcoCalendarModal() {
-      document.getElementById('eco-calendar-modal')?.classList.add('hidden');
-    }
-
-    function renderTradingViewEcoCalendar() {
-      const container = document.getElementById('tv-eco-widget-container');
-      if (!container) return;
-      const isDark = document.body.classList.contains('dark-mode');
-      container.innerHTML = '';
-
-      const widgetDiv = document.createElement('div');
-      widgetDiv.className = 'tradingview-widget-container__widget';
-      widgetDiv.style.height = '100%';
-      widgetDiv.style.width = '100%';
-      container.appendChild(widgetDiv);
-
-      const script = document.createElement('script');
-      script.type = 'text/javascript';
-      script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-events.js';
-      script.async = true;
-      script.text = JSON.stringify({
-        colorTheme: isDark ? 'dark' : 'light',
-        isTransparent: false,
-        width: '100%',
-        height: '100%',
-        locale: 'fr',
-        importanceFilter: '0,1',
-        countryFilter: 'us,eu'
-      });
-      container.appendChild(script);
     }
 
     // =========================================================================

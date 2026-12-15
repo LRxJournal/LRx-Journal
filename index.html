@@ -137,7 +137,7 @@
             <button type="button" onclick="exportJournalJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition">
               Exporter
             </button>
-            <label title="Importer une sauvegarde .json ou des exports .csv TradingView/Tradovate (Compte Propre) et TopstepX (Prop Firm)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
+            <label title="Importer une sauvegarde .json ou des exports .csv TradingView/Tradovate (Compte Propre), TopstepX et MotiveWave (Prop Firm)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
               Importer JSON / CSV
               <input type="file" accept=".json,.csv" multiple onchange="handleJournalImport(event)" class="hidden" />
             </label>
@@ -807,6 +807,10 @@
     const SCREENSHOT_MAX_HEIGHT = 1200;
     const SCREENSHOT_QUALITY = 0.82;
 
+    // Valeur du point ($) et commission aller-retour ($) par contrat CME (MotiveWave / Tradovate / Rithmic)
+    const CME_POINT_MULTIPLIER = { NQ: 20, MNQ: 2, ES: 50, MES: 5 };
+    const CME_ROUND_TURN_COMM = { NQ: 4.10, MNQ: 1.24, ES: 4.10, MES: 1.24 };
+
     const SETUP_CRITERIA = {
       '1. Vwap Dev-2/3/4': [
         { name: '1. Zone (Extrêmes Daily)', p0: 'Milieu / hors zone', p1: 'Zone secondaire (Dev-2 / VAH-VAL)', p2: 'Extrême Daily (Dev-3/4, LVN, POC)' },
@@ -1396,7 +1400,7 @@
     }
 
     // =========================================================================
-    // IMPORT UNIVERSEL JSON + CSV (TRADINGVIEW/TRADOVATE & TOPSTEPX)
+    // IMPORT UNIVERSEL JSON + CSV (TRADINGVIEW/TRADOVATE, TOPSTEPX & MOTIVEWAVE)
     // =========================================================================
     function parseCSVRows(text) {
       const cleanText = String(text || '').replace(/^\uFEFF/, '');
@@ -1505,18 +1509,48 @@
       }
     }
 
+    function formatDurationSecondsFR(totalSec) {
+      const sec = Math.max(0, Math.round(totalSec || 0));
+      const hh = Math.floor(sec / 3600);
+      const mm = Math.floor((sec % 3600) / 60);
+      const ss = sec % 60;
+      if (hh > 0) return `${hh}h ${mm}m ${ss}s`;
+      if (mm > 0) return `${mm}m ${ss}s`;
+      return `${ss}s`;
+    }
+
+    // Parseur horodatage avec fuseau explicite (TopstepX : "12/15/2026 07:50:06 +01:00" | MotiveWave : "12/14/2026 02:18:54.427-0500")
+    function parseZonedTimestampToDateObj(rawStr) {
+      const s = String(rawStr || '').trim();
+      if (!s) return null;
+
+      const tsMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?\s*([+-]\d{2}:?\d{2}|Z)?$/i);
+      if (tsMatch) {
+        const [, mo, d, y, hh, mm, ss, ms, tzRaw] = tsMatch;
+        let tz = tzRaw || 'Z';
+        if (/^[+-]\d{4}$/.test(tz)) {
+          tz = tz.slice(0, 3) + ':' + tz.slice(3);
+        }
+        const msNorm = ms ? '.' + ms.slice(0, 3).padEnd(3, '0') : '';
+        const isoStr = `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm}:${(ss || '00').padStart(2, '0')}${msNorm}${tz}`;
+        const parsed = new Date(isoStr);
+        if (!Number.isNaN(parsed.getTime())) return parsed;
+      }
+
+      const fallback = new Date(s);
+      return Number.isNaN(fallback.getTime()) ? null : fallback;
+    }
+
     function parseTradingViewTimestampToParisDate(rawStr) {
       const s = String(rawStr || '').trim();
       if (!s) return null;
 
-      // Format ISO standard : "2026-12-14 21:39:42"
       const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})[T\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
       if (isoMatch) {
         const [, y, mo, d, hh, mm, ss] = isoMatch;
         return new Date(Number(y), Number(mo) - 1, Number(d), Number(hh), Number(mm), Number(ss || 0));
       }
 
-      // Format français TradingView : "14 déc. 2026, 21:39"
       const frMonths = {
         janv: 0, jan: 0,
         févr: 1, fevr: 1, fev: 1, fév: 1,
@@ -1540,7 +1574,6 @@
         }
       }
 
-      // Format US : "12/14/2026 15:39:42"
       const usMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
       if (usMatch) {
         const [, mo, d, y, hh, mm, ss] = usMatch;
@@ -1579,29 +1612,6 @@
       }
     }
 
-    // Parseur dédié TopstepX (EnteredAt contient le fuseau horaire explicite, ex: "12/15/2026 07:50:06 +01:00")
-    function parseTopstepXTimestampToNewYorkParts(rawStr) {
-      const s = String(rawStr || '').trim();
-      if (!s) return { date: new Date().toISOString().slice(0, 10), time: '09:45' };
-
-      // Format TopstepX : MM/DD/YYYY HH:mm:ss ±HH:MM
-      const tsMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{2}:?\d{2}|Z)?$/i);
-      if (tsMatch) {
-        const [, mo, d, y, hh, mm, ss, tz] = tsMatch;
-        const isoStr = `${y}-${mo.padStart(2, '0')}-${d.padStart(2, '0')}T${hh.padStart(2, '0')}:${mm}:${(ss || '00').padStart(2, '0')}${tz || 'Z'}`;
-        const parsed = new Date(isoStr);
-        if (!Number.isNaN(parsed.getTime())) {
-          return formatDateObjToNewYorkParts(parsed);
-        }
-      }
-
-      const fallback = new Date(s);
-      if (!Number.isNaN(fallback.getTime())) {
-        return formatDateObjToNewYorkParts(fallback);
-      }
-      return { date: new Date().toISOString().slice(0, 10), time: '09:45' };
-    }
-
     function formatTopstepDurationFR(durRaw) {
       const s = String(durRaw || '').trim();
       const m = s.match(/^(\d{2}):(\d{2}):(\d{2})/);
@@ -1614,6 +1624,7 @@
       return `${ss}s`;
     }
 
+    // 1. Parseur TopstepX (Prop Firm • PnL net = PnL - Fees - Commissions)
     function buildImportedTradesFromTopstepXRows(rows) {
       const imported = [];
       rows.forEach((r) => {
@@ -1622,7 +1633,8 @@
         if (!contractRaw && !idRaw) return;
 
         const asset = normalizeFuturesAsset(contractRaw);
-        const { date: nyDate, time: nyTime } = parseTopstepXTimestampToNewYorkParts(r['EnteredAt']);
+        const enteredDateObj = parseZonedTimestampToDateObj(r['EnteredAt']);
+        const { date: nyDate, time: nyTime } = formatDateObjToNewYorkParts(enteredDateObj);
 
         const entryPrice = parseLocalizedNumber(r['EntryPrice']);
         const exitPrice = parseLocalizedNumber(r['ExitPrice']);
@@ -1633,7 +1645,6 @@
         const sideRaw = String(r['Type'] || '').toLowerCase();
         const side = sideRaw.includes('short') ? 'SHORT' : 'LONG';
 
-        // Calcul du PnL Net en retranchant Fees et Commissions
         let netPnl = NaN;
         if (!Number.isNaN(grossPnl)) {
           const totalCosts = (Number.isNaN(fees) ? 0 : fees) + (Number.isNaN(commissions) ? 0 : commissions);
@@ -1684,6 +1695,189 @@
       return imported;
     }
 
+    // 2. Parseur MotiveWave Executions (Prop Firm • 1 fiche consolidée par trade + déduction commissions)
+    function buildImportedTradesFromMotiveWaveRows(rows) {
+      const execs = rows
+        .map((r, idx) => {
+          const account = String(r['Account'] || '').trim();
+          const orderId = String(r['Order ID'] || '').trim();
+          const underlying = String(r['Underlying'] || '').trim();
+          const symbol = String(r['Symbol'] || underlying).trim();
+          const asset = normalizeFuturesAsset(underlying || symbol);
+          const actionRaw = String(r['Action'] || '').toUpperCase().trim();
+          const signedQty = actionRaw === 'BOT' || actionRaw === 'BUY' ? 1 : (actionRaw === 'SLD' || actionRaw === 'SELL' ? -1 : 0);
+          const qty = Math.abs(parseLocalizedNumber(r['Quantity'])) || 1;
+          const price = parseLocalizedNumber(r['Price']);
+          const dateObj = parseZonedTimestampToDateObj(r['Time']);
+          const tsMs = dateObj ? dateObj.getTime() : idx * 1000;
+
+          return {
+            account,
+            orderId,
+            symbol,
+            asset,
+            signedDelta: signedQty * qty,
+            qty,
+            price,
+            dateObj,
+            tsMs
+          };
+        })
+        .filter((e) => e.signedDelta !== 0 && !Number.isNaN(e.price));
+
+      // Regroupe par compte + contrat exact (ex: LFF050-0NI3ME19-PRO006__NQH7) et trie chronologiquement
+      const byStream = {};
+      execs.forEach((e) => {
+        const key = `${e.account}__${e.symbol}`;
+        if (!byStream[key]) byStream[key] = [];
+        byStream[key].push(e);
+      });
+
+      const imported = [];
+
+      Object.values(byStream).forEach((stream) => {
+        stream.sort((a, b) => a.tsMs - b.tsMs);
+
+        let netPos = 0;
+        let currentCycle = null;
+
+        const finalizeCycle = (cycle) => {
+          if (!cycle || cycle.entryQty <= 0 || cycle.exitQty <= 0) return;
+
+          const avgEntry = Number((cycle.entryNotional / cycle.entryQty).toFixed(2));
+          const avgExit = Number((cycle.exitNotional / cycle.exitQty).toFixed(2));
+          const totalContracts = Math.min(cycle.entryQty, cycle.exitQty);
+
+          const ptsDiff = cycle.side === 'LONG' ? (avgExit - avgEntry) : (avgEntry - avgExit);
+          const mult = CME_POINT_MULTIPLIER[cycle.asset] || 2;
+          const commRate = CME_ROUND_TURN_COMM[cycle.asset] || 1.24;
+
+          const grossPnl = ptsDiff * mult * totalContracts;
+          const totalComm = commRate * totalContracts;
+          const netPnl = Number((grossPnl - totalComm).toFixed(2));
+
+          const status = Math.abs(netPnl) < 0.01 ? 'BE' : netPnl < 0 ? 'SL' : 'TP';
+          const resultR = status === 'TP' ? 1 : status === 'SL' ? -1 : 0;
+
+          const { date: nyDate, time: nyTime } = formatDateObjToNewYorkParts(cycle.firstDateObj);
+          const durSec = cycle.firstDateObj && cycle.lastDateObj
+            ? (cycle.lastDateObj.getTime() - cycle.firstDateObj.getTime()) / 1000
+            : 0;
+
+          const accountShort = cycle.account.includes('-')
+            ? cycle.account.split('-').pop()
+            : cycle.account;
+
+          const noteParts = [
+            `Import CSV MotiveWave (${cycle.symbol} • ${totalContracts} contrat${totalContracts > 1 ? 's' : ''}${accountShort ? ` • Compte ${accountShort}` : ''})`
+          ];
+          if (cycle.exitCount > 1) noteParts.push(`${cycle.exitCount} sorties partielles consolidées`);
+          if (durSec > 0) noteParts.push(`Durée : ${formatDurationSecondsFR(durSec)}`);
+          noteParts.push(`Brut : ${grossPnl.toFixed(2)}$ • Comm : -${totalComm.toFixed(2)}$`);
+
+          imported.push({
+            id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            externalId: cycle.firstOrderId
+              ? `mw_${cycle.firstOrderId}`
+              : `mw_${cycle.account}_${cycle.asset}_${nyDate}_${nyTime}_${avgEntry}`,
+            unreviewed: true,
+            portfolio: 'Prop Firm',
+            date: nyDate,
+            time: nyTime,
+            killzone: detectKillzoneNY(nyTime),
+            asset: cycle.asset,
+            tf: '600T',
+            setup: '1. Vwap Dev-2/3/4',
+            side: cycle.side,
+            entryType: 'Market',
+            status,
+            resultR,
+            pnlAmount: netPnl,
+            entryPrice: String(avgEntry),
+            slPrice: '',
+            exitPrice: String(avgExit),
+            scores: [0, 0, 0, 0, 0, 0, 0],
+            screenshot: '',
+            notes: noteParts.join(' • ')
+          });
+        };
+
+        stream.forEach((ev) => {
+          // Ouverture d'un nouveau cycle de position
+          if (netPos === 0) {
+            currentCycle = {
+              account: ev.account,
+              symbol: ev.symbol,
+              asset: ev.asset,
+              side: ev.signedDelta > 0 ? 'LONG' : 'SHORT',
+              firstOrderId: ev.orderId,
+              firstDateObj: ev.dateObj,
+              lastDateObj: ev.dateObj,
+              entryQty: ev.qty,
+              entryNotional: ev.qty * ev.price,
+              exitQty: 0,
+              exitNotional: 0,
+              exitCount: 0
+            };
+            netPos += ev.signedDelta;
+            return;
+          }
+
+          if (!currentCycle) return;
+          currentCycle.lastDateObj = ev.dateObj || currentCycle.lastDateObj;
+
+          const sameDirection = (netPos > 0 && ev.signedDelta > 0) || (netPos < 0 && ev.signedDelta < 0);
+          if (sameDirection) {
+            // Renforcement de la position en cours
+            currentCycle.entryQty += ev.qty;
+            currentCycle.entryNotional += ev.qty * ev.price;
+            netPos += ev.signedDelta;
+          } else {
+            // Clôture partielle ou totale (ou retournement)
+            const absPos = Math.abs(netPos);
+            if (ev.qty <= absPos) {
+              currentCycle.exitQty += ev.qty;
+              currentCycle.exitNotional += ev.qty * ev.price;
+              currentCycle.exitCount += 1;
+              netPos += ev.signedDelta;
+
+              if (netPos === 0) {
+                finalizeCycle(currentCycle);
+                currentCycle = null;
+              }
+            } else {
+              // Cas d'un reverse direct (ex: Long 1 -> Sell 2 => clôture 1 + ouvre Short 1)
+              const closeQty = absPos;
+              const openQty = ev.qty - absPos;
+              currentCycle.exitQty += closeQty;
+              currentCycle.exitNotional += closeQty * ev.price;
+              currentCycle.exitCount += 1;
+              finalizeCycle(currentCycle);
+
+              currentCycle = {
+                account: ev.account,
+                symbol: ev.symbol,
+                asset: ev.asset,
+                side: ev.signedDelta > 0 ? 'LONG' : 'SHORT',
+                firstOrderId: `${ev.orderId}_rev`,
+                firstDateObj: ev.dateObj,
+                lastDateObj: ev.dateObj,
+                entryQty: openQty,
+                entryNotional: openQty * ev.price,
+                exitQty: 0,
+                exitNotional: 0,
+                exitCount: 0
+              };
+              netPos = ev.signedDelta > 0 ? openQty : -openQty;
+            }
+          }
+        });
+      });
+
+      return imported;
+    }
+
+    // 3. Parseur TradingView / Tradovate (Compte Propre)
     function parseOrdersMapFromRows(rows) {
       const orderById = {};
       const allOrders = [];
@@ -1842,7 +2036,6 @@
           .sort((a, b) => (a.closedRaw || a.placedRaw).localeCompare(b.closedRaw || b.placedRaw));
 
         const openBySymbol = {};
-        const pointMultiplier = { NQ: 20, MNQ: 2, ES: 50, MES: 5 };
 
         filledChrono.forEach((ord) => {
           const asset = normalizeFuturesAsset(ord.symbol);
@@ -1860,7 +2053,7 @@
             const diffPts = side === 'LONG'
               ? (ord.fillPrice - entryOrd.fillPrice)
               : (entryOrd.fillPrice - ord.fillPrice);
-            const mult = pointMultiplier[asset] || 2;
+            const mult = CME_POINT_MULTIPLIER[asset] || 2;
             const pnlEst = Number((diffPts * mult * (entryOrd.qty || 1)).toFixed(2));
             const status = Math.abs(pnlEst) < 0.01 ? 'BE' : pnlEst < 0 ? 'SL' : 'TP';
 
@@ -1912,6 +2105,7 @@
       const tvTradeRows = [];
       const tvOrderRows = [];
       const topstepRows = [];
+      const motiveWaveRows = [];
 
       for (const file of files) {
         const text = await file.text();
@@ -1930,11 +2124,16 @@
           if (!rows.length) continue;
           const headers = Object.keys(rows[0]).map((h) => h.toLowerCase());
 
-          // Détection automatique TopstepX (ContractName, EnteredAt, ExitedAt, Fees, PnL, Commissions)
-          if (headers.includes('contractname') && headers.includes('enteredat') && headers.includes('exitedat')) {
+          // 1. MotiveWave Executions (Account, Order ID, Underlying, Symbol, Exchange, Time, Action, Quantity, Price)
+          if (headers.includes('account') && headers.includes('action') && headers.includes('underlying') && headers.includes('time')) {
+            motiveWaveRows.push(...rows);
+          // 2. TopstepX (ContractName, EnteredAt, ExitedAt, Fees, PnL, Commissions)
+          } else if (headers.includes('contractname') && headers.includes('enteredat') && headers.includes('exitedat')) {
             topstepRows.push(...rows);
+          // 3. TradingView Historique des trades
           } else if (headers.some((h) => h.includes('numéro de trade') || h.includes('trade #') || h.includes('p&l net'))) {
             tvTradeRows.push(...rows);
+          // 4. TradingView Historique d'ordres
           } else if (headers.some((h) => h.includes('statut') || h.includes('status') || h.includes('prix de remplissage'))) {
             tvOrderRows.push(...rows);
           } else {
@@ -1949,7 +2148,8 @@
 
       const allNewCsvTrades = [
         ...buildImportedTradesFromCsvSets(tvTradeRows, tvOrderRows),
-        ...buildImportedTradesFromTopstepXRows(topstepRows)
+        ...buildImportedTradesFromTopstepXRows(topstepRows),
+        ...buildImportedTradesFromMotiveWaveRows(motiveWaveRows)
       ];
 
       if (allNewCsvTrades.length > 0) {

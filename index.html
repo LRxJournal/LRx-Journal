@@ -3259,10 +3259,6 @@ const existingExtIds = new Set();
       if (selectedTradeId === id) {
         selectedTradeId = trades[0] ? trades[0].id : null;
       }
-      saveToStorage();
-      renderAll();
-      showToast('Fiche supprimée.', 'info');
-    }
       function updateMergeActionBar() {
       const bar = document.getElementById('merge-trades-bar');
       const countEl = document.getElementById('merge-trades-count');

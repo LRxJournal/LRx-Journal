@@ -328,18 +328,6 @@
             + Ajouter
           </button>
         </div>
-        <!-- BARRE D'ACTION FUSION MULTI-TRADES (affichée si >= 2 cochés) -->
-        <div id="merge-trades-bar" class="hidden px-4 py-2 border-b border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
-          <span id="merge-trades-count" class="text-xs font-bold text-indigo-900">0 sélectionné(s)</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" onclick="mergeSelectedTrades()" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition shadow-2xs">
-              Fusionner
-            </button>
-            <button type="button" onclick="clearMergeSelection()" class="px-2 py-1 rounded-md border border-indigo-200 bg-white hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold transition">
-              Annuler
-            </button>
-          </div>
-        </div>
         <div id="trade-list-container" class="divide-y divide-zinc-100 max-h-[820px] overflow-y-auto"></div>
       </div>
 
@@ -855,7 +843,6 @@
 
     let trades = [];
     let selectedTradeId = null;
-    let selectedForMergeIds = new Set();
     let currentView = 'journal';
     let portfolioFilter = 'all';
     let journalTitle = 'L-RX JOURNAL';
@@ -2239,13 +2226,8 @@
       ];
 
       if (allNewCsvTrades.length > 0) {
-const existingExtIds = new Set();
-        trades.forEach((t) => {
-          if (t.externalId) existingExtIds.add(t.externalId);
-          if (Array.isArray(t.mergedExternalIds)) {
-            t.mergedExternalIds.forEach((eid) => existingExtIds.add(eid));
-          }
-        });        allNewCsvTrades.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+        const existingExtIds = new Set(trades.map((t) => t.externalId).filter(Boolean));
+        allNewCsvTrades.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 
         allNewCsvTrades.forEach((tr) => {
           if (tr.externalId && existingExtIds.has(tr.externalId)) {
@@ -3042,7 +3024,6 @@ const existingExtIds = new Set();
 
       listContainer.innerHTML = list.map((t) => {
         const isSel = t.id === selectedTradeId;
-        const isChecked = selectedForMergeIds.has(t.id);
         const score = getTradeScore(t);
         const isAplus = score >= 10;
         const { dayName, dayMonth } = formatShortDayFR(t.date);
@@ -3075,7 +3056,6 @@ const existingExtIds = new Set();
           <div onclick="selectTrade('${t.id}')" class="p-3.5 cursor-pointer transition ${isSel ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : 'hover:bg-zinc-50'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-3 min-w-0">
-              <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="toggleMergeSelection('${t.id}', event)" title="Cocher pour fusionner" class="mt-1 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
                 <div class="text-center shrink-0 w-16">
                   <div class="text-[10px] text-zinc-400 lowercase">${escapeHtml(dayName)}</div>
                   <div class="text-[11px] font-extrabold font-mono text-zinc-900">${escapeHtml(dayMonth)}</div>
@@ -3259,99 +3239,6 @@ const existingExtIds = new Set();
       if (selectedTradeId === id) {
         selectedTradeId = trades[0] ? trades[0].id : null;
       }
-      function updateMergeActionBar() {
-      const bar = document.getElementById('merge-trades-bar');
-      const countEl = document.getElementById('merge-trades-count');
-      if (!bar || !countEl) return;
-      const count = selectedForMergeIds.size;
-      if (count >= 2) {
-        bar.classList.remove('hidden');
-        countEl.textContent = `${count} sélectionné(s)`;
-      } else {
-        bar.classList.add('hidden');
-      }
-    }
-
-    function toggleMergeSelection(id, event) {
-      if (event) event.stopPropagation();
-      if (selectedForMergeIds.has(id)) selectedForMergeIds.delete(id);
-      else selectedForMergeIds.add(id);
-      updateMergeActionBar();
-    }
-
-    function clearMergeSelection() {
-      selectedForMergeIds.clear();
-      updateMergeActionBar();
-      renderJournalListAndDetail();
-    }
-
-    function mergeSelectedTrades() {
-      if (selectedForMergeIds.size < 2) return;
-      const toMerge = trades.filter((t) => selectedForMergeIds.has(t.id));
-      if (toMerge.length < 2) return;
-
-      toMerge.sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
-      const oldest = toMerge[0];
-      const newest = toMerge[toMerge.length - 1];
-
-      const totalPnl = Number(toMerge.reduce((sum, t) => sum + (Number(t.pnlAmount) || 0), 0).toFixed(2));
-      const newStatus = Math.abs(totalPnl) < 0.01 ? 'BE' : totalPnl > 0 ? 'TP' : 'SL';
-
-      const totalR = Number(toMerge.reduce((sum, t) => sum + (Number(t.resultR) || 0), 0).toFixed(2));
-      const finalR = totalR !== 0 ? totalR : (newStatus === 'TP' ? 1 : newStatus === 'SL' ? -1 : 0);
-
-      const mergedExternalIds = [];
-      toMerge.forEach((t) => {
-        if (t.externalId) mergedExternalIds.push(t.externalId);
-        if (Array.isArray(t.mergedExternalIds)) mergedExternalIds.push(...t.mergedExternalIds);
-      });
-
-      const notesLines = [`Fusion de ${toMerge.length} trades (PnL total : ${totalPnl >= 0 ? '+' : ''}${formatNumberFR(totalPnl, 2)} $)`];
-      toMerge.forEach((t, i) => {
-        const pnlStr = t.pnlAmount !== '' && t.pnlAmount !== undefined
-          ? `${Number(t.pnlAmount) >= 0 ? '+' : ''}${formatNumberFR(Number(t.pnlAmount), 2)} $`
-          : '—';
-        notesLines.push(`#${i + 1} (${t.time || ''}) : ${pnlStr}${t.notes ? ' — ' + t.notes : ''}`);
-      });
-
-      const firstShot = toMerge.map((t) => getPrimaryScreenshot(t)).find(Boolean) || '';
-
-      const mergedTrade = {
-        id: 'tr_merged_' + Date.now(),
-        externalId: oldest.externalId || undefined,
-        mergedExternalIds: Array.from(new Set(mergedExternalIds)),
-        unreviewed: toMerge.some((t) => t.unreviewed),
-        portfolio: oldest.portfolio || 'Compte Propre',
-        date: oldest.date,
-        time: oldest.time,
-        killzone: oldest.killzone || detectKillzoneNY(oldest.time),
-        asset: oldest.asset,
-        tf: oldest.tf,
-        setup: oldest.setup,
-        side: oldest.side,
-        entryType: oldest.entryType || 'Market',
-        status: newStatus,
-        resultR: finalR,
-        pnlAmount: totalPnl,
-        entryPrice: oldest.entryPrice || '',
-        slPrice: oldest.slPrice || '',
-        exitPrice: newest.exitPrice || '',
-        scores: oldest.scores || [0, 0, 0, 0, 0, 0, 0],
-        screenshot: firstShot,
-        notes: notesLines.join('\n')
-      };
-
-      const mergeSet = new Set(selectedForMergeIds);
-      trades = trades.filter((t) => !mergeSet.has(t.id));
-      trades.unshift(mergedTrade);
-      selectedForMergeIds.clear();
-      selectedTradeId = mergedTrade.id;
-
-      saveToStorage();
-      updateMergeActionBar();
-      renderAll();
-      showToast(`${toMerge.length} trades fusionnés (${totalPnl >= 0 ? '+' : ''}${formatNumberFR(totalPnl, 2)} $)`, 'success');
-    }
       saveToStorage();
       renderAll();
       showToast('Fiche supprimée.', 'info');

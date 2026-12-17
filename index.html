@@ -2914,14 +2914,6 @@ Toujours dans `renderStatsView()`, remplace le bloc `<svg viewBox="0 0 ${w} ${h}
             ${hoverDotsSvg}
             ${markersSvg}
           </svg>
-```[cite: 1]
-
-### Ce que ça change visuellement
-* **Axe des ordonnées (Y)** : 5 lignes horizontales en pointillés avec la valeur exacte du solde en `$` (ou `€` selon ta devise configurée)[cite: 1].
-* **Axe des abscisses (X)** : dates au format `JJ/MM` (et `Départ` pour le capital initial), espacées automatiquement pour ne pas se chevaucher même avec beaucoup de trades[cite: 1].
-* **Survol** : des points noirs apparaissent au passage de la souris sur la courbe pour afficher la date, l'actif et le PnL du trade[cite: 1].
-
-Tu veux qu'on ajoute aussi la possibilité de basculer la courbe en **R cumulés**, ou qu'on ajuste la **fusion de trades** (on voit sur ta 2e capture que le Stop Loss est vide et le R reste à `-1` après fusion)[cite: 3] ?
 
       const renderBarGroup = (items, maxVal) => `
         <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 8)} gap-2.5 pt-4 items-end">

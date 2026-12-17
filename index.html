@@ -355,7 +355,6 @@
       <div class="p-6 space-y-4">
         <input type="hidden" id="edit-trade-id" value="" />
 
-        <!-- Ligne 1 : Contexte -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Portefeuille</label>
@@ -407,7 +406,6 @@
           </div>
         </div>
 
-        <!-- Ligne 2 : Exécution & Résultat -->
         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 p-3 rounded-xl bg-zinc-50 border border-zinc-200">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Sens</label>
@@ -445,7 +443,6 @@
           </div>
         </div>
 
-        <!-- Ligne 3 : Prix Entrée / SL / TP -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-white border border-zinc-200">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-600 mb-1">Point d'entrée</label>
@@ -461,7 +458,6 @@
           </div>
         </div>
 
-        <!-- Ligne 4 : Grille des 7 critères -->
         <div class="rounded-xl border border-zinc-200 overflow-hidden">
           <div class="px-4 py-2 bg-zinc-900 text-white flex items-center justify-between text-xs">
             <span id="criteria-setup-label" class="font-bold uppercase tracking-wider">Grille de qualité — 1. Vwap Dev-2/3/4</span>
@@ -478,7 +474,6 @@
           <div id="criteria-grid-body" class="divide-y divide-zinc-200"></div>
         </div>
 
-        <!-- Ligne 5 : Capture graphique unique -->
         <div class="rounded-xl border border-zinc-200 p-3.5 space-y-2.5 bg-zinc-50/50">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Capture graphique (Ctrl+V ou fichier image • Compression WebP HD auto)</span>
@@ -489,7 +484,6 @@
           <div id="modal-screenshot-box" class="relative min-h-[110px] rounded-xl border-2 border-dashed border-zinc-300 bg-white flex flex-col items-center justify-center p-3 text-center"></div>
         </div>
 
-        <!-- Ligne 6 : Notes -->
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Notes d'exécution &amp; Leçon</label>
           <textarea id="field-notes" rows="2" placeholder="Contexte VWAP/CVD, réaction sur niveau, gestion BE/TP..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs"></textarea>
@@ -788,7 +782,6 @@
   <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[80] hidden bg-zinc-950/90 flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightbox-img" src="" alt="Capture agrandie" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl border border-zinc-700" />
   </div>
-
   <script>
     // =========================================================================
     // CONSTANTES, ÉTAT GLOBAL & PERSISTANCE
@@ -863,6 +856,7 @@
     let propUsdToEurRate = 0.92;
     let propFirmFilter = 'all';
     let propStatusFilter = 'all';
+    let propHideBlown = false;
     let propChartGroupBy = 'month';
     let propSelectedMonthFilter = 'all';
     let tempPayoutCertData = '';
@@ -1519,7 +1513,6 @@
       return `${ss}s`;
     }
 
-    // Parseur horodatage avec fuseau explicite (TopstepX : "12/15/2026 07:50:06 +01:00" | MotiveWave : "12/14/2026 02:18:54.427-0500")
     function parseZonedTimestampToDateObj(rawStr) {
       const s = String(rawStr || '').trim();
       if (!s) return null;
@@ -1725,7 +1718,6 @@
         })
         .filter((e) => e.signedDelta !== 0 && !Number.isNaN(e.price));
 
-      // Regroupe par compte + contrat exact (ex: LFF050-0NI3ME19-PRO006__NQH7) et trie chronologiquement
       const byStream = {};
       execs.forEach((e) => {
         const key = `${e.account}__${e.symbol}`;
@@ -1803,7 +1795,6 @@
         };
 
         stream.forEach((ev) => {
-          // Ouverture d'un nouveau cycle de position
           if (netPos === 0) {
             currentCycle = {
               account: ev.account,
@@ -1828,12 +1819,10 @@
 
           const sameDirection = (netPos > 0 && ev.signedDelta > 0) || (netPos < 0 && ev.signedDelta < 0);
           if (sameDirection) {
-            // Renforcement de la position en cours
             currentCycle.entryQty += ev.qty;
             currentCycle.entryNotional += ev.qty * ev.price;
             netPos += ev.signedDelta;
           } else {
-            // Clôture partielle ou totale (ou retournement)
             const absPos = Math.abs(netPos);
             if (ev.qty <= absPos) {
               currentCycle.exitQty += ev.qty;
@@ -1846,7 +1835,6 @@
                 currentCycle = null;
               }
             } else {
-              // Cas d'un reverse direct (ex: Long 1 -> Sell 2 => clôture 1 + ouvre Short 1)
               const closeQty = absPos;
               const openQty = ev.qty - absPos;
               currentCycle.exitQty += closeQty;
@@ -4036,6 +4024,11 @@ ${criteriaList}`;
       renderPropFirmView();
     }
 
+    function togglePropHideBlown(checked) {
+      propHideBlown = Boolean(checked);
+      renderPropFirmView();
+    }
+
     function setPropChartGroupBy(mode) {
       propChartGroupBy = mode;
       propSelectedMonthFilter = 'all';
@@ -4369,6 +4362,12 @@ ${criteriaList}`;
         return true;
       });
 
+      const displayedAccounts = propHideBlown
+        ? filteredAccounts.filter((a) => (a.status || 'eval') !== 'blown')
+        : filteredAccounts;
+
+      const hiddenBlownCount = filteredAccounts.length - displayedAccounts.length;
+
       const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
       const totalCostEur = filteredAccounts.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
 
@@ -4595,14 +4594,21 @@ ${criteriaList}`;
               `).join('')}
             </div>
 
-            <div class="flex items-center gap-1.5 text-xs">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Statut :</span>
-              <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
-                <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
-                <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
-                <option value="funded" ${propStatusFilter === 'funded' ? 'selected' : ''}>🟢 Funded / XFA</option>
-                <option value="blown" ${propStatusFilter === 'blown' ? 'selected' : ''}>🔴 Cramé / Échoué</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700 transition">
+                <input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" class="rounded border-zinc-300 text-rose-600 focus:ring-rose-500" />
+                <span>Masquer les cramés${hiddenBlownCount > 0 ? ` (${hiddenBlownCount})` : ''}</span>
+              </label>
+
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Statut :</span>
+                <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
+                  <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
+                  <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
+                  <option value="funded" ${propStatusFilter === 'funded' ? 'selected' : ''}>🟢 Funded / XFA</option>
+                  <option value="blown" ${propStatusFilter === 'blown' ? 'selected' : ''}>🔴 Cramé / Échoué</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -4630,7 +4636,7 @@ ${criteriaList}`;
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           <div class="lg:col-span-7 space-y-3">
-            ${filteredAccounts.length ? filteredAccounts.map((acc) => {
+            ${displayedAccounts.length ? displayedAccounts.map((acc) => {
               const accPayouts = acc.payouts || [];
               const accPaySum = accPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
               const sym = acc.currency === 'EUR' ? '€' : '$';
@@ -4666,7 +4672,7 @@ ${criteriaList}`;
               <div class="bg-white rounded-xl border border-zinc-200 p-8 text-center space-y-2">
                 <p class="text-xs text-zinc-400">${propFirmAccounts.length ? 'Aucun compte ne correspond à ce filtre.' : 'Aucun challenge Prop Firm enregistré pour le moment.'}</p>
                 ${propFirmAccounts.length
-                  ? `<button type="button" onclick="setPropFirmFilter('all'); setPropStatusFilter('all');" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">Réinitialiser les filtres</button>`
+                  ? `<button type="button" onclick="propHideBlown = false; setPropFirmFilter('all'); setPropStatusFilter('all');" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50">Réinitialiser les filtres</button>`
                   : `<button type="button" onclick="openPropAccountModal()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">+ Ajouter mon premier challenge</button>`}
               </div>
             `}

@@ -3046,6 +3046,12 @@
             ? `<span class="font-mono font-bold text-[11px] text-rose-600">■ SL ${formatSignedR(t.resultR)}</span>`
             : `<span class="font-mono font-bold text-[11px] text-blue-600">■ BE 0,00 R</span>`;
 
+        const hasPnl = t.pnlAmount !== undefined && t.pnlAmount !== '' && !Number.isNaN(Number(t.pnlAmount));
+        const pnlNum = hasPnl ? Number(t.pnlAmount) : 0;
+        const pnlBadge = hasPnl
+          ? `<span class="font-mono font-bold text-[11px] ${pnlNum > 0 ? 'text-emerald-600' : pnlNum < 0 ? 'text-rose-600' : 'text-zinc-500'}">${pnlNum > 0 ? '+' : ''}${formatNumberFR(pnlNum, 2)} $</span>`
+          : '';
+
         return `
           <div onclick="selectTrade('${t.id}')" class="p-3.5 cursor-pointer transition ${isSel ? 'bg-indigo-50/70 border-l-4 border-l-indigo-600' : 'hover:bg-zinc-50'}">
             <div class="flex items-start justify-between gap-2">
@@ -3075,6 +3081,7 @@
                   <span class="px-2 py-0.5 rounded font-mono font-bold text-[11px] ${isAplus ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${score}/14</span>
                   ${statusBadge}
                 </div>
+                ${pnlBadge}
               </div>
             </div>
           </div>

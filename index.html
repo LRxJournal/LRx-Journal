@@ -2782,20 +2782,13 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
       const baseCap = Number(personalCapital || 0);
       const timeline = [];
       if (baseCap > 0) {
-        timeline.push({
-          sortKey: '0000-00-00 00:00',
-          dateLabel: 'Départ',
-          type: 'init',
-          delta: baseCap,
-          label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})`
-        });
+        timeline.push({ sortKey: '0000-00-00 00:00', type: 'init', delta: baseCap, label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})` });
       }
       list.forEach((t) => {
         const pnl = Number(t.pnlAmount);
         if (!Number.isNaN(pnl) && t.pnlAmount !== '' && t.pnlAmount !== undefined) {
           timeline.push({
             sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
-            dateLabel: t.date ? formatDateFR(t.date).slice(0, 5) : '—',
             type: 'trade',
             delta: pnl,
             label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
@@ -2808,7 +2801,6 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
           const isDep = f.type !== 'withdraw';
           timeline.push({
             sortKey: `${f.date || '9999-99-99'} 00:01`,
-            dateLabel: f.date ? formatDateFR(f.date).slice(0, 5) : '—',
             type: isDep ? 'deposit' : 'withdraw',
             delta: isDep ? amt : -amt,
             label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
@@ -2818,102 +2810,28 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
       timeline.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
       let runningVal = 0;
-      const points = timeline.length
-        ? timeline.map((ev) => {
-            runningVal += ev.delta;
-            return { val: runningVal, type: ev.type, label: ev.label, dateLabel: ev.dateLabel };
-          })
-        : [{ val: 0, type: 'init', label: `0 ${curSymbol}`, dateLabel: '—' }];
-
+      const points = timeline.length ? timeline.map((ev) => { runningVal += ev.delta; return { val: runningVal, type: ev.type, label: ev.label }; }) : [{ val: 0, type: 'init', label: `0 ${curSymbol}` }];
       const vals = points.map((p) => p.val);
-      const rawMinY = Math.min(...vals, baseCap > 0 ? baseCap : 0);
-      const rawMaxY = Math.max(...vals, baseCap > 0 ? baseCap : 100);
-      const yPad = Math.max(10, (rawMaxY - rawMinY) * 0.08);
-      const minY = rawMinY - yPad;
-      const maxY = rawMaxY + yPad;
+      const minY = Math.min(...vals, baseCap > 0 ? baseCap : 0);
+      const maxY = Math.max(...vals, baseCap > 0 ? baseCap : 100);
       const spanY = Math.max(1, maxY - minY);
-
-      const w = 960, h = 240;
-      const padLeft = 68, padRight = 24, padTop = 20, padBottom = 38;
-      const plotW = w - padLeft - padRight;
-      const plotH = h - padTop - padBottom;
-
+      const w = 960, h = 210, padX = 28, padY = 24;
       const mappedPts = points.map((p, i) => ({
         ...p,
-        x: padLeft + (points.length > 1 ? (i / (points.length - 1)) * plotW : plotW / 2),
-        y: padTop + plotH - ((p.val - minY) / spanY) * plotH
+        x: padX + (points.length > 1 ? (i / (points.length - 1)) * (w - padX * 2) : w / 2),
+        y: h - padY - ((p.val - minY) / spanY) * (h - padY * 2)
       }));
       const polyCoords = mappedPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const finalBalance = mappedPts[mappedPts.length - 1]?.val ?? 0;
-
-      // Échelle Y (Ordonnées en $ / €) avec 5 paliers
-      const yTicks = 4;
-      const yGridSvg = Array.from({ length: yTicks + 1 }, (_, i) => {
-        const ratio = i / yTicks;
-        const val = minY + ratio * spanY;
-        const y = padTop + plotH - ratio * plotH;
-        return `
-          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" />
-          <text x="${padLeft - 10}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">
-            ${formatNumberFR(val, 0)} ${escapeHtml(curSymbol)}
-          </text>
-        `;
-      }).join('');
-
-      // Échelle X (Abscisses — Temps) limitée à 8 labels max pour éviter le chevauchement
-      const maxXLabels = Math.min(8, mappedPts.length);
-      const xLabelIndices = new Set();
-      if (mappedPts.length === 1) {
-        xLabelIndices.add(0);
-      } else {
-        for (let i = 0; i < maxXLabels; i++) {
-          xLabelIndices.add(Math.round((i / (maxXLabels - 1)) * (mappedPts.length - 1)));
-        }
-      }
-      const xAxisLabelsSvg = Array.from(xLabelIndices).map((idx) => {
-        const p = mappedPts[idx];
-        return `
-          <line x1="${p.x.toFixed(1)}" y1="${padTop + plotH}" x2="${p.x.toFixed(1)}" y2="${padTop + plotH + 5}" stroke="#a1a1aa" stroke-width="1" />
-          <text x="${p.x.toFixed(1)}" y="${h - 14}" text-anchor="middle" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">
-            ${escapeHtml(p.dateLabel)}
-          </text>
-        `;
-      }).join('');
-
-      // Points interactifs au survol (infobulle native) + marqueurs dépôts/retraits
-      const hoverDotsSvg = mappedPts
-        .map((p) => {
-          if (p.type === 'deposit' || p.type === 'withdraw') return '';
-          return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="#18181b" class="opacity-0 hover:opacity-100 transition"><title>${escapeHtml(p.label)}</title></circle>`;
-        })
-        .join('');
 
       const markersSvg = mappedPts
         .filter((p) => p.type === 'deposit' || p.type === 'withdraw')
         .map((p) => {
           const isDep = p.type === 'deposit';
           const fill = isDep ? '#10b981' : '#ef4444';
-          const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
+          const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(h - 6, p.y + 16);
           return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${fill}" stroke="#ffffff" stroke-width="2"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲ Dépôt' : '▼ Retrait'}</text></g>`;
         }).join('');
-```[cite: 1]
-
----
-
-### 2. Mets à jour la balise `<svg>` juste en dessous
-
-Toujours dans `renderStatsView()`, remplace le bloc `<svg viewBox="0 0 ${w} ${h}" ...> ... </svg>` par[cite: 1] :
-
-```html
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-60 overflow-visible">
-            ${yGridSvg}
-            <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#d4d4d8" stroke-width="1.2" />
-            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${w - padRight}" y2="${padTop + plotH}" stroke="#d4d4d8" stroke-width="1.2" />
-            ${xAxisLabelsSvg}
-            <polyline fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
-            ${hoverDotsSvg}
-            ${markersSvg}
-          </svg>
 
       const renderBarGroup = (items, maxVal) => `
         <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 8)} gap-2.5 pt-4 items-end">

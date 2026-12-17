@@ -2498,4 +2498,908 @@
         document.getElementById('field-status').value = t.status || 'TP';
         document.getElementById('field-result-r').value = t.resultR ?? 2;
         document.getElementById('field-pnl-amount').value = t.pnlAmount ?? '';
-        document.
+        document.getElementById('field-entry-price').value = t.entryPrice ?? '';
+        document.getElementById('field-sl-price').value = t.slPrice ?? '';
+        document.getElementById('field-exit-price').value = t.exitPrice ?? '';
+        document.getElementById('field-notes').value = t.notes || '';
+        tempScreenshot = getPrimaryScreenshot(t);
+      } else {
+        if (titleEl) titleEl.textContent = 'Nouvelle fiche de trade';
+        if (idEl) idEl.value = '';
+        document.getElementById('field-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('field-time').value = '09:45';
+        document.getElementById('field-asset').value = 'MNQ';
+        document.getElementById('field-tf').value = '600T';
+        document.getElementById('field-setup').value = '1. Vwap Dev-2/3/4';
+        document.getElementById('field-side').value = 'LONG';
+        document.getElementById('field-entry-type').value = 'Market';
+        document.getElementById('field-status').value = 'TP';
+        document.getElementById('field-result-r').value = '2';
+        document.getElementById('field-pnl-amount').value = '';
+        document.getElementById('field-entry-price').value = '';
+        document.getElementById('field-sl-price').value = '';
+        document.getElementById('field-exit-price').value = '';
+        document.getElementById('field-notes').value = '';
+        tempScreenshot = '';
+      }
+
+      renderModalScreenshotBox();
+      updateModalKillzoneBadge();
+      document.getElementById('trade-modal')?.classList.remove('hidden');
+    }
+
+    function closeTradeModal() {
+      document.getElementById('trade-modal')?.classList.add('hidden');
+      tempRawScreenshot = '';
+    }
+
+    function saveTradeFromModal() {
+      const editId = document.getElementById('edit-trade-id')?.value || '';
+      const existing = editId ? trades.find((t) => t.id === editId) : null;
+      const timeVal = document.getElementById('field-time')?.value || '09:45';
+      const pnlRaw = document.getElementById('field-pnl-amount')?.value;
+
+      const tradeObj = {
+        id: editId || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        externalId: existing ? existing.externalId : undefined,
+        unreviewed: false,
+        portfolio: 'Compte Propre',
+        date: document.getElementById('field-date')?.value || new Date().toISOString().slice(0, 10),
+        time: timeVal,
+        killzone: detectKillzoneNY(timeVal),
+        asset: document.getElementById('field-asset')?.value || 'MNQ',
+        tf: document.getElementById('field-tf')?.value || '600T',
+        setup: document.getElementById('field-setup')?.value || '1. Vwap Dev-2/3/4',
+        side: document.getElementById('field-side')?.value || 'LONG',
+        entryType: document.getElementById('field-entry-type')?.value || 'Market',
+        status: document.getElementById('field-status')?.value || 'TP',
+        resultR: parseFloat(document.getElementById('field-result-r')?.value) || 0,
+        pnlAmount: pnlRaw !== '' && pnlRaw !== undefined ? parseFloat(pnlRaw) : '',
+        entryPrice: document.getElementById('field-entry-price')?.value || '',
+        slPrice: document.getElementById('field-sl-price')?.value || '',
+        exitPrice: document.getElementById('field-exit-price')?.value || '',
+        screenshot: tempScreenshot,
+        notes: document.getElementById('field-notes')?.value || ''
+      };
+
+      if (editId) {
+        const idx = trades.findIndex((t) => t.id === editId);
+        if (idx >= 0) trades[idx] = tradeObj;
+        else trades.unshift(tradeObj);
+      } else {
+        trades.unshift(tradeObj);
+      }
+
+      selectedTradeId = tradeObj.id;
+      saveToStorage();
+      closeTradeModal();
+      renderAll();
+      showToast(editId ? 'Fiche mise à jour !' : 'Nouvelle fiche enregistrée !', 'success');
+    }
+
+    // =========================================================================
+    // ANALYSE IA GEMINI
+    // =========================================================================
+    function extractJsonObjectFromText(rawText) {
+      const trimmed = String(rawText || '').trim();
+      try { return JSON.parse(trimmed); } catch (e) {}
+      const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fenced && fenced[1]) {
+        try { return JSON.parse(fenced[1].trim()); } catch (e) {}
+      }
+      const first = trimmed.indexOf('{');
+      const last = trimmed.lastIndexOf('}');
+      if (first !== -1 && last > first) return JSON.parse(trimmed.slice(first, last + 1));
+      throw new Error('Format JSON non reconnu dans la réponse IA.');
+    }
+
+    async function discoverAvailableGeminiModels(apiKey) {
+      if (Array.isArray(discoveredGeminiModelsCache) && discoveredGeminiModelsCache.length > 0) return discoveredGeminiModelsCache;
+      const fallback = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'];
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return fallback;
+        const validNames = ((await res.json()).models || [])
+          .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map((m) => String(m.name || '').replace(/^models\//, ''))
+          .filter((name) => name.includes('gemini') && !/embedding|aqa|imagen|veo|tts|audio|robotics/i.test(name));
+        if (!validNames.length) return fallback;
+        validNames.sort((a, b) => (/flash/i.test(b) ? 10 : 0) - (/flash/i.test(a) ? 10 : 0));
+        discoveredGeminiModelsCache = validNames;
+        return validNames;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    async function callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt) {
+      const models = await discoverAvailableGeminiModels(apiKey);
+      let lastError = null;
+      for (const model of models) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              generationConfig: { temperature: 0.15, responseMimeType: 'application/json' },
+              contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType, data: base64Data } }] }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data?.error?.message || `Erreur HTTP ${res.status}`;
+            if (res.status === 401 || res.status === 403) throw new Error(msg);
+            lastError = new Error(`${model} : ${msg}`);
+            continue;
+          }
+          return extractJsonObjectFromText(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+        } catch (err) {
+          lastError = err;
+          if (/API key|permission|unauthenticated/i.test(err.message || '')) throw err;
+        }
+      }
+      throw lastError || new Error('Aucun modèle Gemini compatible trouvé.');
+    }
+
+    async function analyzeScreenshotWithGemini() {
+      const apiKey = getStoredGeminiApiKey();
+      if (!apiKey) { openApiKeyModal(); showToast('Saisis d\'abord ta clé API Google Gemini.', 'info'); return; }
+      const imageForAi = tempRawScreenshot || tempScreenshot;
+      if (!imageForAi) { showToast('Colle ou importe d\'abord une capture d\'écran (Ctrl+V).', 'info'); return; }
+
+      const btn = document.getElementById('ai-analyze-btn');
+      const originalText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Analyse HD en cours...'; }
+
+      try {
+        const match = imageForAi.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        const mimeType = match ? match[1] : 'image/png';
+        const base64Data = match ? match[2] : imageForAi;
+
+        const prompt = `Tu es un expert en lecture de graphiques TradingView / Tradovate (Orderflow / VWAP / ICT).
+Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide avec ces clés exactes :
+{
+  "asset": "MNQ" | "NQ" | "ES" | "MES",
+  "tf": "S15" | "S30" | "200T" | "600T" | "M1" | "M2" | "M3" | "M5" | "M15" | "H1" | "H4" | null,
+  "time": "HH:MM" | null,
+  "date": "YYYY-MM-DD" | null,
+  "side": "LONG" | "SHORT",
+  "entryPrice": number | null,
+  "slPrice": number | null,
+  "exitPrice": number | null,
+  "status": "TP" | "SL" | "BE",
+  "resultR": number,
+  "notes": "synthèse concise en français"
+}`;
+
+        const parsed = await callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt);
+
+        if (parsed.asset && ['MNQ', 'NQ', 'ES', 'MES'].includes(String(parsed.asset).toUpperCase())) {
+          document.getElementById('field-asset').value = String(parsed.asset).toUpperCase();
+        }
+        if (parsed.tf) {
+          const rawTf = String(parsed.tf).toUpperCase().replace(/\s+/g, '');
+          const tfEl = document.getElementById('field-tf');
+          if (tfEl && Array.from(tfEl.options).some((o) => o.value === rawTf)) tfEl.value = rawTf;
+        }
+        if (parsed.time && /^\d{1,2}:\d{2}$/.test(String(parsed.time).trim())) {
+          const [hh, mm] = String(parsed.time).trim().split(':');
+          document.getElementById('field-time').value = `${hh.padStart(2, '0')}:${mm}`;
+          updateModalKillzoneBadge();
+        }
+        if (parsed.date && /^\d{4}-\d{2}-\d{2}$/.test(String(parsed.date).trim())) {
+          document.getElementById('field-date').value = String(parsed.date).trim();
+        }
+        if (parsed.side && ['LONG', 'SHORT'].includes(String(parsed.side).toUpperCase())) {
+          document.getElementById('field-side').value = String(parsed.side).toUpperCase();
+        }
+        if (parsed.entryPrice !== undefined && parsed.entryPrice !== null && !Number.isNaN(Number(parsed.entryPrice))) {
+          document.getElementById('field-entry-price').value = String(Number(parsed.entryPrice));
+        }
+        if (parsed.slPrice !== undefined && parsed.slPrice !== null && !Number.isNaN(Number(parsed.slPrice))) {
+          document.getElementById('field-sl-price').value = String(Number(parsed.slPrice));
+        }
+        if (parsed.exitPrice !== undefined && parsed.exitPrice !== null && !Number.isNaN(Number(parsed.exitPrice))) {
+          document.getElementById('field-exit-price').value = String(Number(parsed.exitPrice));
+        }
+        if (parsed.status && ['TP', 'SL', 'BE'].includes(String(parsed.status).toUpperCase())) {
+          document.getElementById('field-status').value = String(parsed.status).toUpperCase();
+        }
+        if (parsed.resultR !== undefined && parsed.resultR !== null && !Number.isNaN(Number(parsed.resultR))) {
+          document.getElementById('field-result-r').value = String(Number(parsed.resultR));
+        } else {
+          recalculateRRFromPrices();
+        }
+        if (parsed.notes) {
+          const notesEl = document.getElementById('field-notes');
+          const clean = String(parsed.notes).trim();
+          notesEl.value = notesEl.value ? `${notesEl.value}\n${clean}` : clean;
+        }
+        showToast('Capture analysée par l\'IA !', 'success');
+      } catch (err) {
+        showToast(`Erreur IA : ${err.message || 'analyse impossible'}`, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = originalText || '✨ Analyser la capture (IA)'; }
+      }
+    }
+
+    // =========================================================================
+    // VUE STATISTIQUES & ANALYSE
+    // =========================================================================
+    function renderStatsView() {
+      const container = document.getElementById('stats-view-container');
+      if (!container) return;
+      const list = getFilteredTrades();
+
+      const buildSubsetStats = (label, sub, subset) => {
+        const sl = subset.filter((t) => t.status === 'SL').length;
+        const tp = subset.filter((t) => t.status === 'TP').length;
+        const be = subset.filter((t) => t.status === 'BE').length;
+        const netR = subset.reduce((a, t) => a + (Number(t.resultR) || 0), 0);
+        const wr = subset.length ? Math.round((tp / subset.length) * 100) : 0;
+        return { label, sub, count: subset.length, sl, tp, be, netR, wr };
+      };
+
+      const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
+      const dayStats = [1, 2, 3, 4, 5].map((dow, idx) => {
+        const subset = list.filter((t) => t.date && new Date(t.date + 'T12:00:00').getDay() === dow);
+        return buildSubsetStats(days[idx], `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxDayCount = Math.max(1, ...dayStats.flatMap((d) => [d.sl, d.tp, d.be]));
+
+      const sessions = ['Asia', 'London', 'Pre Market', 'NY AM', 'NY PM', 'Hors KZ'];
+      const sessionSub = { 'Asia': '20:00–01:00', 'London': '02:00–05:00', 'Pre Market': '07:00–09:00', 'NY AM': '09:30–12:00', 'NY PM': '12:00–16:00', 'Hors KZ': 'Autre' };
+      const kzStats = sessions.map((kz) => {
+        const subset = list.filter((t) => (t.killzone || detectKillzoneNY(t.time)) === kz);
+        return buildSubsetStats(kz, sessionSub[kz], subset);
+      });
+      const maxKzCount = Math.max(1, ...kzStats.flatMap((k) => [k.sl, k.tp, k.be]));
+
+      const setupsList = [
+        { key: '1. Vwap Dev-2/3/4', short: 'Vwap Dev-2/3/4' },
+        { key: '2. Scalp CVD-Abso', short: 'Scalp CVD-Abso' },
+        { key: '3. ICT Model 2022', short: 'ICT Model 2022' }
+      ];
+      const setupStats = setupsList.map((s) => {
+        const subset = list.filter((t) => t.setup === s.key);
+        return buildSubsetStats(s.short, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxSetupCount = Math.max(1, ...setupStats.flatMap((s) => [s.sl, s.tp, s.be]));
+
+      const tfList = [
+        { key: '200T', label: '200 ticks' }, { key: '600T', label: '600 ticks' },
+        { key: 'S15', label: 'S15' }, { key: 'S30', label: 'S30' },
+        { key: 'M1', label: 'M1' }, { key: 'M2', label: 'M2' },
+        { key: 'M3', label: 'M3' }, { key: 'M5', label: 'M5' }
+      ];
+      const tfStats = tfList.map((tfItem) => {
+        const subset = list.filter((t) => t.tf === tfItem.key);
+        return buildSubsetStats(tfItem.label, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxTfCount = Math.max(1, ...tfStats.flatMap((t) => [t.sl, t.tp, t.be]));
+
+      const curSymbol = personalCurrency || '$';
+      const baseCap = Number(personalCapital || 0);
+      const timeline = [];
+      if (baseCap > 0) {
+        timeline.push({ sortKey: '0000-00-00 00:00', type: 'init', delta: baseCap, label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})` });
+      }
+      list.forEach((t) => {
+        const pnl = Number(t.pnlAmount);
+        if (!Number.isNaN(pnl) && t.pnlAmount !== '' && t.pnlAmount !== undefined) {
+          timeline.push({
+            sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
+            type: 'trade',
+            delta: pnl,
+            label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
+          });
+        }
+      });
+      (capitalFlows || []).forEach((f) => {
+        const amt = Number(f.amount || 0);
+        if (amt > 0) {
+          const isDep = f.type !== 'withdraw';
+          timeline.push({
+            sortKey: `${f.date || '9999-99-99'} 00:01`,
+            type: isDep ? 'deposit' : 'withdraw',
+            delta: isDep ? amt : -amt,
+            label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
+          });
+        }
+      });
+      timeline.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+      let runningVal = 0;
+      const points = timeline.length ? timeline.map((ev) => { runningVal += ev.delta; return { val: runningVal, type: ev.type, label: ev.label }; }) : [{ val: 0, type: 'init', label: `0 ${curSymbol}` }];
+      const vals = points.map((p) => p.val);
+      const minY = Math.min(...vals, baseCap > 0 ? baseCap : 0);
+      const maxY = Math.max(...vals, baseCap > 0 ? baseCap : 100);
+      const spanY = Math.max(1, maxY - minY);
+      const w = 960, h = 210, padX = 28, padY = 24;
+      const mappedPts = points.map((p, i) => ({
+        ...p,
+        x: padX + (points.length > 1 ? (i / (points.length - 1)) * (w - padX * 2) : w / 2),
+        y: h - padY - ((p.val - minY) / spanY) * (h - padY * 2)
+      }));
+      const polyCoords = mappedPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const finalBalance = mappedPts[mappedPts.length - 1]?.val ?? 0;
+
+      const markersSvg = mappedPts
+        .filter((p) => p.type === 'deposit' || p.type === 'withdraw')
+        .map((p) => {
+          const isDep = p.type === 'deposit';
+          const fill = isDep ? '#10b981' : '#ef4444';
+          const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(h - 6, p.y + 16);
+          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${fill}" stroke="#ffffff" stroke-width="2"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲ Dépôt' : '▼ Retrait'}</text></g>`;
+        }).join('');
+
+      const renderBarGroup = (items, maxVal) => `
+        <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 8)} gap-2.5 pt-4 items-end">
+          ${items.map((it) => `
+            <div class="flex flex-col items-center text-center">
+              <div class="h-32 flex items-end justify-center gap-1.5 w-full">
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-rose-600 mb-0.5">${it.sl || ''}</span><div class="w-3.5 rounded-t bg-rose-500" style="height:${Math.round((it.sl / maxVal) * 105)}px"></div></div>
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-emerald-600 mb-0.5">${it.tp || ''}</span><div class="w-3.5 rounded-t bg-emerald-500" style="height:${Math.round((it.tp / maxVal) * 105)}px"></div></div>
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-blue-600 mb-0.5">${it.be || ''}</span><div class="w-3.5 rounded-t bg-blue-500" style="height:${Math.round((it.be / maxVal) * 105)}px"></div></div>
+              </div>
+              <div class="w-full mt-2 pt-2 border-t border-zinc-100">
+                <div class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-bold text-zinc-900 truncate max-w-full">${escapeHtml(it.label)}</div>
+                <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(it.sub)}</div>
+                <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">Courbe d'équité cumulée (${escapeHtml(curSymbol)}) — Compte Propre</h3>
+              <p class="text-[11px] text-zinc-400">Évolution du solde en ${escapeHtml(curSymbol)} incluant les dépôts et retraits.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+              <span class="inline-flex items-center gap-1 text-emerald-600 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Dépôt</span>
+              <span class="inline-flex items-center gap-1 text-rose-600 font-bold"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Retrait</span>
+              <span class="px-2.5 py-0.5 rounded bg-zinc-100 font-extrabold text-zinc-900">Solde : ${formatNumberFR(finalBalance, 0)} ${escapeHtml(curSymbol)}</span>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 overflow-visible">
+            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#e4e4e7" stroke-width="1" />
+            <polyline fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
+            ${markersSvg}
+          </svg>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Jours (Lundi – Vendredi)</h3><p class="text-xs text-zinc-400">SL / TP / BE et rendement net en R.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
+            </div>
+            ${renderBarGroup(dayStats, maxDayCount)}
+          </div>
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Sessions (Heure NY)</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par Killzone.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
+            </div>
+            ${renderBarGroup(kzStats, maxKzCount)}
+          </div>
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
+            </div>
+            ${renderBarGroup(setupStats, maxSetupCount)}
+          </div>
+          <div class="bg-white rounded-xl border border-zinc-200 p-5">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Unité de Temps</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par timeframe.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
+            </div>
+            ${renderBarGroup(tfStats, maxTfCount)}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // VUE PROP FIRM & ROI
+    // =========================================================================
+    function getPropFirmFamily(firmName) {
+      const raw = String(firmName || '').trim();
+      if (!raw) return 'Autre';
+      if (/topstep/i.test(raw)) return 'Topstep';
+      if (/lucid/i.test(raw)) return 'Lucid';
+      if (/myfundedfutures|mffu/i.test(raw)) return 'MyFundedFutures';
+      if (/ftmo/i.test(raw)) return 'FTMO';
+      if (/apex/i.test(raw)) return 'Apex';
+      if (/tradeify/i.test(raw)) return 'Tradeify';
+      return raw.split(/\s+/)[0];
+    }
+
+    function setPropFirmFilter(family) { propFirmFilter = family; propSelectedMonthFilter = 'all'; renderPropFirmView(); }
+    function setPropStatusFilter(st) { propStatusFilter = st; renderPropFirmView(); }
+    function togglePropHideBlown(checked) { propHideBlown = Boolean(checked); renderPropFirmView(); }
+    function setPropChartGroupBy(mode) { propChartGroupBy = mode; propSelectedMonthFilter = 'all'; renderPropFirmView(); }
+    function selectPropChartBucket(bucketKey) {
+      if (propChartGroupBy === 'firm') { propFirmFilter = propFirmFilter === bucketKey ? 'all' : bucketKey; propSelectedMonthFilter = 'all'; }
+      else { propSelectedMonthFilter = propSelectedMonthFilter === bucketKey ? 'all' : bucketKey; }
+      renderPropFirmView();
+    }
+    function formatMonthBadgeFR(ym) {
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return ym || 'N/A';
+      const [y, m] = ym.split('-');
+      return `${m}/${y}`;
+    }
+    function applyPropPreset(presetName) {
+      const p = PROP_PRESETS[presetName];
+      if (!p) return;
+      document.getElementById('prop-firm-name').value = p.firm;
+      document.getElementById('prop-cost').value = p.cost;
+      document.getElementById('prop-currency').value = p.currency;
+      document.getElementById('prop-status').value = p.status;
+    }
+
+    function openPropAccountModal(accountId = null) {
+      const title = document.getElementById('prop-modal-title');
+      const editId = document.getElementById('prop-edit-id');
+      if (accountId) {
+        const acc = propFirmAccounts.find((a) => a.id === accountId);
+        if (!acc) return;
+        title.textContent = 'Modifier le Challenge Prop Firm';
+        editId.value = acc.id;
+        document.getElementById('prop-firm-name').value = acc.firm;
+        document.getElementById('prop-account-label').value = acc.label || '';
+        document.getElementById('prop-purchase-date').value = acc.purchaseDate || new Date().toISOString().slice(0, 10);
+        document.getElementById('prop-cost').value = acc.cost ?? 0;
+        document.getElementById('prop-currency').value = acc.currency || 'USD';
+        document.getElementById('prop-status').value = acc.status || 'eval';
+      } else {
+        title.textContent = 'Nouveau Challenge Prop Firm';
+        editId.value = '';
+        document.getElementById('prop-firm-name').value = 'Topstep 50K';
+        document.getElementById('prop-account-label').value = '';
+        document.getElementById('prop-purchase-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('prop-cost').value = '102';
+        document.getElementById('prop-currency').value = 'USD';
+        document.getElementById('prop-status').value = 'eval';
+      }
+      document.getElementById('prop-account-modal')?.classList.remove('hidden');
+    }
+
+    function closePropAccountModal() { document.getElementById('prop-account-modal')?.classList.add('hidden'); }
+
+    function savePropAccount() {
+      const editId = document.getElementById('prop-edit-id')?.value || '';
+      const firm = (document.getElementById('prop-firm-name')?.value || '').trim();
+      if (!firm) { showToast('Indique le nom de la Prop Firm.', 'error'); return; }
+      const obj = {
+        id: editId || ('prop_' + Date.now()),
+        firm,
+        label: (document.getElementById('prop-account-label')?.value || '').trim(),
+        purchaseDate: document.getElementById('prop-purchase-date')?.value || new Date().toISOString().slice(0, 10),
+        cost: parseFloat(document.getElementById('prop-cost')?.value) || 0,
+        currency: document.getElementById('prop-currency')?.value || 'USD',
+        status: document.getElementById('prop-status')?.value || 'eval',
+        payouts: editId ? (propFirmAccounts.find((a) => a.id === editId)?.payouts || []) : []
+      };
+      if (editId) {
+        const idx = propFirmAccounts.findIndex((a) => a.id === editId);
+        if (idx >= 0) propFirmAccounts[idx] = obj;
+      } else propFirmAccounts.unshift(obj);
+      saveToStorage();
+      closePropAccountModal();
+      renderPropFirmView();
+      showToast('Challenge Prop Firm enregistré !', 'success');
+    }
+
+    function deletePropAccount(id) {
+      propFirmAccounts = propFirmAccounts.filter((a) => a.id !== id);
+      saveToStorage();
+      renderPropFirmView();
+      showToast('Compte Prop Firm supprimé.', 'info');
+    }
+
+    function updatePayoutCertPreviewUI() {
+      const prev = document.getElementById('payout-cert-preview');
+      const fname = document.getElementById('payout-cert-filename');
+      const thumb = document.getElementById('payout-cert-thumb');
+      if (!prev) return;
+      if (!tempPayoutCertData) { prev.classList.add('hidden'); thumb.src = ''; thumb.classList.add('hidden'); return; }
+      prev.classList.remove('hidden');
+      fname.textContent = tempPayoutCertName || 'Certificat joint';
+      if (tempPayoutCertData.startsWith('data:image/') || tempPayoutCertData.startsWith('http')) {
+        thumb.src = tempPayoutCertData;
+        thumb.classList.remove('hidden');
+      } else { thumb.src = ''; thumb.classList.add('hidden'); }
+    }
+
+    function openPropPayoutModal(accountId, payoutId = null) {
+      const acc = propFirmAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      tempPayoutCertData = '';
+      tempPayoutCertName = '';
+      const existing = payoutId ? (acc.payouts || []).find((p) => p.id === payoutId) : null;
+      document.getElementById('payout-account-id').value = accountId;
+      document.getElementById('payout-edit-id').value = existing ? existing.id : '';
+      document.getElementById('payout-modal-title').textContent = existing ? '✏️ Modifier le Payout & Certificat' : '💸 Enregistrer un Payout & Certificat';
+      document.getElementById('payout-modal-subtitle').textContent = `Compte : ${acc.firm} ${acc.label ? `(${acc.label})` : ''}`;
+
+      if (existing) {
+        document.getElementById('payout-date').value = existing.date || new Date().toISOString().slice(0, 10);
+        document.getElementById('payout-amount').value = existing.amount ?? '';
+        document.getElementById('payout-currency').value = existing.currency || acc.currency || 'USD';
+        document.getElementById('payout-note').value = existing.note || '';
+        document.getElementById('payout-cert-url').value = existing.cert && existing.cert.startsWith('http') ? existing.cert : '';
+        tempPayoutCertData = existing.cert || '';
+        tempPayoutCertName = existing.certName || (existing.cert ? 'Certificat joint' : '');
+      } else {
+        document.getElementById('payout-date').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('payout-amount').value = '';
+        document.getElementById('payout-currency').value = acc.currency || 'USD';
+        document.getElementById('payout-cert-url').value = '';
+        document.getElementById('payout-note').value = '';
+      }
+      updatePayoutCertPreviewUI();
+      document.getElementById('prop-payout-modal')?.classList.remove('hidden');
+    }
+
+    function closePropPayoutModal() { document.getElementById('prop-payout-modal')?.classList.add('hidden'); }
+
+    function handlePayoutCertFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      tempPayoutCertName = file.name;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const raw = e.target.result;
+        tempPayoutCertData = typeof raw === 'string' && raw.startsWith('data:image/')
+          ? (await compressScreenshotDataUrl(raw)).dataUrl
+          : raw;
+        updatePayoutCertPreviewUI();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPayoutCert() {
+      tempPayoutCertData = '';
+      tempPayoutCertName = '';
+      document.getElementById('payout-cert-file').value = '';
+      document.getElementById('payout-cert-url').value = '';
+      updatePayoutCertPreviewUI();
+    }
+
+    function savePropPayout() {
+      const acc = propFirmAccounts.find((a) => a.id === document.getElementById('payout-account-id')?.value);
+      if (!acc) return;
+      const amount = parseFloat(document.getElementById('payout-amount')?.value);
+      if (!amount || amount <= 0) { showToast('Saisis un montant de payout valide.', 'error'); return; }
+      const editPayoutId = document.getElementById('payout-edit-id')?.value || '';
+      const certUrl = (document.getElementById('payout-cert-url')?.value || '').trim();
+      const payoutObj = {
+        id: editPayoutId || ('pay_' + Date.now()),
+        date: document.getElementById('payout-date')?.value || new Date().toISOString().slice(0, 10),
+        amount,
+        currency: document.getElementById('payout-currency')?.value || acc.currency || 'USD',
+        note: (document.getElementById('payout-note')?.value || '').trim(),
+        cert: tempPayoutCertData || certUrl || '',
+        certName: tempPayoutCertName || (certUrl ? 'Certificat (lien)' : '')
+      };
+      acc.payouts = Array.isArray(acc.payouts) ? acc.payouts : [];
+      if (editPayoutId) {
+        const idx = acc.payouts.findIndex((p) => p.id === editPayoutId);
+        if (idx >= 0) acc.payouts[idx] = payoutObj;
+        else acc.payouts.unshift(payoutObj);
+      } else acc.payouts.unshift(payoutObj);
+      saveToStorage();
+      closePropPayoutModal();
+      renderPropFirmView();
+      showToast(editPayoutId ? 'Payout mis à jour !' : 'Payout enregistré !', 'success');
+    }
+
+    function deletePropPayout(accountId, payoutId) {
+      const acc = propFirmAccounts.find((a) => a.id === accountId);
+      if (!acc) return;
+      acc.payouts = (acc.payouts || []).filter((p) => p.id !== payoutId);
+      saveToStorage();
+      renderPropFirmView();
+      showToast('Payout supprimé.', 'info');
+    }
+
+    function openPayoutCertificateViewer(payoutId) {
+      let target = null;
+      for (const acc of propFirmAccounts) {
+        const found = (acc.payouts || []).find((p) => p.id === payoutId);
+        if (found) { target = found; break; }
+      }
+      if (!target || !target.cert) return;
+      if (target.cert.startsWith('data:image') || (target.cert.startsWith('http') && !target.cert.toLowerCase().endsWith('.pdf'))) openLightbox(target.cert);
+      else downloadPayoutCertificate(payoutId);
+    }
+
+    function downloadPayoutCertificate(payoutId) {
+      let target = null;
+      for (const acc of propFirmAccounts) {
+        const found = (acc.payouts || []).find((p) => p.id === payoutId);
+        if (found) { target = { ...found, firm: acc.firm }; break; }
+      }
+      if (!target || !target.cert) return;
+      if (target.cert.startsWith('data:')) {
+        const a = document.createElement('a');
+        a.href = target.cert;
+        a.download = target.certName || `Certificat_${target.firm}_${target.date}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } else {
+        window.open(target.cert, '_blank', 'noopener');
+      }
+    }
+
+    function updatePropFxRate(val) {
+      const n = parseFloat(val);
+      if (n > 0) { propUsdToEurRate = n; saveToStorage(); renderPropFirmView(); }
+    }
+
+    function renderPropFirmView() {
+      const container = document.getElementById('propfirm-view-container');
+      if (!container) return;
+
+      const familyCounts = {};
+      propFirmAccounts.forEach((a) => {
+        const fam = getPropFirmFamily(a.firm);
+        familyCounts[fam] = (familyCounts[fam] || 0) + 1;
+      });
+      const families = Object.keys(familyCounts);
+      if (propFirmFilter !== 'all' && !families.includes(propFirmFilter)) propFirmFilter = 'all';
+
+      const filteredAccounts = propFirmAccounts.filter((a) => {
+        if (propFirmFilter !== 'all' && getPropFirmFamily(a.firm) !== propFirmFilter) return false;
+        if (propStatusFilter !== 'all' && (a.status || 'eval') !== propStatusFilter) return false;
+        return true;
+      });
+
+      const displayedAccounts = propHideBlown ? filteredAccounts.filter((a) => (a.status || 'eval') !== 'blown') : filteredAccounts;
+      const hiddenBlownCount = filteredAccounts.length - displayedAccounts.length;
+      const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
+      const totalCostEur = filteredAccounts.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
+
+      const allPayouts = [];
+      filteredAccounts.forEach((a) => (a.payouts || []).forEach((p) => allPayouts.push({ ...p, accountId: a.id, firm: a.firm, accountLabel: a.label })));
+      allPayouts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const totalPayoutEur = allPayouts.reduce((s, p) => s + toEur(p.amount, p.currency), 0);
+      const netProfitEur = totalPayoutEur - totalCostEur;
+      const roiPct = totalCostEur > 0 ? ((netProfitEur / totalCostEur) * 100) : 0;
+
+      const bucketsMap = {};
+      if (propChartGroupBy === 'firm') {
+        filteredAccounts.forEach((acc) => {
+          const key = getPropFirmFamily(acc.firm);
+          if (!bucketsMap[key]) bucketsMap[key] = { key, label: key, revEur: 0, expEur: 0 };
+          bucketsMap[key].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => { bucketsMap[key].revEur += toEur(p.amount, p.currency); });
+        });
+      } else {
+        filteredAccounts.forEach((acc) => {
+          const ym = (acc.purchaseDate || '').slice(0, 7) || 'N/A';
+          if (!bucketsMap[ym]) bucketsMap[ym] = { key: ym, label: formatMonthBadgeFR(ym), revEur: 0, expEur: 0 };
+          bucketsMap[ym].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => {
+            const pYm = (p.date || '').slice(0, 7) || ym;
+            if (!bucketsMap[pYm]) bucketsMap[pYm] = { key: pYm, label: formatMonthBadgeFR(pYm), revEur: 0, expEur: 0 };
+            bucketsMap[pYm].revEur += toEur(p.amount, p.currency);
+          });
+        });
+      }
+
+      const chartBuckets = Object.keys(bucketsMap).sort().map((k) => ({ ...bucketsMap[k], netEur: bucketsMap[k].revEur - bucketsMap[k].expEur }));
+      const displayedPayouts = propSelectedMonthFilter !== 'all' ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter)) : allPayouts;
+      const payoutsWithCert = displayedPayouts.filter((p) => Boolean(p.cert));
+
+      const certStripHtml = payoutsWithCert.length > 0 ? `
+        <div class="pt-3 border-t border-zinc-100 space-y-2">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">🏆 Certificats de Payout (${payoutsWithCert.length}) — Cliquer pour agrandir</span>
+          <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+            ${payoutsWithCert.map((p) => {
+              const sym = p.currency === 'EUR' ? '€' : '$';
+              const isImage = p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf'));
+              return `
+                <button type="button" onclick="openPayoutCertificateViewer('${p.id}')" class="group relative shrink-0 w-36 rounded-xl border border-zinc-200 hover:border-emerald-500 bg-zinc-950 overflow-hidden shadow-2xs transition text-left">
+                  ${isImage ? `<img src="${p.cert}" alt="Certificat" class="w-full h-20 object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-200" />` : `<div class="w-full h-20 flex flex-col items-center justify-center bg-zinc-900 text-emerald-400"><span class="text-lg">🏆</span><span class="text-[10px] font-bold">Certificat PDF</span></div>`}
+                  <div class="px-2 py-1.5 bg-zinc-900/95 border-t border-zinc-800 flex items-center justify-between gap-1">
+                    <div class="min-w-0"><div class="text-[10px] font-bold text-white truncate">${escapeHtml(getPropFirmFamily(p.firm))}</div><div class="text-[9px] font-mono text-zinc-400">${escapeHtml(formatDateFR(p.date))}</div></div>
+                    <span class="text-[11px] font-mono font-extrabold text-emerald-400 shrink-0">+${formatNumberFR(Number(p.amount || 0), 0)}${sym}</span>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>` : '';
+
+      let roiChartHtml = '';
+      if (chartBuckets.length > 0) {
+        const svgW = Math.max(760, chartBuckets.length * 115 + 140), svgH = 260, padLeft = 58, padRight = 32, padTop = 36, padBottom = 42;
+        const plotW = svgW - padLeft - padRight, plotH = svgH - padTop - padBottom;
+        const maxBarVal = Math.max(100, ...chartBuckets.flatMap((b) => [b.revEur, b.expEur]));
+        const groupStep = plotW / chartBuckets.length;
+        const barWidth = Math.min(28, Math.max(16, groupStep * 0.24));
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+          const y = padTop + plotH - r * plotH;
+          return `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${svgW - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" /><text x="${padLeft - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="#a1a1aa">${Math.round(r * maxBarVal)}€</text>`;
+        }).join('');
+
+        const barsSvg = chartBuckets.map((b, idx) => {
+          const centerX = padLeft + groupStep * (idx + 0.5);
+          const revH = Math.max(b.revEur > 0 ? 4 : 0, (b.revEur / maxBarVal) * plotH);
+          const expH = Math.max(b.expEur > 0 ? 4 : 0, (b.expEur / maxBarVal) * plotH);
+          const revX = centerX - barWidth - 2, revY = padTop + plotH - revH;
+          const expX = centerX + 2, expY = padTop + plotH - expH;
+          const isSelected = (propChartGroupBy === 'month' && propSelectedMonthFilter === b.key) || (propChartGroupBy === 'firm' && propFirmFilter === b.key);
+          return `
+            <g class="cursor-pointer group" onclick="selectPropChartBucket('${escapeHtml(b.key)}')">
+              <line x1="${centerX.toFixed(1)}" y1="${padTop}" x2="${centerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />
+              ${isSelected ? `<rect x="${(centerX - barWidth - 10).toFixed(1)}" y="${padTop - 6}" width="${(barWidth * 2 + 20).toFixed(1)}" height="${plotH + 34}" rx="8" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-width="1.2" />` : ''}
+              <rect x="${revX.toFixed(1)}" y="${revY.toFixed(1)}" width="${barWidth}" height="${revH.toFixed(1)}" rx="3" fill="#10b981" />
+              ${b.revEur > 0 ? `<text x="${(revX + barWidth / 2).toFixed(1)}" y="${Math.max(15, revY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#059669">${Math.round(b.revEur)}€</text>` : ''}
+              <rect x="${expX.toFixed(1)}" y="${expY.toFixed(1)}" width="${barWidth}" height="${expH.toFixed(1)}" rx="3" fill="#f43f5e" />
+              ${b.expEur > 0 ? `<text x="${(expX + barWidth / 2).toFixed(1)}" y="${Math.max(15, expY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#e11d48">${Math.round(b.expEur)}€</text>` : ''}
+              <rect x="${(centerX - 30).toFixed(1)}" y="${(padTop + plotH + 8).toFixed(1)}" width="60" height="20" rx="5" fill="${isSelected ? '#18181b' : '#f4f4f5'}" />
+              <text x="${centerX.toFixed(1)}" y="${(padTop + plotH + 21).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="${isSelected ? '#ffffff' : '#166534'}">${escapeHtml(b.label)}</text>
+            </g>`;
+        }).join('');
+
+        roiChartHtml = `
+          <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><h3 class="text-sm font-extrabold text-zinc-900">📊 Recettes (Payouts) vs Dépenses (Challenges)</h3><p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats.</p></div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Recettes</span>
+                  <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span> Dépenses</span>
+                </div>
+                <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+                  <button type="button" onclick="setPropChartGroupBy('month')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par mois</button>
+                  <button type="button" onclick="setPropChartGroupBy('firm')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'firm' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par Prop Firm</button>
+                </div>
+              </div>
+            </div>
+            <div class="overflow-x-auto pb-1">
+              <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[640px] h-64 overflow-visible">${gridLines}<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" /><line x1="${padLeft}" y1="${padTop + plotH}" x2="${svgW - padRight}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />${barsSvg}</svg>
+            </div>
+            ${certStripHtml}
+          </div>`;
+      }
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold text-zinc-600 flex items-center gap-1.5">Taux USD → EUR : <input type="number" step="0.01" value="${propUsdToEurRate}" onchange="updatePropFxRate(this.value)" class="w-20 px-2 py-1 rounded-lg border border-zinc-300 font-mono text-xs font-bold" /></label>
+              <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Nouveau Challenge</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setPropFirmFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">Toutes Prop Firms (${propFirmAccounts.length})</button>
+              ${families.map((fam) => `<button type="button" onclick="setPropFirmFilter('${escapeHtml(fam)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === fam ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">${escapeHtml(fam)} (${familyCounts[fam]})</button>`).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700"><input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" class="rounded border-zinc-300 text-rose-600" /><span>Masquer les cramés${hiddenBlownCount > 0 ? ` (${hiddenBlownCount})` : ''}</span></label>
+              <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
+                <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
+                <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
+                <option value="funded" ${propStatusFilter === 'funded' ? 'selected' : ''}>🟢 Funded / XFA</option>
+                <option value="blown" ${propStatusFilter === 'blown' ? 'selected' : ''}>🔴 Cramé / Échoué</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} €</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} €</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} €</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div><div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div></div>
+          </div>
+        </div>
+
+        ${roiChartHtml}
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-7 space-y-3">
+            ${displayedAccounts.length ? displayedAccounts.map((acc) => {
+              const accPayouts = acc.payouts || [];
+              const accPaySum = accPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+              const sym = acc.currency === 'EUR' ? '€' : '$';
+              const statusMap = {
+                eval: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🟡 En Évaluation</span>',
+                funded: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 Funded / XFA</span>',
+                blown: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">🔴 Cramé</span>'
+              };
+              return `
+                <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}</div>
+                      <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="openPropPayoutModal('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Payout</button>
+                      <button type="button" onclick="openPropAccountModal('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold">Éditer</button>
+                      <button type="button" onclick="deletePropAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">✕</button>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs"><span class="text-zinc-500">${accPayouts.length} payout(s)</span><span class="font-mono font-bold text-emerald-700">Total reçu : +${formatNumberFR(accPaySum, 2)} ${sym}</span></div>
+                </div>`;
+            }).join('') : `<div class="bg-white rounded-xl border border-zinc-200 p-8 text-center space-y-2"><p class="text-xs text-zinc-400">${propFirmAccounts.length ? 'Aucun compte ne correspond à ce filtre.' : 'Aucun challenge Prop Firm enregistré.'}</p></div>`}
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🏆 Historique Payouts</h3>
+            ${displayedPayouts.length ? `
+              <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                ${displayedPayouts.map((p) => {
+                  const sym = p.currency === 'EUR' ? '€' : '$';
+                  const isImgCert = p.cert && (p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf')));
+                  return `
+                    <div class="p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          ${isImgCert ? `<img src="${p.cert}" onclick="openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 cursor-zoom-in" />` : ''}
+                          <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
+                          ${p.cert ? `<button type="button" onclick="downloadPayoutCertificate('${p.id}');" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">⬇</button>` : ''}
+                          <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
+                          <button type="button" onclick="deletePropPayout('${p.accountId}', '${p.id}');" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatDateFR(p.date))} ${p.note ? `• ${escapeHtml(p.note)}` : ''}</div>
+                    </div>`;
+                }).join('')}
+              </div>` : `<p class="text-xs text-zinc-400 py-4 text-center">Aucun payout enregistré.</p>`}
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // LIGHTBOX & INITIALISATION
+    // =========================================================================
+    function openLightbox(src) {
+      const img = document.getElementById('lightbox-img');
+      if (img) img.src = src;
+      document.getElementById('lightbox-modal')?.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal')?.classList.add('hidden');
+    }
+
+    function renderAll() {
+      renderHeaderText();
+      renderCapitalHeader();
+      updateSyncStatusUI();
+      updateApiKeyBadgeUI();
+      populateYearFilter();
+      const filtered = getFilteredTrades();
+      if (!filtered.some((t) => t.id === selectedTradeId)) selectedTradeId = filtered[0] ? filtered[0].id : null;
+      renderKPIs(filtered);
+      if (currentView === 'stats') renderStatsView();
+      else if (currentView === 'propfirm') renderPropFirmView();
+      else renderJournalListAndDetail();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initDarkMode();
+      loadFromStorage();
+      if (!selectedTradeId && trades[0]) selectedTradeId = trades[0].id;
+      renderAll();
+    });
+  </script>
+</body>
+</html>

@@ -2883,7 +2883,7 @@ const existingExtIds = new Set();
         if (tf !== 'all' && t.tf !== tf) return false;
         const tradeKz = t.killzone || detectKillzoneNY(t.time);
         if (kz !== 'all' && tradeKz !== kz) return false;
-        }).sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`));
+        return true;
       });
     }
 
@@ -3347,8 +3347,8 @@ const existingExtIds = new Set();
 
       const mergeSet = new Set(selectedForMergeIds);
       trades = trades.filter((t) => !mergeSet.has(t.id));
-trades.push(mergedTrade);
-      trades.sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`));      selectedForMergeIds.clear();
+      trades.unshift(mergedTrade);
+      selectedForMergeIds.clear();
       selectedTradeId = mergedTrade.id;
 
       saveToStorage();

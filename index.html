@@ -1993,65 +1993,363 @@
     function downloadPayoutCertificate(payId) { for (const a of propFirmAccounts) { const p = (a.payouts || []).find((x) => x.id === payId); if (p?.cert) { if (p.cert.startsWith('data:')) { const el = document.createElement('a'); el.href = p.cert; el.download = p.certName || `Certificat_${p.date}.png`; document.body.appendChild(el); el.click(); el.remove(); } else window.open(p.cert, '_blank', 'noopener'); break; } } }
     function updatePropFxRate(v) { const n = parseFloat(v); if (n > 0) { propUsdToEurRate = n; saveToStorage(); renderPropFirmView(); } }
 
-    function renderPropFirmView() {
+  function renderPropFirmView() {
       const container = document.getElementById('propfirm-view-container');
-      const familyCounts = {}; propFirmAccounts.forEach((a) => { const f = getPropFirmFamily(a.firm); familyCounts[f] = (familyCounts[f] || 0) + 1; });
+      if (!container) return;
+
+      const familyCounts = {};
+      propFirmAccounts.forEach((a) => {
+        const fam = getPropFirmFamily(a.firm);
+        familyCounts[fam] = (familyCounts[fam] || 0) + 1;
+      });
       const families = Object.keys(familyCounts);
-      const filtered = propFirmAccounts.filter((a) => (propFirmFilter === 'all' || getPropFirmFamily(a.firm) === propFirmFilter) && (propStatusFilter === 'all' || (a.status || 'eval') === propStatusFilter));
-      const displayed = propHideBlown ? filtered.filter((a) => (a.status || 'eval') !== 'blown') : filtered;
+      if (propFirmFilter !== 'all' && !families.includes(propFirmFilter)) {
+        propFirmFilter = 'all';
+      }
+
+      const filteredAccounts = propFirmAccounts.filter((a) => {
+        if (propFirmFilter !== 'all' && getPropFirmFamily(a.firm) !== propFirmFilter) return false;
+        if (propStatusFilter !== 'all' && (a.status || 'eval') !== propStatusFilter) return false;
+        return true;
+      });
+
+      const displayedAccounts = propHideBlown
+        ? filteredAccounts.filter((a) => (a.status || 'eval') !== 'blown')
+        : filteredAccounts;
+
+      const hiddenBlownCount = filteredAccounts.length - displayedAccounts.length;
+
       const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
-      const totalCost = filtered.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
-      const allPayouts = []; filtered.forEach((a) => (a.payouts || []).forEach((p) => allPayouts.push({ ...p, accountId: a.id, firm: a.firm })));
+      const totalCostEur = filteredAccounts.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
+
+      const allPayouts = [];
+      filteredAccounts.forEach((a) => {
+        (a.payouts || []).forEach((p) => {
+          allPayouts.push({ ...p, accountId: a.id, firm: a.firm, accountLabel: a.label });
+        });
+      });
       allPayouts.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const totalPay = allPayouts.reduce((s, p) => s + toEur(p.amount, p.currency), 0);
-      const net = totalPay - totalCost, roi = totalCost > 0 ? (net / totalCost) * 100 : 0;
+
+      const totalPayoutEur = allPayouts.reduce((s, p) => s + toEur(p.amount, p.currency), 0);
+      const netProfitEur = totalPayoutEur - totalCostEur;
+      const roiPct = totalCostEur > 0 ? ((netProfitEur / totalCostEur) * 100) : 0;
 
       const bucketsMap = {};
-      if (propChartGroupBy === 'firm') filtered.forEach((a) => { const k = getPropFirmFamily(a.firm); if (!bucketsMap[k]) bucketsMap[k] = { key: k, label: k, rev: 0, exp: 0 }; bucketsMap[k].exp += toEur(a.cost, a.currency); (a.payouts || []).forEach((p) => { bucketsMap[k].rev += toEur(p.amount, p.currency); }); });
-      else filtered.forEach((a) => { const ym = (a.purchaseDate || '').slice(0, 7) || 'N/A'; if (!bucketsMap[ym]) bucketsMap[ym] = { key: ym, label: formatMonthBadgeFR(ym), rev: 0, exp: 0 }; bucketsMap[ym].exp += toEur(a.cost, a.currency); (a.payouts || []).forEach((p) => { const pYm = (p.date || '').slice(0, 7) || ym; if (!bucketsMap[pYm]) bucketsMap[pYm] = { key: pYm, label: formatMonthBadgeFR(pYm), rev: 0, exp: 0 }; bucketsMap[pYm].rev += toEur(p.amount, p.currency); }); });
-      const buckets = Object.keys(bucketsMap).sort().map((k) => bucketsMap[k]);
-      const maxBar = Math.max(100, ...buckets.flatMap((b) => [b.rev, b.exp]));
+      if (propChartGroupBy === 'firm') {
+        filteredAccounts.forEach((acc) => {
+          const key = getPropFirmFamily(acc.firm);
+          if (!bucketsMap[key]) bucketsMap[key] = { key, label: key, revEur: 0, expEur: 0 };
+          bucketsMap[key].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => {
+            bucketsMap[key].revEur += toEur(p.amount, p.currency);
+          });
+        });
+      } else {
+        filteredAccounts.forEach((acc) => {
+          const ym = (acc.purchaseDate || '').slice(0, 7) || 'N/A';
+          if (!bucketsMap[ym]) bucketsMap[ym] = { key: ym, label: formatMonthBadgeFR(ym), revEur: 0, expEur: 0 };
+          bucketsMap[ym].expEur += toEur(acc.cost, acc.currency);
+          (acc.payouts || []).forEach((p) => {
+            const pYm = (p.date || '').slice(0, 7) || ym;
+            if (!bucketsMap[pYm]) bucketsMap[pYm] = { key: pYm, label: formatMonthBadgeFR(pYm), revEur: 0, expEur: 0 };
+            bucketsMap[pYm].revEur += toEur(p.amount, p.currency);
+          });
+        });
+      }
 
-      const chartHtml = buckets.length ? `<div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-extrabold text-zinc-900">📊 Recettes (Payouts) vs Dépenses (Challenges)</h3><div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs"><button type="button" onclick="setPropChartGroupBy('month')" class="px-2.5 py-1 rounded-md font-bold ${propChartGroupBy === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par mois</button><button type="button" onclick="setPropChartGroupBy('firm')" class="px-2.5 py-1 rounded-md font-bold ${propChartGroupBy === 'firm' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par Prop Firm</button></div></div><div class="overflow-x-auto"><svg viewBox="0 0 ${Math.max(760, buckets.length * 110 + 120)} 240" class="w-full h-60">${buckets.map((b, i) => { const cx = 80 + i * 110, rh = (b.rev / maxBar) * 160, eh = (b.exp / maxBar) * 160; return `<g class="cursor-pointer" onclick="selectPropChartBucket('${escapeHtml(b.key)}')"><rect x="${cx - 26}" y="${190 - rh}" width="24" height="${rh}" rx="3" fill="#10b981" /><text x="${cx - 14}" y="${184 - rh}" text-anchor="middle" font-size="10" font-weight="800" fill="#059669">${Math.round(b.rev)}€</text><rect x="${cx + 2}" y="${190 - eh}" width="24" height="${eh}" rx="3" fill="#f43f5e" /><text x="${cx + 14}" y="${184 - eh}" text-anchor="middle" font-size="10" font-weight="800" fill="#e11d48">${Math.round(b.exp)}€</text><text x="${cx}" y="212" text-anchor="middle" font-size="10" font-weight="800" fill="#18181b">${escapeHtml(b.label)}</text></g>`; }).join('')}</svg></div></div>` : '';
+      const sortedKeys = Object.keys(bucketsMap).sort();
+      const chartBuckets = sortedKeys.map((k) => {
+        const b = bucketsMap[k];
+        return { ...b, netEur: b.revEur - b.expEur };
+      });
+
+      const displayedPayouts = propSelectedMonthFilter !== 'all'
+        ? allPayouts.filter((p) => (p.date || '').startsWith(propSelectedMonthFilter))
+        : allPayouts;
+
+      const payoutsWithCert = displayedPayouts.filter((p) => Boolean(p.cert));
+
+      const certStripHtml = payoutsWithCert.length > 0 ? `
+        <div class="pt-3 border-t border-zinc-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">
+              🏆 Certificats de Payout (${payoutsWithCert.length}) — Cliquer pour agrandir
+            </span>
+          </div>
+          <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
+            ${payoutsWithCert.map((p) => {
+              const sym = p.currency === 'EUR' ? '€' : '$';
+              const isImage = p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf'));
+              return `
+                <button type="button" onclick="openPayoutCertificateViewer('${p.id}')" title="Agrandir le certificat ${escapeHtml(p.firm)}" class="group relative shrink-0 w-36 rounded-xl border border-zinc-200 hover:border-emerald-500 bg-zinc-950 overflow-hidden shadow-2xs transition text-left">
+                  ${isImage ? `
+                    <img src="${p.cert}" alt="Certificat ${escapeHtml(p.firm)}" class="w-full h-20 object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-200" />
+                  ` : `
+                    <div class="w-full h-20 flex flex-col items-center justify-center bg-zinc-900 text-emerald-400">
+                      <span class="text-lg">🏆</span>
+                      <span class="text-[10px] font-bold">Certificat PDF</span>
+                    </div>
+                  `}
+                  <div class="px-2 py-1.5 bg-zinc-900/95 border-t border-zinc-800 flex items-center justify-between gap-1">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-bold text-white truncate">${escapeHtml(getPropFirmFamily(p.firm))}</div>
+                      <div class="text-[9px] font-mono text-zinc-400">${escapeHtml(formatDateFR(p.date))}</div>
+                    </div>
+                    <span class="text-[11px] font-mono font-extrabold text-emerald-400 shrink-0">+${formatNumberFR(Number(p.amount || 0), 0)}${sym}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      let roiChartHtml = '';
+      if (chartBuckets.length > 0) {
+        const svgW = Math.max(760, chartBuckets.length * 115 + 140);
+        const svgH = 260;
+        const padLeft = 58;
+        const padRight = 32;
+        const padTop = 36;
+        const padBottom = 42;
+        const plotW = svgW - padLeft - padRight;
+        const plotH = svgH - padTop - padBottom;
+
+        const maxBarVal = Math.max(100, ...chartBuckets.flatMap((b) => [b.revEur, b.expEur]));
+        const groupStep = plotW / chartBuckets.length;
+        const barWidth = Math.min(28, Math.max(16, groupStep * 0.24));
+
+        const gridLines = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+          const y = padTop + plotH - ratio * plotH;
+          const valLabel = Math.round(ratio * maxBarVal);
+          return `
+            <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${svgW - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" />
+            <text x="${padLeft - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="#a1a1aa">${valLabel}€</text>
+          `;
+        }).join('');
+
+        const barsSvg = chartBuckets.map((b, idx) => {
+          const centerX = padLeft + groupStep * (idx + 0.5);
+          const revH = Math.max(b.revEur > 0 ? 4 : 0, (b.revEur / maxBarVal) * plotH);
+          const expH = Math.max(b.expEur > 0 ? 4 : 0, (b.expEur / maxBarVal) * plotH);
+          const revX = centerX - barWidth - 2;
+          const revY = padTop + plotH - revH;
+          const expX = centerX + 2;
+          const expY = padTop + plotH - expH;
+          const isSelected = (propChartGroupBy === 'month' && propSelectedMonthFilter === b.key) ||
+                             (propChartGroupBy === 'firm' && propFirmFilter === b.key);
+          const tooltipText = `${b.label} — Recettes: +${formatNumberFR(b.revEur, 0)} € | Dépenses: -${formatNumberFR(b.expEur, 0)} € | Net: ${b.netEur >= 0 ? '+' : ''}${formatNumberFR(b.netEur, 0)} €`;
+
+          return `
+            <g class="cursor-pointer group" onclick="selectPropChartBucket('${escapeHtml(b.key)}')">
+              <title>${escapeHtml(tooltipText)}</title>
+              <line x1="${centerX.toFixed(1)}" y1="${padTop}" x2="${centerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />
+              ${isSelected ? `<rect x="${(centerX - barWidth - 10).toFixed(1)}" y="${padTop - 6}" width="${(barWidth * 2 + 20).toFixed(1)}" height="${plotH + 34}" rx="8" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-width="1.2" />` : ''}
+
+              <rect x="${revX.toFixed(1)}" y="${revY.toFixed(1)}" width="${barWidth}" height="${revH.toFixed(1)}" rx="3" fill="#10b981" class="transition-opacity group-hover:opacity-85" />
+              ${b.revEur > 0 ? `
+                <rect x="${(revX - 6).toFixed(1)}" y="${Math.max(4, revY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#a7f3d0" stroke-width="1" />
+                <text x="${(revX + barWidth / 2).toFixed(1)}" y="${Math.max(15, revY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#059669">${Math.round(b.revEur)}€</text>
+              ` : ''}
+
+              <rect x="${expX.toFixed(1)}" y="${expY.toFixed(1)}" width="${barWidth}" height="${expH.toFixed(1)}" rx="3" fill="#f43f5e" class="transition-opacity group-hover:opacity-85" />
+              ${b.expEur > 0 ? `
+                <rect x="${(expX - 6).toFixed(1)}" y="${Math.max(4, expY - 20).toFixed(1)}" width="${barWidth + 12}" height="16" rx="4" fill="#ffffff" stroke="#fecdd3" stroke-width="1" />
+                <text x="${(expX + barWidth / 2).toFixed(1)}" y="${Math.max(15, expY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#e11d48">${Math.round(b.expEur)}€</text>
+              ` : ''}
+
+              <rect x="${(centerX - 30).toFixed(1)}" y="${(padTop + plotH + 8).toFixed(1)}" width="60" height="20" rx="5" fill="${isSelected ? '#18181b' : '#f4f4f5'}" />
+              <text x="${centerX.toFixed(1)}" y="${(padTop + plotH + 21).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="${isSelected ? '#ffffff' : '#166534'}">${escapeHtml(b.label)}</text>
+            </g>
+          `;
+        }).join('');
+
+        roiChartHtml = `
+          <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-extrabold text-zinc-900">📊 Recettes (Payouts) vs Dépenses (Challenges)</h3>
+                  ${propSelectedMonthFilter !== 'all' ? `
+                    <button type="button" onclick="selectPropChartBucket('${escapeHtml(propSelectedMonthFilter)}')" class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold hover:bg-indigo-200">
+                      Filtre : ${escapeHtml(formatMonthBadgeFR(propSelectedMonthFilter))} ✕
+                    </button>
+                  ` : ''}
+                </div>
+                <p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats correspondants.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 shrink-0">
+                <div class="flex items-center gap-3 text-[11px] font-bold">
+                  <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Recettes (Payouts)</span>
+                  <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span> Dépenses (Challenges)</span>
+                </div>
+                <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+                  <button type="button" onclick="setPropChartGroupBy('month')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}">Par mois</button>
+                  <button type="button" onclick="setPropChartGroupBy('firm')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'firm' ? 'bg-zinc-900 text-white' : 'text-zinc-600 hover:text-zinc-900'}">Par Prop Firm</button>
+                </div>
+              </div>
+            </div>
+            <div class="overflow-x-auto pb-1">
+              <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[640px] h-64 overflow-visible">
+                ${gridLines}
+                <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />
+                <line x1="${padLeft}" y1="${padTop + plotH}" x2="${svgW - padRight}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />
+                ${barsSvg}
+              </svg>
+            </div>
+            ${certStripHtml}
+          </div>
+        `;
+      }
 
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2></div>
-            <div class="flex items-center gap-3"><label class="text-xs font-semibold text-zinc-600">Taux USD→EUR : <input type="number" step="0.01" value="${propUsdToEurRate}" onchange="updatePropFxRate(this.value)" class="w-20 px-2 py-1 rounded border font-mono text-xs" /></label><button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">+ Nouveau Challenge</button></div>
+            <div>
+              <h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2>
+              <p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes retraits/payouts et ton retour sur investissement net.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-semibold text-zinc-600 flex items-center gap-1.5">
+                Taux USD → EUR :
+                <input type="number" step="0.01" value="${propUsdToEurRate}" onchange="updatePropFxRate(this.value)" class="w-20 px-2 py-1 rounded-lg border border-zinc-300 font-mono text-xs font-bold" />
+              </label>
+              <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Nouveau Challenge</button>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
-            <div class="flex flex-wrap gap-1.5"><button type="button" onclick="setPropFirmFilter('all')" class="px-3 py-1 rounded-lg text-xs font-bold ${propFirmFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100'}">Toutes (${propFirmAccounts.length})</button>${families.map((f) => `<button type="button" onclick="setPropFirmFilter('${escapeHtml(f)}')" class="px-3 py-1 rounded-lg text-xs font-bold ${propFirmFilter === f ? 'bg-indigo-600 text-white' : 'bg-zinc-100'}">${escapeHtml(f)} (${familyCounts[f]})</button>`).join('')}</div>
-            <div class="flex items-center gap-2 text-xs"><label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" /> Masquer cramés</label><select onchange="setPropStatusFilter(this.value)" class="px-2 py-1 rounded border text-xs"><option value="all">Tous</option><option value="eval">Eval</option><option value="funded">Funded</option><option value="blown">Cramé</option></select></div>
+
+          <div class="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setPropFirmFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === 'all' ? 'bg-zinc-900 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">
+                Toutes Prop Firms (${propFirmAccounts.length})
+              </button>
+              ${families.map((fam) => `
+                <button type="button" onclick="setPropFirmFilter('${escapeHtml(fam)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === fam ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">
+                  ${escapeHtml(fam)} (${familyCounts[fam]})
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700 transition">
+                <input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" class="rounded border-zinc-300 text-rose-600 focus:ring-rose-500" />
+                <span>Masquer les cramés${hiddenBlownCount > 0 ? ` (${hiddenBlownCount})` : ''}</span>
+              </label>
+
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Statut :</span>
+                <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
+                  <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
+                  <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
+                  <option value="funded" ${propStatusFilter === 'funded' ? 'selected' : ''}>🟢 Funded / XFA</option>
+                  <option value="blown" ${propStatusFilter === 'blown' ? 'selected' : ''}>🔴 Cramé / Échoué</option>
+                </select>
+              </div>
+            </div>
           </div>
+
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-4 rounded-xl bg-zinc-50 border"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCost, 2)} €</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPay, 2)} €</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net</div><div class="mt-1 text-lg font-extrabold font-mono ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${net >= 0 ? '+' : ''}${formatNumberFR(net, 2)} €</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border"><div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div><div class="mt-1 text-lg font-extrabold font-mono ${roi >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roi >= 0 ? '+' : ''}${formatNumberFR(roi, 1)} %</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div>
+            </div>
           </div>
         </div>
-        ${chartHtml}
+
+        ${roiChartHtml}
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-7 space-y-3">${displayed.map((a) => `<div class="bg-white rounded-xl border p-4 flex items-center justify-between gap-2"><div><div class="text-sm font-extrabold">${escapeHtml(a.firm)} <span class="text-xs font-mono text-zinc-400">${escapeHtml(a.label || '')}</span></div><div class="text-[11px] text-zinc-400">${escapeHtml(formatDateFR(a.purchaseDate))} • ${formatNumberFR(Number(a.cost || 0), 2)} ${a.currency === 'EUR' ? '€' : '$'}</div></div><div class="flex gap-1.5"><button type="button" onclick="openPropPayoutModal('${a.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-xs font-bold">+ Payout</button><button type="button" onclick="openPropAccountModal('${a.id}')" class="px-2.5 py-1 rounded border text-xs">Éditer</button><button type="button" onclick="deletePropAccount('${a.id}')" class="px-2.5 py-1 rounded border border-rose-200 text-rose-600 text-xs">✕</button></div></div>`).join('')}</div>
-          <div class="lg:col-span-5 bg-white rounded-xl border p-5 space-y-2"><h3 class="text-xs font-extrabold uppercase text-zinc-800">🏆 Historique Payouts</h3>${allPayouts.map((p) => `<div class="p-2.5 rounded-lg border flex items-center justify-between text-xs"><span class="font-bold truncate">${escapeHtml(p.firm)} (${escapeHtml(formatDateFR(p.date))})</span><div class="flex items-center gap-1.5"><span class="font-mono font-bold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${p.currency === 'EUR' ? '€' : '$'}</span>${p.cert ? `<button type="button" onclick="openPayoutCertificateViewer('${p.id}')" class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">Voir</button>` : ''}<button type="button" onclick="deletePropPayout('${p.accountId}','${p.id}')" class="text-zinc-400 hover:text-rose-600">✕</button></div></div>`).join('')}</div>
-        </div>`;
+          <div class="lg:col-span-7 space-y-3">
+            ${displayedAccounts.length ? displayedAccounts.map((acc) => {
+              const accPayouts = acc.payouts || [];
+              const accPaySum = accPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
+              const sym = acc.currency === 'EUR' ? '€' : '$';
+              const statusMap = {
+                eval: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🟡 En Évaluation</span>',
+                funded: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 Funded / XFA</span>',
+                blown: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">🔴 Cramé</span>'
+              };
+              return `
+                <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>
+                        ${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}
+                        ${statusMap[acc.status] || statusMap.eval}
+                      </div>
+                      <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="openPropPayoutModal('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Payout</button>
+                      <button type="button" onclick="openPropAccountModal('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold">Éditer</button>
+                      <button type="button" onclick="deletePropAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">✕</button>
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs">
+                    <span class="text-zinc-500">${accPayouts.length} payout(s)</span>
+                    <span class="font-mono font-bold text-emerald-700">Total reçu : +${formatNumberFR(accPaySum, 2)} ${sym}</span>
+                  </div>
+                </div>
+              `;
+            }).join('') : `
+              <div class="bg-white rounded-xl border border-zinc-200 p-8 text-center space-y-2">
+                <p class="text-xs text-zinc-400">${propFirmAccounts.length ? 'Aucun compte ne correspond à ce filtre.' : 'Aucun challenge Prop Firm enregistré pour le moment.'}</p>
+              </div>
+            `}
+          </div>
+
+          <div class="lg:col-span-5 bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🏆 Historique Payouts</h3>
+              ${propSelectedMonthFilter !== 'all' ? `
+                <button type="button" onclick="selectPropChartBucket('${escapeHtml(propSelectedMonthFilter)}')" class="text-[11px] font-bold text-indigo-600 hover:underline">Tout voir</button>
+              ` : ''}
+            </div>
+            ${displayedPayouts.length ? `
+              <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                ${displayedPayouts.map((p) => {
+                  const sym = p.currency === 'EUR' ? '€' : '$';
+                  const isImgCert = p.cert && (p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf')));
+                  return `
+                    <div class="p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition">
+                      <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          ${isImgCert ? `
+                            <img src="${p.cert}" onclick="openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" title="Agrandir" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 cursor-zoom-in" />
+                          ` : ''}
+                          <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)} ${p.accountLabel ? `<span class="font-mono font-normal text-zinc-500">(${escapeHtml(p.accountLabel)})</span>` : ''}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
+                          ${p.cert ? `
+                            <button type="button" onclick="downloadPayoutCertificate('${p.id}');" title="Télécharger" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold">⬇ Certificat</button>
+                          ` : `
+                            <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" class="px-2 py-0.5 rounded border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-[10px] font-bold">+ Certificat</button>
+                          `}
+                          <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" title="Modifier" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
+                          <button type="button" onclick="deletePropPayout('${p.accountId}', '${p.id}');" title="Supprimer" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
+                        </div>
+                      </div>
+                      <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatDateFR(p.date))} ${p.note ? `• ${escapeHtml(p.note)}` : ''}</div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<p class="text-xs text-zinc-400 py-4 text-center">Aucun payout enregistré pour cette sélection.</p>`}
+          </div>
+        </div>
+      `;
     }
-
-    function openLightbox(src) { document.getElementById('lightbox-img').src = src; document.getElementById('lightbox-modal')?.classList.remove('hidden'); }
-    function closeLightbox() { document.getElementById('lightbox-modal')?.classList.add('hidden'); }
-
-    function renderAll() {
-      renderHeaderText(); renderCapitalHeader(); updateSyncStatusUI(); updateApiKeyBadgeUI(); populateYearFilter();
-      const filtered = getFilteredTrades();
-      if (!filtered.some((t) => t.id === selectedTradeId)) selectedTradeId = filtered[0]?.id || null;
-      renderKPIs(filtered);
-      if (currentView === 'stats') renderStatsView();
-      else if (currentView === 'propfirm') renderPropFirmView();
-      else renderJournalListAndDetail();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => { initDarkMode(); loadFromStorage(); renderAll(); });
-  </script>
-</body>
-</html>

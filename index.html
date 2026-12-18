@@ -1374,46 +1374,58 @@
       filled.forEach((ord) => {
         if (!openByContract[ord.contract]) openByContract[ord.contract] = [];
         const queue = openByContract[ord.contract];
+        let remainingQty = ord.qty;
 
-        if (queue.length === 0 || queue[0].side === ord.side) {
-          queue.push(ord);
-        } else {
-          const entryOrd = queue.shift();
-          const side = entryOrd.side === 'BUY' ? 'LONG' : 'SHORT';
-          const { date: nyDate, time: nyTime } = convertParisDateToNewYorkParts(entryOrd.parisDate);
-          const contracts = Math.min(entryOrd.qty, ord.qty);
+        while (remainingQty > 1e-9) {
+          if (queue.length === 0 || queue[0].side === ord.side) {
+            queue.push({ ...ord, qty: remainingQty });
+            remainingQty = 0;
+          } else {
+            const entryOrd = queue[0];
+            const contracts = Math.min(entryOrd.qty, remainingQty);
+            const side = entryOrd.side === 'BUY' ? 'LONG' : 'SHORT';
+            const { date: nyDate, time: nyTime } = convertParisDateToNewYorkParts(entryOrd.parisDate);
 
-          const diffPts = side === 'LONG' ? (ord.fillPrice - entryOrd.fillPrice) : (entryOrd.fillPrice - ord.fillPrice);
-          const mult = CME_POINT_MULTIPLIER[ord.asset] || 2;
-          const commRate = CME_ROUND_TURN_COMM[ord.asset] || 1.24;
+            const diffPts = side === 'LONG' ? (ord.fillPrice - entryOrd.fillPrice) : (entryOrd.fillPrice - ord.fillPrice);
+            const mult = CME_POINT_MULTIPLIER[ord.asset] || 2;
+            const commRate = CME_ROUND_TURN_COMM[ord.asset] || 1.24;
 
-          const grossPnl = diffPts * mult * contracts;
-          const totalComm = commRate * contracts;
-          const netPnl = Number((grossPnl - totalComm).toFixed(2));
-          const status = Math.abs(netPnl) < 0.01 ? 'BE' : netPnl < 0 ? 'SL' : 'TP';
+            const grossPnl = diffPts * mult * contracts;
+            const totalComm = commRate * contracts;
+            const netPnl = Number((grossPnl - totalComm).toFixed(2));
+            const status = Math.abs(netPnl) < 0.01 ? 'BE' : netPnl < 0 ? 'SL' : 'TP';
 
-          imported.push({
-            id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-            externalId: entryOrd.orderId ? `tvt_${entryOrd.orderId}` : `tvt_${ord.asset}_${nyDate}_${nyTime}_${entryOrd.fillPrice}`,
-            unreviewed: true,
-            portfolio: 'Compte Propre',
-            date: nyDate,
-            time: nyTime,
-            killzone: detectKillzoneNY(nyTime),
-            asset: ord.asset,
-            tf: '600T',
-            setup: '1. Vwap Dev-2/3/4',
-            side,
-            entryType: entryOrd.entryType,
-            status,
-            resultR: status === 'TP' ? 1 : status === 'SL' ? -1 : 0,
-            pnlAmount: netPnl,
-            entryPrice: String(entryOrd.fillPrice),
-            slPrice: '',
-            exitPrice: String(ord.fillPrice),
-            screenshot: '',
-            notes: `Import CSV Tradovate (${ord.contract} • ${contracts} contrat${contracts > 1 ? 's' : ''}) • Brut : ${grossPnl.toFixed(2)}$ • Comm : -${totalComm.toFixed(2)}$`
-          });
+            imported.push({
+              id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+              externalId: (entryOrd.orderId && ord.orderId)
+                ? `tvt_${entryOrd.orderId}_${ord.orderId}`
+                : `tvt_${ord.asset}_${nyDate}_${nyTime}_${entryOrd.fillPrice}_${ord.fillPrice}_${contracts}`,
+              unreviewed: true,
+              portfolio: 'Compte Propre',
+              date: nyDate,
+              time: nyTime,
+              killzone: detectKillzoneNY(nyTime),
+              asset: ord.asset,
+              tf: '600T',
+              setup: '1. Vwap Dev-2/3/4',
+              side,
+              entryType: entryOrd.entryType,
+              status,
+              resultR: status === 'TP' ? 1 : status === 'SL' ? -1 : 0,
+              pnlAmount: netPnl,
+              entryPrice: String(entryOrd.fillPrice),
+              slPrice: '',
+              exitPrice: String(ord.fillPrice),
+              screenshot: '',
+              notes: `Import CSV Tradovate (${ord.contract} • ${contracts} contrat${contracts > 1 ? 's' : ''}) • Brut : ${grossPnl.toFixed(2)}$ • Comm : -${totalComm.toFixed(2)}$`
+            });
+
+            entryOrd.qty -= contracts;
+            remainingQty -= contracts;
+            if (entryOrd.qty <= 1e-9) {
+              queue.shift();
+            }
+          }
         }
       });
 

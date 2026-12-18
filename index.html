@@ -892,6 +892,14 @@
       return 'Hors KZ';
     }
 
+    function sortTradesDescending(arr) {
+      return arr.sort((a, b) => {
+        const keyA = `${a.date || '0000-00-00'} ${a.time || '00:00'}`;
+        const keyB = `${b.date || '0000-00-00'} ${b.time || '00:00'}`;
+        return keyB.localeCompare(keyA);
+      });
+    }
+
     function getPrimaryScreenshot(trade) {
       if (trade.screenshot && typeof trade.screenshot === 'string') return trade.screenshot;
       if (Array.isArray(trade.screenshots)) {
@@ -1177,7 +1185,10 @@
 
     function applyPayload(data) {
       if (!data || typeof data !== 'object') return;
-      if (Array.isArray(data.trades)) trades = data.trades;
+      if (Array.isArray(data.trades)) {
+        trades = data.trades;
+        sortTradesDescending(trades);
+      }
       if (typeof data.journalTitle === 'string' && data.journalTitle.trim()) journalTitle = data.journalTitle.trim();
       if (typeof data.journalSubtitle === 'string' && data.journalSubtitle.trim()) journalSubtitle = data.journalSubtitle.trim();
       if (typeof data.journalRules === 'string') journalRules = data.journalRules;
@@ -1460,6 +1471,7 @@
             addedCount++;
           }
         });
+        sortTradesDescending(trades);
       }
 
       if (jsonImportedCount > 0 || addedCount > 0) {
@@ -1972,7 +1984,7 @@
       const tf = document.getElementById('filter-tf')?.value || 'all';
       const kz = document.getElementById('filter-kz')?.value || 'all';
 
-      return trades.filter((t) => {
+      const filtered = trades.filter((t) => {
         if (year !== 'all' && !(t.date || '').startsWith(year)) return false;
         if (status !== 'all' && t.status !== status) return false;
         if (setup !== 'all' && t.setup !== setup) return false;
@@ -1984,6 +1996,8 @@
         if (kz !== 'all' && tradeKz !== kz) return false;
         return true;
       });
+
+      return sortTradesDescending(filtered);
     }
 
     function applyFilters() {
@@ -2358,6 +2372,7 @@
       const mergeSet = new Set(selectedForMergeIds);
       trades = trades.filter((t) => !mergeSet.has(t.id));
       trades.unshift(mergedTrade);
+      sortTradesDescending(trades);
       selectedForMergeIds.clear();
       selectedTradeId = mergedTrade.id;
       saveToStorage();
@@ -2542,6 +2557,7 @@
       const tradeObj = {
         id: editId || ('tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
         externalId: existing ? existing.externalId : undefined,
+        mergedExternalIds: existing ? existing.mergedExternalIds : undefined,
         unreviewed: false,
         portfolio: 'Compte Propre',
         date: document.getElementById('field-date')?.value || new Date().toISOString().slice(0, 10),
@@ -2570,6 +2586,7 @@
         trades.unshift(tradeObj);
       }
 
+      sortTradesDescending(trades);
       selectedTradeId = tradeObj.id;
       saveToStorage();
       closeTradeModal();
@@ -2782,7 +2799,13 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
       const baseCap = Number(personalCapital || 0);
       const timeline = [];
       if (baseCap > 0) {
-        timeline.push({ sortKey: '0000-00-00 00:00', type: 'init', delta: baseCap, label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})` });
+        timeline.push({
+          sortKey: '0000-00-00 00:00',
+          type: 'init',
+          delta: baseCap,
+          shortDate: 'Début',
+          label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})`
+        });
       }
       list.forEach((t) => {
         const pnl = Number(t.pnlAmount);
@@ -2791,6 +2814,7 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
             sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
             type: 'trade',
             delta: pnl,
+            shortDate: t.date ? formatDateFR(t.date).slice(0, 5) : '—',
             label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
           });
         }
@@ -2803,6 +2827,7 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
             sortKey: `${f.date || '9999-99-99'} 00:01`,
             type: isDep ? 'deposit' : 'withdraw',
             delta: isDep ? amt : -amt,
+            shortDate: f.date ? formatDateFR(f.date).slice(0, 5) : '—',
             label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
           });
         }
@@ -2810,28 +2835,71 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
       timeline.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
       let runningVal = 0;
-      const points = timeline.length ? timeline.map((ev) => { runningVal += ev.delta; return { val: runningVal, type: ev.type, label: ev.label }; }) : [{ val: 0, type: 'init', label: `0 ${curSymbol}` }];
+      const points = timeline.length
+        ? timeline.map((ev) => {
+            runningVal += ev.delta;
+            return { val: runningVal, type: ev.type, shortDate: ev.shortDate, label: ev.label };
+          })
+        : [{ val: 0, type: 'init', shortDate: 'Début', label: `0 ${curSymbol}` }];
+
       const vals = points.map((p) => p.val);
-      const minY = Math.min(...vals, baseCap > 0 ? baseCap : 0);
-      const maxY = Math.max(...vals, baseCap > 0 ? baseCap : 100);
+      const rawMin = Math.min(...vals);
+      const rawMax = Math.max(...vals);
+      const margin = rawMin === rawMax ? Math.max(100, Math.abs(rawMax) * 0.1) : (rawMax - rawMin) * 0.1;
+      const minY = rawMin - margin;
+      const maxY = rawMax + margin;
       const spanY = Math.max(1, maxY - minY);
-      const w = 960, h = 210, padX = 28, padY = 24;
+
+      const w = 960, h = 250, padLeft = 74, padRight = 24, padTop = 24, padBottom = 46;
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+
       const mappedPts = points.map((p, i) => ({
         ...p,
-        x: padX + (points.length > 1 ? (i / (points.length - 1)) * (w - padX * 2) : w / 2),
-        y: h - padY - ((p.val - minY) / spanY) * (h - padY * 2)
+        x: padLeft + (points.length > 1 ? (i / (points.length - 1)) * plotW : plotW / 2),
+        y: padTop + plotH - ((p.val - minY) / spanY) * plotH
       }));
       const polyCoords = mappedPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const finalBalance = mappedPts[mappedPts.length - 1]?.val ?? 0;
 
-      const markersSvg = mappedPts
-        .filter((p) => p.type === 'deposit' || p.type === 'withdraw')
-        .map((p) => {
+      // Axe Y (Ordonnée : Solde en $ / €) + grille horizontale
+      const yTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+        const val = minY + r * spanY;
+        const y = padTop + plotH - r * plotH;
+        return `
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" />
+          <text x="${padLeft - 10}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} ${escapeHtml(curSymbol)}</text>
+        `;
+      }).join('');
+
+      // Axe X (Abscisse : Temps / Dates)
+      const maxXLabels = 7;
+      const xIndices = new Set();
+      if (mappedPts.length <= maxXLabels) {
+        mappedPts.forEach((_, i) => xIndices.add(i));
+      } else {
+        for (let k = 0; k < maxXLabels; k++) {
+          xIndices.add(Math.round((k / (maxXLabels - 1)) * (mappedPts.length - 1)));
+        }
+      }
+      const xTicksSvg = Array.from(xIndices).map((idx) => {
+        const p = mappedPts[idx];
+        return `
+          <line x1="${p.x.toFixed(1)}" y1="${padTop + plotH}" x2="${p.x.toFixed(1)}" y2="${padTop + plotH + 5}" stroke="#a1a1aa" stroke-width="1" />
+          <text x="${p.x.toFixed(1)}" y="${padTop + plotH + 18}" text-anchor="middle" font-size="10" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${escapeHtml(p.shortDate)}</text>
+        `;
+      }).join('');
+
+      // Points & marqueurs Dépôts / Retraits
+      const markersSvg = mappedPts.map((p) => {
+        if (p.type === 'deposit' || p.type === 'withdraw') {
           const isDep = p.type === 'deposit';
           const fill = isDep ? '#10b981' : '#ef4444';
-          const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(h - 6, p.y + 16);
+          const labelY = isDep ? Math.max(14, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
           return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5.5" fill="${fill}" stroke="#ffffff" stroke-width="2"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲ Dépôt' : '▼ Retrait'}</text></g>`;
-        }).join('');
+        }
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${mappedPts.length === 1 ? 5 : 3}" fill="currentColor" stroke="#ffffff" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle>`;
+      }).join('');
 
       const renderBarGroup = (items, maxVal) => `
         <div class="grid grid-cols-2 sm:grid-cols-${Math.min(items.length, 8)} gap-2.5 pt-4 items-end">
@@ -2865,9 +2933,14 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
               <span class="px-2.5 py-0.5 rounded bg-zinc-100 font-extrabold text-zinc-900">Solde : ${formatNumberFR(finalBalance, 0)} ${escapeHtml(curSymbol)}</span>
             </div>
           </div>
-          <svg viewBox="0 0 ${w} ${h}" class="w-full h-52 overflow-visible">
-            <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#e4e4e7" stroke-width="1" />
-            <polyline fill="none" stroke="#18181b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
+          <svg viewBox="0 0 ${w} ${h}" class="w-full h-64 overflow-visible text-zinc-900">
+            ${yTicksSvg}
+            <line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.5" />
+            <line x1="${padLeft}" y1="${padTop + plotH}" x2="${w - padRight}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.5" />
+            ${xTicksSvg}
+            <text x="${padLeft + plotW / 2}" y="${h - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#a1a1aa">Temps (Dates)</text>
+            <text x="14" y="${padTop + plotH / 2}" text-anchor="middle" font-size="10" font-weight="700" fill="#a1a1aa" transform="rotate(-90 14 ${padTop + plotH / 2})">Solde (${escapeHtml(curSymbol)})</text>
+            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
             ${markersSvg}
           </svg>
         </div>

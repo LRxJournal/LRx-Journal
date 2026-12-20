@@ -3369,60 +3369,172 @@ Règles strictes de lecture :
           </div>
         </div>` : '';
 
-      let roiChartHtml = '';
-      if (chartBuckets.length > 0) {
-        const svgW = Math.max(760, chartBuckets.length * 115 + 140), svgH = 260, padLeft = 58, padRight = 32, padTop = 36, padBottom = 42;
-        const plotW = svgW - padLeft - padRight, plotH = svgH - padTop - padBottom;
-        const maxBarVal = Math.max(100, ...chartBuckets.flatMap((b) => [b.revEur, b.expEur]));
-        const groupStep = plotW / chartBuckets.length;
-        const barWidth = Math.min(28, Math.max(16, groupStep * 0.24));
+      // --- GRAPHIQUE ROI STYLE LST LIVE (MÊME MODÈLE QUE COMPTE PROPRE) ---
+      const roiEvents = [];
+      filteredAccounts.forEach((acc) => {
+        const cEur = toEur(acc.cost, acc.currency);
+        if (cEur > 0) {
+          roiEvents.push({
+            date: acc.purchaseDate || '2027-01-01',
+            sortKey: `${acc.purchaseDate || '2027-01-01'} 00:01`,
+            type: 'cost',
+            delta: -cEur,
+            label: `${formatDateFR(acc.purchaseDate)} • Challenge ${acc.firm} (-${formatNumberFR(cEur, 0)} €)`
+          });
+        }
+        (acc.payouts || []).forEach((p) => {
+          const pEur = toEur(p.amount, p.currency);
+          if (pEur > 0) {
+            roiEvents.push({
+              date: p.date || '2027-01-01',
+              sortKey: `${p.date || '2027-01-01'} 12:00`,
+              type: 'payout',
+              delta: pEur,
+              label: `${formatDateFR(p.date)} • Payout ${acc.firm} (+${formatNumberFR(pEur, 0)} €)`
+            });
+          }
+        });
+      });
+      roiEvents.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
-        const gridLines = [0, 0.25, 0.5, 0.75, 1].map((r) => {
-          const y = padTop + plotH - r * plotH;
-          return `<line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${svgW - padRight}" y2="${y.toFixed(1)}" stroke="#e4e4e7" stroke-dasharray="4 4" stroke-width="1" /><text x="${padLeft - 8}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="10" font-family="JetBrains Mono, monospace" fill="#a1a1aa">${Math.round(r * maxBarVal)}€</text>`;
-        }).join('');
+      let runningRoi = 0;
+      const roiPoints = roiEvents.length
+        ? [{ val: 0, type: 'init', date: roiEvents[0].date, label: 'Départ : 0 €' }].concat(
+            roiEvents.map((ev) => {
+              runningRoi += ev.delta;
+              return { val: runningRoi, type: ev.type, date: ev.date, label: ev.label };
+            })
+          )
+        : [{ val: 0, type: 'init', date: new Date().toISOString().slice(0, 10), label: 'Départ : 0 €' }];
 
-        const barsSvg = chartBuckets.map((b, idx) => {
-          const centerX = padLeft + groupStep * (idx + 0.5);
-          const revH = Math.max(b.revEur > 0 ? 4 : 0, (b.revEur / maxBarVal) * plotH);
-          const expH = Math.max(b.expEur > 0 ? 4 : 0, (b.expEur / maxBarVal) * plotH);
-          const revX = centerX - barWidth - 2, revY = padTop + plotH - revH;
-          const expX = centerX + 2, expY = padTop + plotH - expH;
-          const isSelected = (propChartGroupBy === 'month' && propSelectedMonthFilter === b.key) || (propChartGroupBy === 'firm' && propFirmFilter === b.key);
-          return `
-            <g class="cursor-pointer group" onclick="selectPropChartBucket('${escapeHtml(b.key)}')">
-              <line x1="${centerX.toFixed(1)}" y1="${padTop}" x2="${centerX.toFixed(1)}" y2="${padTop + plotH}" stroke="#e4e4e7" stroke-dasharray="3 3" stroke-width="1" />
-              ${isSelected ? `<rect x="${(centerX - barWidth - 10).toFixed(1)}" y="${padTop - 6}" width="${(barWidth * 2 + 20).toFixed(1)}" height="${plotH + 34}" rx="8" fill="#6366f1" fill-opacity="0.08" stroke="#6366f1" stroke-width="1.2" />` : ''}
-              <rect x="${revX.toFixed(1)}" y="${revY.toFixed(1)}" width="${barWidth}" height="${revH.toFixed(1)}" rx="3" fill="#10b981" />
-              ${b.revEur > 0 ? `<text x="${(revX + barWidth / 2).toFixed(1)}" y="${Math.max(15, revY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#059669">${Math.round(b.revEur)}€</text>` : ''}
-              <rect x="${expX.toFixed(1)}" y="${expY.toFixed(1)}" width="${barWidth}" height="${expH.toFixed(1)}" rx="3" fill="#f43f5e" />
-              ${b.expEur > 0 ? `<text x="${(expX + barWidth / 2).toFixed(1)}" y="${Math.max(15, expY - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="#e11d48">${Math.round(b.expEur)}€</text>` : ''}
-              <rect x="${(centerX - 30).toFixed(1)}" y="${(padTop + plotH + 8).toFixed(1)}" width="60" height="20" rx="5" fill="${isSelected ? '#18181b' : '#f4f4f5'}" />
-              <text x="${centerX.toFixed(1)}" y="${(padTop + plotH + 21).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" font-family="JetBrains Mono, monospace" fill="${isSelected ? '#ffffff' : '#166534'}">${escapeHtml(b.label)}</text>
-            </g>`;
-        }).join('');
+      const roiValidDates = roiPoints.map((p) => p.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+      const roiDistinctMonths = new Set(roiValidDates.map((d) => d.slice(0, 7)));
+      const roiDistinctYears = new Set(roiValidDates.map((d) => d.slice(0, 4)));
+      const roiGroupByYear = roiDistinctMonths.size >= 15 || roiDistinctYears.size >= 3;
 
-        roiChartHtml = `
-          <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div><h3 class="text-sm font-extrabold text-zinc-900">📊 Recettes (Payouts) vs Dépenses (Challenges)</h3><p class="text-xs text-zinc-400">Clique sur une colonne pour filtrer les certificats.</p></div>
-              <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-3 text-[11px] font-bold">
-                  <span class="inline-flex items-center gap-1.5 text-emerald-700"><span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span> Recettes</span>
-                  <span class="inline-flex items-center gap-1.5 text-rose-700"><span class="w-3 h-3 rounded-xs bg-rose-500 inline-block"></span> Dépenses</span>
-                </div>
-                <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
-                  <button type="button" onclick="setPropChartGroupBy('month')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par mois</button>
-                  <button type="button" onclick="setPropChartGroupBy('firm')" class="px-2.5 py-1 rounded-md font-bold transition ${propChartGroupBy === 'firm' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Par Prop Firm</button>
-                </div>
-              </div>
+      const getRoiBucketKey = (dateStr) => {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return 'N/A';
+        return roiGroupByYear ? dateStr.slice(0, 4) : dateStr.slice(0, 7);
+      };
+      const formatRoiBucketLabel = (key) => {
+        if (roiGroupByYear) return key;
+        if (!/^\d{4}-\d{2}$/.test(key)) return key;
+        const [y, m] = key.split('-');
+        const monthsShort = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+        return `${monthsShort[Number(m) - 1] || m} ${y.slice(2)}`;
+      };
+      const roiStartLabel = roiValidDates.length ? `${roiValidDates[0].slice(5, 7)}.${roiValidDates[0].slice(0, 4)}` : '01.2027';
+
+      const roiVals = roiPoints.map((p) => p.val);
+      const roiRawMin = Math.min(0, ...roiVals);
+      const roiRawMax = Math.max(0, ...roiVals);
+      const roiMargin = roiRawMin === roiRawMax ? 100 : (roiRawMax - roiRawMin) * 0.14;
+      const roiMinY = roiRawMin - roiMargin;
+      const roiMaxY = roiRawMax + roiMargin;
+      const roiSpanY = Math.max(1, roiMaxY - roiMinY);
+
+      const rw = 960, rh = 290, rPadL = 72, rPadR = 28, rPadT = 44, rPadB = 28;
+      const rPlotW = rw - rPadL - rPadR;
+      const rPlotH = rh - rPadT - rPadB;
+
+      const mappedRoiPts = roiPoints.map((p, i) => ({
+        ...p,
+        bucket: getRoiBucketKey(p.date),
+        x: rPadL + (roiPoints.length > 1 ? (i / (roiPoints.length - 1)) * rPlotW : rPlotW / 2),
+        y: rPadT + rPlotH - ((p.val - roiMinY) / roiSpanY) * rPlotH
+      }));
+
+      const roiPolyCoords = mappedRoiPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const roiFirstPt = mappedRoiPts[0];
+      const roiLastPt = mappedRoiPts[mappedRoiPts.length - 1];
+      const roiAreaPath = mappedRoiPts.length > 1
+        ? `M ${roiFirstPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} L ${mappedRoiPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${roiLastPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} Z`
+        : '';
+
+      const roiStrokeColor = netProfitEur >= 0 ? '#34d399' : '#fb7185';
+      const roiGlowRgba = netProfitEur >= 0 ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.22)';
+      const roiDotFill = netProfitEur >= 0 ? '#6ee7b7' : '#fda4af';
+
+      const roiYTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+        const val = roiMinY + r * roiSpanY;
+        const y = rPadT + rPlotH - r * rPlotH;
+        return `
+          <line x1="${rPadL}" y1="${y.toFixed(1)}" x2="${rw - rPadR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+          <text x="${rPadL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} €</text>
+        `;
+      }).join('');
+
+      const roiBuckets = [];
+      mappedRoiPts.forEach((p, idx) => {
+        if (!roiBuckets.length || roiBuckets[roiBuckets.length - 1].key !== p.bucket) {
+          roiBuckets.push({ key: p.bucket, startIdx: idx, endIdx: idx, startX: p.x, endX: p.x });
+        } else {
+          roiBuckets[roiBuckets.length - 1].endIdx = idx;
+          roiBuckets[roiBuckets.length - 1].endX = p.x;
+        }
+      });
+
+      const roiBoundariesSvg = roiBuckets.map((b, i) => {
+        const segStart = i === 0 ? rPadL : (roiBuckets[i - 1].endX + b.startX) / 2;
+        const segEnd = i === roiBuckets.length - 1 ? rw - rPadR : (b.endX + roiBuckets[i + 1].startX) / 2;
+        const centerX = (segStart + segEnd) / 2;
+        const dividerLine = i > 0
+          ? `<line x1="${segStart.toFixed(1)}" y1="${rPadT - 8}" x2="${segStart.toFixed(1)}" y2="${rPadT + rPlotH}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1.2" />`
+          : '';
+        return `
+          ${dividerLine}
+          <text x="${centerX.toFixed(1)}" y="${rPadT - 16}" text-anchor="middle" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,0.45)">${escapeHtml(formatRoiBucketLabel(b.key))}</text>
+        `;
+      }).join('');
+
+      const roiMarkersSvg = mappedRoiPts.map((p) => {
+        if (p.type === 'payout' || p.type === 'cost') {
+          const isPay = p.type === 'payout';
+          const fill = isPay ? '#34d399' : '#fb7185';
+          const labelY = isPay ? Math.max(rPadT + 12, p.y - 10) : Math.min(rPadT + rPlotH - 6, p.y + 16);
+          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${fill}" stroke="#091310" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isPay ? '▲' : '▼'}</text></g>`;
+        }
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="transparent"><title>${escapeHtml(p.label)}</title></circle>`;
+      }).join('');
+
+      const roiEndGlowSvg = roiLastPt ? `
+        <circle cx="${roiLastPt.x.toFixed(1)}" cy="${roiLastPt.y.toFixed(1)}" r="10" fill="${roiGlowRgba}" />
+        <circle cx="${roiLastPt.x.toFixed(1)}" cy="${roiLastPt.y.toFixed(1)}" r="4.5" fill="${roiDotFill}" stroke="#ffffff" stroke-width="1.5">
+          <title>${escapeHtml(roiLastPt.label)}</title>
+        </circle>
+      ` : '';
+
+      const roiChartHtml = `
+        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="border-l-4 ${netProfitEur >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
+              <h3 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white leading-tight">Performance cumulée — Prop Firm ROI</h3>
+              <p class="text-xs font-semibold ${netProfitEur >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+                Payouts vs Challenges • Échelle : ${roiGroupByYear ? 'Années' : 'Mois'} (${roiDistinctMonths.size} mois d'historique)
+              </p>
             </div>
-            <div class="overflow-x-auto pb-1">
-              <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full min-w-[640px] h-64 overflow-visible">${gridLines}<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" /><line x1="${padLeft}" y1="${padTop + plotH}" x2="${svgW - padRight}" y2="${padTop + plotH}" stroke="#27272a" stroke-width="1.8" />${barsSvg}</svg>
+            <div class="text-right font-mono">
+              <div class="text-sm font-extrabold text-white">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 0)} €</div>
+              <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(roiStartLabel)}</div>
             </div>
-            ${certStripHtml}
-          </div>`;
-      }
+          </div>
+
+          <svg viewBox="0 0 ${rw} ${rh}" class="w-full h-64 sm:h-72 overflow-visible">
+            <defs>
+              <linearGradient id="roiAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${roiStrokeColor}" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="${roiStrokeColor}" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${roiYTicksSvg}
+            ${roiBoundariesSvg}
+            ${roiAreaPath ? `<path d="${roiAreaPath}" fill="url(#roiAreaGrad)" />` : ''}
+            ${mappedRoiPts.length > 1 ? `<polyline fill="none" stroke="${roiStrokeColor}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${roiPolyCoords}" />` : ''}
+            ${roiMarkersSvg}
+            ${roiEndGlowSvg}
+          </svg>
+          ${certStripHtml}
+        </div>`;
 
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">

@@ -2685,7 +2685,7 @@
         const mimeType = match ? match[1] : 'image/png';
         const base64Data = match ? match[2] : imageForAi;
 
-        const prompt = `Tu es un expert en lecture de graphiques TradingView / Tradovate (Orderflow / VWAP / ICT).
+        const prompt = `Tu es un expert en lecture de graphiques TradingView / Tradovate / MotiveWave (Orderflow / VWAP / ICT).
 Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide avec ces clés exactes :
 {
   "asset": "MNQ" | "NQ" | "ES" | "MES",
@@ -2699,7 +2699,13 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
   "status": "TP" | "SL" | "BE",
   "resultR": number,
   "notes": "synthèse concise en français"
-}`;
+}
+
+Règles strictes de lecture :
+1. TIMEFRAME (tf) : lis le coin supérieur gauche à côté du ticker.
+   - "1", "1m", "1 min" -> "M1" | "2", "2m" -> "M2" | "3", "3m", "3 min" -> "M3" | "5", "5m" -> "M5" | "15", "15m" -> "M15" | "1h", "60" -> "H1" | "4h", "240" -> "H4"
+   - "15s" -> "S15" | "30s" -> "S30" | "200T"/"200 ticks" -> "200T" | "600T"/"600 ticks" -> "600T".
+2. HEURE (time) : suis verticalement le BORD GAUCHE EXACT de la boîte (box) de position Long/Short jusqu'à l'axe horizontal du temps en bas. Ne prends pas la graduation précédente à gauche. Vérifie aussi si le fuseau affiché en bas à droite est EST/NY (UTC-5 / UTC-4) ou autre et retourne l'heure exacte au format HH:MM (ex: "09:30").`;
 
         const parsed = await callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt);
 
@@ -2707,9 +2713,23 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
           document.getElementById('field-asset').value = String(parsed.asset).toUpperCase();
         }
         if (parsed.tf) {
-          const rawTf = String(parsed.tf).toUpperCase().replace(/\s+/g, '');
+          let rawTf = String(parsed.tf).toUpperCase().replace(/\s+/g, '');
+          const tfAliasMap = {
+            '1': 'M1', '1M': 'M1', '1MIN': 'M1', '1MINUTE': 'M1',
+            '2': 'M2', '2M': 'M2', '2MIN': 'M2',
+            '3': 'M3', '3M': 'M3', '3MIN': 'M3', '3MINUTES': 'M3',
+            '5': 'M5', '5M': 'M5', '5MIN': 'M5',
+            '15': 'M15', '15M': 'M15', '15MIN': 'M15',
+            '60': 'H1', '1H': 'H1', '240': 'H4', '4H': 'H4',
+            '15S': 'S15', '30S': 'S30',
+            '200': '200T', '200TICK': '200T', '200TICKS': '200T',
+            '600': '600T', '600TICK': '600T', '600TICKS': '600T'
+          };
+          if (tfAliasMap[rawTf]) rawTf = tfAliasMap[rawTf];
           const tfEl = document.getElementById('field-tf');
-          if (tfEl && Array.from(tfEl.options).some((o) => o.value === rawTf)) tfEl.value = rawTf;
+          if (tfEl && Array.from(tfEl.options).some((o) => o.value === rawTf)) {
+            tfEl.value = rawTf;
+          }
         }
         if (parsed.time && /^\d{1,2}:\d{2}$/.test(String(parsed.time).trim())) {
           const [hh, mm] = String(parsed.time).trim().split(':');

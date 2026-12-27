@@ -113,7 +113,7 @@
         <!-- Capital Compte Propre -->
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openCapitalModal()" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-mono font-semibold text-zinc-700 transition">
-            ⚙ Compte Propre : <span id="header-capital-display" class="text-indigo-600">1 000 €</span>
+            ⚙ Compte Propre : <span id="header-capital-display" class="text-indigo-600">1 000 $</span>
           </button>
         </div>
 
@@ -429,7 +429,7 @@
             <input type="number" step="0.1" id="field-result-r" value="2" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">PnL Net (€ / $)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">PnL Net ($)</label>
             <input type="number" step="0.01" id="field-pnl-amount" placeholder="ex: 250" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-semibold" />
           </div>
         </div>
@@ -498,13 +498,13 @@
         <div>
           <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Devise</label>
           <select id="input-personal-currency" onchange="refreshCapitalPreview()" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
-            <option value="€">€ EUR</option>
+            <option value="€">$ USD</option>
             <option value="$">$ USD</option>
           </select>
         </div>
         <div class="flex flex-col justify-center">
           <span class="text-[10px] font-bold uppercase text-zinc-400">Solde Actuel Estimé</span>
-          <span id="capital-current-balance-preview" class="text-sm font-extrabold font-mono text-indigo-600">1 000 €</span>
+          <span id="capital-current-balance-preview" class="text-sm font-extrabold font-mono text-indigo-600">1 000 $</span>
         </div>
       </div>
 
@@ -579,8 +579,7 @@
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
             <select id="prop-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="USD">$ USD</option>
-              <option value="EUR">€ EUR</option>
-            </select>
+              </select>
           </div>
         </div>
 
@@ -627,8 +626,7 @@
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
             <select id="payout-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="USD">$ USD</option>
-              <option value="EUR">€ EUR</option>
-            </select>
+              </select>
           </div>
         </div>
 
@@ -790,7 +788,7 @@
           <input type="text" id="acc-entry-label" placeholder="ex: Formation, indicateur one-shot, matériel..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs" />
         </div>
         <div>
-          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant (€)</label>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant ($)</label>
           <input type="number" step="0.01" id="acc-entry-amount" placeholder="ex: 120" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
@@ -820,7 +818,7 @@
             <select id="acc-rec-category" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white"></select>
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant (€)</label>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant ($)</label>
             <input type="number" step="0.01" id="acc-rec-amount" placeholder="ex: 49" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
           </div>
         </div>
@@ -913,7 +911,7 @@
       'Topstep 50K': { firm: 'Topstep 50K', cost: 102, currency: 'USD', status: 'eval' },
       'Lucid Flex 50K': { firm: 'Lucid Flex 50K', cost: 119, currency: 'USD', status: 'eval' },
       'MyFundedFutures 50K': { firm: 'MyFundedFutures 50K', cost: 97, currency: 'USD', status: 'eval' },
-      'FTMO 50K': { firm: 'FTMO 50K', cost: 345, currency: 'EUR', status: 'eval' }
+      'FTMO 50K': { firm: 'FTMO 50K', cost: 345, currency: 'USD', status: 'eval' }
     };
 
     // Liste des éléments déterminants (cases à cocher rapides)
@@ -936,11 +934,11 @@
     let journalSubtitle = 'Orderflow (VWAP / CVD) & ICT Model 2022';
     let journalRules = "Max 2 pertes/session • Pas d'entrée sur grattage VWAP Dev-3/4 • BE à 0,5R ou structure • Décisions Sessions Londres & NY (14h–18h Paris).";
     let personalCapital = 1000;
-    let personalCurrency = '€';
+    let personalCurrency = '$';
     let capitalFlows = [];
 
     let propFirmAccounts = [];
-    let propUsdToEurRate = 0.92;
+    let propUsdToEurRate = 1;
     let propFirmFilter = 'all';
     let propStatusFilter = 'all';
     let propHideBlown = false;
@@ -1360,7 +1358,7 @@
       if (typeof data.journalSubtitle === 'string' && data.journalSubtitle.trim()) journalSubtitle = data.journalSubtitle.trim();
       if (typeof data.journalRules === 'string') journalRules = data.journalRules;
       if (typeof data.personalCapital === 'number' && !Number.isNaN(data.personalCapital)) personalCapital = data.personalCapital;
-      if (typeof data.personalCurrency === 'string') personalCurrency = data.personalCurrency;
+      personalCurrency = '$';
       if (Array.isArray(data.capitalFlows)) capitalFlows = data.capitalFlows;
       if (Array.isArray(data.propFirmAccounts)) propFirmAccounts = data.propFirmAccounts;
       if (typeof data.propUsdToEurRate === 'number' && data.propUsdToEurRate > 0) propUsdToEurRate = data.propUsdToEurRate;
@@ -3537,7 +3535,7 @@ Règles strictes de lecture :
 
       const displayedAccounts = propHideBlown ? filteredAccounts.filter((a) => (a.status || 'eval') !== 'blown') : filteredAccounts;
       const hiddenBlownCount = filteredAccounts.length - displayedAccounts.length;
-      const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
+      const toEur = (amt) => Number(amt || 0);
       const totalCostEur = filteredAccounts.reduce((s, a) => s + toEur(a.cost, a.currency), 0);
 
       const allPayouts = [];
@@ -3578,7 +3576,7 @@ Règles strictes de lecture :
           <span class="text-[11px] font-extrabold uppercase tracking-wider text-zinc-600">🏆 Certificats de Payout (${payoutsWithCert.length}) — Cliquer pour agrandir</span>
           <div class="flex items-center gap-2.5 overflow-x-auto pb-1">
             ${payoutsWithCert.map((p) => {
-              const sym = p.currency === 'EUR' ? '€' : '$';
+              const sym = '$';
               const isImage = p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf'));
               return `
                 <button type="button" onclick="openPayoutCertificateViewer('${p.id}')" class="group relative shrink-0 w-36 rounded-xl border border-zinc-200 hover:border-emerald-500 bg-zinc-950 overflow-hidden shadow-2xs transition text-left">
@@ -3602,7 +3600,7 @@ Règles strictes de lecture :
             sortKey: `${acc.purchaseDate || '2027-01-01'} 00:01`,
             type: 'cost',
             delta: -cEur,
-            label: `${formatDateFR(acc.purchaseDate)} • Challenge ${acc.firm} (-${formatNumberFR(cEur, 0)} €)`
+            label: `${formatDateFR(acc.purchaseDate)} • Challenge ${acc.firm} (-${formatNumberFR(cEur, 0)} $)`
           });
         }
         (acc.payouts || []).forEach((p) => {
@@ -3613,7 +3611,7 @@ Règles strictes de lecture :
               sortKey: `${p.date || '2027-01-01'} 12:00`,
               type: 'payout',
               delta: pEur,
-              label: `${formatDateFR(p.date)} • Payout ${acc.firm} (+${formatNumberFR(pEur, 0)} €)`
+              label: `${formatDateFR(p.date)} • Payout ${acc.firm} (+${formatNumberFR(pEur, 0)} $)`
             });
           }
         });
@@ -3622,13 +3620,13 @@ Règles strictes de lecture :
 
       let runningRoi = 0;
       const roiPoints = roiEvents.length
-        ? [{ val: 0, type: 'init', date: roiEvents[0].date, label: 'Départ : 0 €' }].concat(
+        ? [{ val: 0, type: 'init', date: roiEvents[0].date, label: 'Départ : 0 $' }].concat(
             roiEvents.map((ev) => {
               runningRoi += ev.delta;
               return { val: runningRoi, type: ev.type, date: ev.date, label: ev.label };
             })
           )
-        : [{ val: 0, type: 'init', date: new Date().toISOString().slice(0, 10), label: 'Départ : 0 €' }];
+        : [{ val: 0, type: 'init', date: new Date().toISOString().slice(0, 10), label: 'Départ : 0 $' }];
 
       const roiValidDates = roiPoints.map((p) => p.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
       const roiDistinctMonths = new Set(roiValidDates.map((d) => d.slice(0, 7)));
@@ -3683,7 +3681,7 @@ Règles strictes de lecture :
         const y = rPadT + rPlotH - r * rPlotH;
         return `
           <line x1="${rPadL}" y1="${y.toFixed(1)}" x2="${rw - rPadR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${rPadL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} €</text>
+          <text x="${rPadL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} $</text>
         `;
       }).join('');
 
@@ -3737,7 +3735,7 @@ Règles strictes de lecture :
               </p>
             </div>
             <div class="text-right font-mono">
-              <div class="text-sm font-extrabold text-white">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 0)} €</div>
+              <div class="text-sm font-extrabold text-white">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 0)} $</div>
               <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(roiStartLabel)}</div>
             </div>
           </div>
@@ -3764,7 +3762,7 @@ Règles strictes de lecture :
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div><h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
             <div class="flex items-center gap-3">
-              <label class="text-xs font-semibold text-zinc-600 flex items-center gap-1.5">Taux USD → EUR : <input type="number" step="0.01" value="${propUsdToEurRate}" onchange="updatePropFxRate(this.value)" class="w-20 px-2 py-1 rounded-lg border border-zinc-300 font-mono text-xs font-bold" /></label>
+              <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-200 font-mono text-xs font-bold text-zinc-600">Devise : USD ($)</span>
               <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Nouveau Challenge</button>
             </div>
           </div>
@@ -3786,9 +3784,9 @@ Règles strictes de lecture :
           </div>
 
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} €</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} €</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} €</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} $</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} $</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} $</div></div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div><div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div></div>
           </div>
         </div>
@@ -3800,7 +3798,7 @@ Règles strictes de lecture :
             ${displayedAccounts.length ? displayedAccounts.map((acc) => {
               const accPayouts = acc.payouts || [];
               const accPaySum = accPayouts.reduce((s, p) => s + (Number(p.amount) || 0), 0);
-              const sym = acc.currency === 'EUR' ? '€' : '$';
+              const sym = '$';
               const statusMap = {
                 eval: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">🟡 En Évaluation</span>',
                 funded: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 Funded / XFA</span>',
@@ -3829,7 +3827,7 @@ Règles strictes de lecture :
             ${displayedPayouts.length ? `
               <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
                 ${displayedPayouts.map((p) => {
-                  const sym = p.currency === 'EUR' ? '€' : '$';
+                  const sym = '$';
                   const isImgCert = p.cert && (p.cert.startsWith('data:image') || (p.cert.startsWith('http') && !p.cert.toLowerCase().endsWith('.pdf')));
                   return `
                     <div class="p-3 rounded-xl border border-zinc-200 hover:bg-zinc-50 transition">
@@ -4066,7 +4064,7 @@ Règles strictes de lecture :
 
     function buildAccountingLedgerForYear(yearStr) {
       const rows = [];
-      const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
+      const toEur = (amt) => Number(amt || 0);
 
       // 1. Flux AUTO Prop Firm (Challenges & Payouts)
       propFirmAccounts.forEach((acc) => {
@@ -4250,7 +4248,7 @@ Règles strictes de lecture :
         const v = minY + r * spanY;
         const y = padT + plotH - r * plotH;
         return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${cw - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-                <text x="${padL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(v, 0)} €</text>`;
+                <text x="${padL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(v, 0)} $</text>`;
       }).join('');
 
       const xLabelsSvg = mapped.map((p) => `
@@ -4284,14 +4282,14 @@ Règles strictes de lecture :
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Total Recettes (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalIncome, 2)} €</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalIncome, 2)} $</div>
             </div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Total Dépenses (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalExpense, 2)} €</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalExpense, 2)} $</div>
             </div>
             <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
-              <div class="text-[10px] font-bold uppercase text-amber-800">Solde TVA Annuel (€)</div>
+              <div class="text-[10px] font-bold uppercase text-amber-800">Solde TVA Annuel ($)</div>
               <div class="mt-1 flex items-center gap-1.5">
                 <input type="number" step="0.01" value="${vatVal || ''}" placeholder="+/- TVA" onchange="updateAccVat('${accYearFilter}', this.value)" class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-xs font-mono font-bold ${vatVal >= 0 ? 'text-emerald-700' : 'text-rose-700'}" />
               </div>
@@ -4299,7 +4297,7 @@ Règles strictes de lecture :
             </div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Résultat Net (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} €</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} $</div>
             </div>
           </div>
         </div>
@@ -4311,7 +4309,7 @@ Règles strictes de lecture :
               <p class="text-xs font-semibold ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">Recettes (Payouts &amp; Retraits) vs Dépenses (Prop Firm &amp; Charges fixes)</p>
             </div>
             <div class="text-right font-mono">
-              <div class="text-sm font-extrabold text-white">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 0)} €</div>
+              <div class="text-sm font-extrabold text-white">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 0)} $</div>
               <div class="text-[11px] text-zinc-400">Année ${accYearFilter}</div>
             </div>
           </div>
@@ -4327,7 +4325,7 @@ Règles strictes de lecture :
             <path d="${areaPath}" fill="url(#accAreaGrad)" />
             <polyline fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
             <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="9" fill="${glowRgba}" />
-            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4" fill="${dotFill}" stroke="#ffffff" stroke-width="1.5"><title>${escapeHtml(lastPt.label)} : ${formatNumberFR(lastPt.val, 2)} €</title></circle>
+            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4" fill="${dotFill}" stroke="#ffffff" stroke-width="1.5"><title>${escapeHtml(lastPt.label)} : ${formatNumberFR(lastPt.val, 2)} $</title></circle>
           </svg>
         </div>
 
@@ -4346,7 +4344,7 @@ Règles strictes de lecture :
                       <div class="text-[10px] text-zinc-400">${escapeHtml(r.category)} • ${r.frequency === 'yearly' ? `Annuel (mois ${r.month})` : `Mensuel (le ${r.day})`}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="font-mono font-bold text-rose-600">-${formatNumberFR(Number(r.amount), 2)} €</span>
+                      <span class="font-mono font-bold text-rose-600">-${formatNumberFR(Number(r.amount), 2)} $</span>
                       <button type="button" onclick="openAccRecurringModal('${r.id}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>
                       <button type="button" onclick="deleteAccRecurring('${r.id}')" class="text-zinc-400 hover:text-rose-600 font-bold px-1">✕</button>
                     </div>
@@ -4396,7 +4394,7 @@ Règles strictes de lecture :
                       <td class="px-3 py-2">${sourceBadge(r.source)}</td>
                       <td class="px-3 py-2 font-semibold text-zinc-700">${escapeHtml(r.category)}</td>
                       <td class="px-3 py-2 text-zinc-900">${escapeHtml(r.label)}</td>
-                      <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} €</td>
+                      <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} $</td>
                       <td class="px-3 py-2 text-right whitespace-nowrap">
                         ${r.source === 'manual' ? `
                           <button type="button" onclick="openAccEntryModal('${r.rawId}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>

@@ -3415,9 +3415,9 @@ Règles strictes de lecture :
                 <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-sky-400 mb-0.5">${it.be || ''}</span><div class="w-3.5 rounded-t bg-blue-500" style="height:${Math.round((it.be / maxVal) * 105)}px"></div></div>
               </div>
               <div class="w-full mt-2 pt-2 border-t border-zinc-100">
-                <div class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-bold text-white truncate max-w-full">${escapeHtml(it.label)}</div>
+                <div class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-bold text-zinc-900 truncate max-w-full">${escapeHtml(it.label)}</div>
                 <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(it.sub)}</div>
-                <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}</div>
+                <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}</div>
               </div>
             </div>
           `).join('')}
@@ -3463,35 +3463,35 @@ Règles strictes de lecture :
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Jours (Lundi – Vendredi)</h3><p class="text-xs text-zinc-400">SL / TP / BE et rendement net en R.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Jours (Lundi – Vendredi)</h3><p class="text-xs text-zinc-400">SL / TP / BE et rendement net en R.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(dayStats, maxDayCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Sessions (Heure NY)</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par Killzone.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Sessions (Heure NY)</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par Killzone.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(kzStats, maxKzCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(setupStats, maxSetupCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Unité de Temps</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par timeframe.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Unité de Temps</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par timeframe.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(tfStats, maxTfCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5 lg:col-span-2">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(factorStats, maxFactorCount)}

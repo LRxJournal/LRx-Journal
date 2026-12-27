@@ -10,14 +10,178 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f4f4f5;
-      color: #18181b;
+
+    :root,
+    body[data-app-theme="indigo"] {
+      --app-bg: #eef2ff;
+      --app-accent: #4f46e5;
+      --app-accent-hover: #4338ca;
+      --app-accent-soft: #e0e7ff;
+      --app-accent-border: #a5b4fc;
+      --app-accent-text: #3730a3;
+      --app-kpi-bg: rgba(238, 242, 255, 0.92);
+      --app-kpi-border: #a5b4fc;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #c7d2fe;
+      --app-selected-bg: rgba(224, 231, 255, 0.72);
     }
-    .font-mono {
+    body[data-app-theme="ocean"] {
+      --app-bg: #e0f2fe;
+      --app-accent: #0284c7;
+      --app-accent-hover: #0369a1;
+      --app-accent-soft: #bae6fd;
+      --app-accent-border: #7dd3fc;
+      --app-accent-text: #075985;
+      --app-kpi-bg: rgba(224, 242, 254, 0.92);
+      --app-kpi-border: #7dd3fc;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #bae6fd;
+      --app-selected-bg: rgba(186, 230, 253, 0.65);
+    }
+    body[data-app-theme="emerald"] {
+      --app-bg: #d1fae5;
+      --app-accent: #059669;
+      --app-accent-hover: #047857;
+      --app-accent-soft: #a7f3d0;
+      --app-accent-border: #6ee7b7;
+      --app-accent-text: #065f46;
+      --app-kpi-bg: rgba(209, 250, 229, 0.92);
+      --app-kpi-border: #6ee7b7;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #a7f3d0;
+      --app-selected-bg: rgba(167, 243, 208, 0.65);
+    }
+    body[data-app-theme="amber"] {
+      --app-bg: #fef3c7;
+      --app-accent: #b45309;
+      --app-accent-hover: #92400e;
+      --app-accent-soft: #fde68a;
+      --app-accent-border: #fcd34d;
+      --app-accent-text: #78350f;
+      --app-kpi-bg: rgba(254, 243, 199, 0.92);
+      --app-kpi-border: #fcd34d;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #fde68a;
+      --app-selected-bg: rgba(253, 230, 138, 0.65);
+    }
+    body[data-app-theme="rose"] {
+      --app-bg: #ffe4e6;
+      --app-accent: #e11d48;
+      --app-accent-hover: #be123c;
+      --app-accent-soft: #fecdd3;
+      --app-accent-border: #fda4af;
+      --app-accent-text: #9f1239;
+      --app-kpi-bg: rgba(255, 228, 230, 0.92);
+      --app-kpi-border: #fda4af;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #fecdd3;
+      --app-selected-bg: rgba(254, 205, 211, 0.65);
+    }
+    body[data-app-theme="violet"] {
+      --app-bg: #ede9fe;
+      --app-accent: #7c3aed;
+      --app-accent-hover: #6d28d9;
+      --app-accent-soft: #ddd6fe;
+      --app-accent-border: #c4b5fd;
+      --app-accent-text: #5b21b6;
+      --app-kpi-bg: rgba(237, 233, 254, 0.92);
+      --app-kpi-border: #c4b5fd;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #ddd6fe;
+      --app-selected-bg: rgba(221, 214, 254, 0.65);
+    }
+    body[data-app-theme="teal"] {
+      --app-bg: #ccfbf1;
+      --app-accent: #0d9488;
+      --app-accent-hover: #0f766e;
+      --app-accent-soft: #99f6e4;
+      --app-accent-border: #5eead4;
+      --app-accent-text: #115e59;
+      --app-kpi-bg: rgba(204, 251, 241, 0.92);
+      --app-kpi-border: #5eead4;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #99f6e4;
+      --app-selected-bg: rgba(153, 246, 228, 0.65);
+    }
+    body[data-app-theme="cyan"] {
+      --app-bg: #cffafe;
+      --app-accent: #0891b2;
+      --app-accent-hover: #0e7490;
+      --app-accent-soft: #a5f3fc;
+      --app-accent-border: #67e8f9;
+      --app-accent-text: #155e75;
+      --app-kpi-bg: rgba(207, 250, 254, 0.92);
+      --app-kpi-border: #67e8f9;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #a5f3fc;
+      --app-selected-bg: rgba(165, 243, 252, 0.65);
+    }
+    body[data-app-theme="slate"] {
+      --app-bg: #e2e8f0;
+      --app-accent: #475569;
+      --app-accent-hover: #334155;
+      --app-accent-soft: #cbd5e1;
+      --app-accent-border: #94a3b8;
+      --app-accent-text: #1e293b;
+      --app-kpi-bg: rgba(226, 232, 240, 0.92);
+      --app-kpi-border: #94a3b8;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #cbd5e1;
+      --app-selected-bg: rgba(203, 213, 225, 0.72);
+    }
+    body[data-app-theme="mono"] {
+      --app-bg: #f4f4f5;
+      --app-accent: #18181b;
+      --app-accent-hover: #27272a;
+      --app-accent-soft: #e4e4e7;
+      --app-accent-border: #a1a1aa;
+      --app-accent-text: #18181b;
+      --app-kpi-bg: rgba(244, 244, 245, 0.95);
+      --app-kpi-border: #a1a1aa;
+      --app-kpi-card-bg: #ffffff;
+      --app-kpi-card-border: #d4d4d8;
+      --app-selected-bg: rgba(228, 228, 231, 0.8);
+    }
+
+    body[data-app-theme] {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--app-bg);
+      color: #18181b;
+      transition: background-color 0.25s ease;
+    }
+    body[data-app-theme] #kpi-bar {
+      background-color: var(--app-kpi-bg) !important;
+      border-color: var(--app-kpi-border) !important;
+    }
+    body[data-app-theme] .kpi-card {
+      background-color: var(--app-kpi-card-bg) !important;
+      border-color: var(--app-kpi-card-border) !important;
+    }
+    body[data-app-theme] #tab-journal.bg-zinc-900,
+    body[data-app-theme] header button.bg-zinc-900,
+    body[data-app-theme] #gdrive-btn {
+      background-color: var(--app-accent) !important;
+      border-color: var(--app-accent) !important;
+    }
+    body[data-app-theme] #gdrive-btn:hover,
+    body[data-app-theme] header button.bg-zinc-900:hover {
+      background-color: var(--app-accent-hover) !important;
+    }
+    body[data-app-theme] .trade-item-selected {
+      background-color: var(--app-selected-bg) !important;
+      box-shadow: inset 4px 0 0 var(--app-accent) !important;
+    }
+    body[data-app-theme] #header-capital-display,
+    body[data-app-theme] header button.text-indigo-600 {
+      color: var(--app-accent) !important;
+    }
+    body[data-app-theme] #filter-search:focus {
+      border-color: var(--app-accent) !important;
+    }
+    body[data-app-theme] .font-mono {
       font-family: 'JetBrains Mono', monospace;
     }
+
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
@@ -40,6 +204,19 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <div id="app-theme-picker" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 bg-zinc-50/90" title="Thème global du journal">
+            <span class="text-[10px] font-bold text-zinc-500 mr-0.5">Thème</span>
+            <button type="button" data-theme-btn="indigo" onclick="setAppTheme('indigo')" title="Indigo Pro" class="w-3.5 h-3.5 rounded-full bg-indigo-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="ocean" onclick="setAppTheme('ocean')" title="Océan" class="w-3.5 h-3.5 rounded-full bg-sky-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="emerald" onclick="setAppTheme('emerald')" title="Émeraude" class="w-3.5 h-3.5 rounded-full bg-emerald-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="amber" onclick="setAppTheme('amber')" title="Ambre" class="w-3.5 h-3.5 rounded-full bg-amber-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="rose" onclick="setAppTheme('rose')" title="Rose" class="w-3.5 h-3.5 rounded-full bg-rose-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="violet" onclick="setAppTheme('violet')" title="Violet" class="w-3.5 h-3.5 rounded-full bg-violet-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="teal" onclick="setAppTheme('teal')" title="Turquoise" class="w-3.5 h-3.5 rounded-full bg-teal-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="cyan" onclick="setAppTheme('cyan')" title="Cyan" class="w-3.5 h-3.5 rounded-full bg-cyan-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="slate" onclick="setAppTheme('slate')" title="Ardoise" class="w-3.5 h-3.5 rounded-full bg-slate-600 border border-white shadow-2xs hover:scale-110 transition"></button>
+            <button type="button" data-theme-btn="mono" onclick="setAppTheme('mono')" title="Monochrome" class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-white shadow-2xs hover:scale-110 transition"></button>
+          </div>
           <button type="button" onclick="compressAllExistingScreenshots()" title="Compresser les captures déjà enregistrées en WebP HD" class="px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-800 transition">
             🗜️ Optimiser images
           </button>
@@ -2093,6 +2270,26 @@
       try { localStorage.setItem('lrx_kpi_theme', key); } catch (e) {}
     }
 
+
+    const APP_THEMES = ['indigo', 'ocean', 'emerald', 'amber', 'rose', 'violet', 'teal', 'cyan', 'slate', 'mono'];
+    function setAppTheme(theme) {
+      const key = APP_THEMES.includes(theme) ? theme : 'indigo';
+      document.body.setAttribute('data-app-theme', key);
+      document.querySelectorAll('#app-theme-picker [data-theme-btn]').forEach((btn) => {
+        const active = btn.getAttribute('data-theme-btn') === key;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-zinc-900', active);
+        btn.classList.toggle('scale-125', active);
+      });
+      try { localStorage.setItem('lrx_app_theme', key); } catch (e) {}
+    }
+    function initAppTheme() {
+      try {
+        const saved = localStorage.getItem('lrx_app_theme') || 'indigo';
+        setAppTheme(saved);
+      } catch (e) { setAppTheme('indigo'); }
+    }
+
     function initKpiTheme() {
       try {
         const saved = localStorage.getItem('lrx_kpi_theme') || 'indigo';
@@ -2536,7 +2733,7 @@
           : '';
 
         return `
-          <div onclick="selectTrade('${t.id}')" class="p-3.5 cursor-pointer transition ${isSel ? 'bg-indigo-50/70 shadow-[inset_4px_0_0_#4f46e5]' : 'hover:bg-zinc-50'}">
+          <div onclick="selectTrade('${t.id}')" class="p-3.5 cursor-pointer transition ${isSel ? 'trade-item-selected bg-indigo-50/70 shadow-[inset_4px_0_0_#4f46e5]' : 'hover:bg-zinc-50'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-start gap-3 min-w-0">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMergeSelection('${t.id}', event)" title="Cocher pour fusionner" class="mt-1 w-4 h-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
@@ -4712,6 +4909,7 @@ Règles strictes de lecture :
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      initAppTheme();
       initKpiTheme();
       initKpiCardTheme();
       loadFromStorage();

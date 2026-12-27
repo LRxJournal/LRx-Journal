@@ -127,13 +127,18 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="exportJournalJSON()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition">
-              Exporter
-            </button>
-            <label title="Importer une sauvegarde .json ou un export .csv Tradovate (Compte Propre)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-medium text-zinc-700 transition cursor-pointer">
-              Importer JSON / CSV
-              <input type="file" accept=".json,.csv" multiple onchange="handleJournalImport(event)" class="hidden" />
-            </label>
+            <div class="relative">
+              <button type="button" onclick="toggleDataMenu(event)" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition flex items-center gap-1">
+                <span>Données</span><span class="text-[10px]">▾</span>
+              </button>
+              <div id="data-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-48 rounded-xl border border-zinc-200 bg-white shadow-lg py-1 z-40">
+                <button type="button" onclick="exportJournalJSON(); toggleDataMenu();" class="w-full text-left px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition">⬇ Exporter JSON</button>
+                <label class="block w-full text-left px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition cursor-pointer">
+                  ⬆ Importer JSON / CSV
+                  <input type="file" accept=".json,.csv" multiple onchange="handleJournalImport(event); toggleDataMenu();" class="hidden" />
+                </label>
+              </div>
+            </div>
             <button type="button" onclick="openTradeModal()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold transition shadow-2xs">
               + Nouveau trade / Revue
             </button>
@@ -310,6 +315,9 @@
           <button type="button" onclick="openTradeModal()" class="px-2.5 py-1 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 text-[11px] font-semibold text-zinc-700 transition">
             + Ajouter
           </button>
+        </div>
+        <div class="px-3 py-2 border-b border-zinc-100 bg-white">
+          <input type="text" id="filter-search" oninput="applyFilters()" placeholder="🔍 Rechercher (actif, setup, critère, date...)" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 text-xs focus:outline-none focus:border-indigo-400" />
         </div>
         <!-- BARRE D'ACTION FUSION MULTI-TRADES -->
         <div id="merge-trades-bar" class="hidden px-4 py-2 border-b border-indigo-200 bg-indigo-50 flex items-center justify-between gap-2">
@@ -925,6 +933,24 @@
     </div>
   </div>
 
+
+  <!-- TOOLTIP INTERACTIF POUR LES COURBES -->
+  <div id="chart-tooltip" class="fixed z-[120] hidden pointer-events-none px-2.5 py-1.5 rounded-lg bg-zinc-900/95 border border-emerald-500/40 text-white text-[11px] font-mono font-semibold shadow-xl"></div>
+
+  <!-- MODAL : CONFIRMATION VIDER LE JOURNAL -->
+  <div id="confirm-clear-modal" class="fixed inset-0 z-[90] hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-extrabold text-rose-700">⚠️ Vider le journal ?</h3>
+        <p class="text-xs text-zinc-600 leading-relaxed">Toutes tes fiches de trades du <strong>Compte Propre</strong> seront définitivement supprimées. Pense à faire un export JSON avant si besoin.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+        <button type="button" onclick="closeClearConfirmModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-700 hover:bg-zinc-50">Annuler</button>
+        <button type="button" onclick="confirmClearAllTrades()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Oui, tout vider</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL : ZOOM PLEIN ÉCRAN SUR UNE CAPTURE -->
   <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[80] hidden bg-zinc-950/90 flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightbox-img" src="" alt="Capture agrandie" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl border border-zinc-700" />
@@ -1002,6 +1028,9 @@
     let accSourceFilter = 'all';
     let accCategoryFilter = 'all';
     let accEntityFilter = 'all';
+    let accIncludeForecast = false;
+    let accSearchQuery = '';
+    let equityCurveMode = 'money';
     let tempPayoutCertData = '';
     let tempPayoutCertName = '';
 
@@ -1017,6 +1046,42 @@
     let memoryGeminiApiKey = DEFAULT_GEMINI_API_KEY;
     let memoryGdriveClientId = DEFAULT_GDRIVE_CLIENT_ID;
     let discoveredGeminiModelsCache = null;
+
+    function toggleDataMenu(ev) {
+      if (ev) ev.stopPropagation();
+      document.getElementById('data-dropdown-menu')?.classList.toggle('hidden');
+    }
+    document.addEventListener('click', () => {
+      document.getElementById('data-dropdown-menu')?.classList.add('hidden');
+    });
+
+    function showChartTooltip(ev, text) {
+      const tip = document.getElementById('chart-tooltip');
+      if (!tip) return;
+      tip.textContent = text;
+      tip.classList.remove('hidden');
+      tip.style.left = (ev.clientX + 14) + 'px';
+      tip.style.top = (ev.clientY - 12) + 'px';
+    }
+    function hideChartTooltip() {
+      const tip = document.getElementById('chart-tooltip');
+      if (tip) tip.classList.add('hidden');
+    }
+
+    function setEquityCurveMode(mode) {
+      equityCurveMode = mode;
+      renderStatsView();
+    }
+
+    function toggleAccForecast(checked) {
+      accIncludeForecast = Boolean(checked);
+      renderAccountingView();
+    }
+
+    function setAccSearchQuery(q) {
+      accSearchQuery = q || '';
+      renderAccountingView();
+    }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -2256,8 +2321,17 @@
       const asset = document.getElementById('filter-asset')?.value || 'all';
       const tf = document.getElementById('filter-tf')?.value || 'all';
       const kz = document.getElementById('filter-kz')?.value || 'all';
+      const searchQ = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
 
       const filtered = trades.filter((t) => {
+        if (searchQ) {
+          const hay = [
+            t.date, t.time, t.asset, t.setup, t.tf, t.side, t.status, t.killzone,
+            Array.isArray(t.factors) ? t.factors.join(' ') : '',
+            t.notes || ''
+          ].join(' ').toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
         if (year !== 'all' && !(t.date || '').startsWith(year)) return false;
         if (status !== 'all' && t.status !== status) return false;
         if (setup !== 'all' && t.setup !== setup) return false;
@@ -2286,13 +2360,21 @@
         const el = document.getElementById(id);
         if (el) el.value = 'all';
       });
+      const sEl = document.getElementById('filter-search'); if (sEl) sEl.value = '';
       applyFilters();
     }
 
     function clearAllTradesConfirm() {
+      document.getElementById('confirm-clear-modal')?.classList.remove('hidden');
+    }
+    function closeClearConfirmModal() {
+      document.getElementById('confirm-clear-modal')?.classList.add('hidden');
+    }
+    function confirmClearAllTrades() {
       trades = [];
       selectedTradeId = null;
       saveToStorage();
+      closeClearConfirmModal();
       renderAll();
       showToast('Journal vidé (vierge).', 'info');
     }
@@ -2361,7 +2443,7 @@
       setText('kpi-worst-streak', `${worstStreak} SL`);
       setText('kpi-cur-streak', curStreakLabel);
       setText('kpi-best-month', `${bestMonth > 0 ? '+' : ''}${formatNumberFR(bestMonth, 1)} R`);
-      setText('kpi-worst-month', `${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R`);
+      setText('kpi-worst-month', `<span class="${worstMonth >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R</span>`);
     }
 
     function navigateTrade(delta) {
@@ -3124,44 +3206,70 @@ Règles strictes de lecture :
       });
       const maxTfCount = Math.max(1, ...tfStats.flatMap((t) => [t.sl, t.tp, t.be]));
 
-      // --- COURBE D'ÉQUITÉ STYLE LST LIVE AVEC ÉCHELLE ADAPTATIVE (MOIS -> ANNÉES) ---
-      const curSymbol = personalCurrency || '$';
-      const baseCap = Number(personalCapital || 0);
+      // --- HISTOGRAMME PAR ÉLÉMENTS DÉTERMINANTS ---
+      const factorStats = KEY_FACTORS.map((fLabel) => {
+        const subset = list.filter((t) => Array.isArray(t.factors) && t.factors.includes(fLabel));
+        const shortLbl = fLabel.replace(/^\d+\.\s*/, '');
+        return buildSubsetStats(shortLbl, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxFactorCount = Math.max(1, ...factorStats.flatMap((f) => [f.sl, f.tp, f.be]));
+
+      // --- COURBE D'ÉQUITÉ STYLE LST LIVE AVEC BASCULE $ <-> R & ÉCHELLE ADAPTATIVE ---
+      const isRMode = equityCurveMode === 'r';
+      const curSymbol = isRMode ? 'R' : (personalCurrency || '$');
+      const baseCap = isRMode ? 0 : Number(personalCapital || 0);
       const timeline = [];
-      if (baseCap > 0) {
-        timeline.push({
-          sortKey: '0000-00-00 00:00',
-          date: list.length ? [...list].sort((a, b) => (a.date || '').localeCompare(b.date || ''))[0].date : new Date().toISOString().slice(0, 10),
-          type: 'init',
-          delta: baseCap,
-          label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})`
-        });
-      }
-      list.forEach((t) => {
-        const pnl = Number(t.pnlAmount);
-        if (!Number.isNaN(pnl) && t.pnlAmount !== '' && t.pnlAmount !== undefined) {
+      if (isRMode) {
+        if (list.length) {
+          const oldestDate = [...list].sort((a, b) => (a.date || '').localeCompare(b.date || ''))[0].date;
+          timeline.push({ sortKey: '0000-00-00 00:00', date: oldestDate, type: 'init', delta: 0, label: 'Départ : 0 R' });
+        }
+        list.forEach((t) => {
+          const rVal = Number(t.resultR || 0);
           timeline.push({
             sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
             date: t.date || new Date().toISOString().slice(0, 10),
             type: 'trade',
-            delta: pnl,
-            label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
+            delta: rVal,
+            label: `${formatDateFR(t.date)} • ${t.asset || ''} (${rVal >= 0 ? '+' : ''}${formatNumberFR(rVal, 2)} R)`
           });
-        }
-      });
-      (capitalFlows || []).forEach((f) => {
-        const amt = Number(f.amount || 0);
-        if (amt > 0) {
-          const isDep = f.type !== 'withdraw';
+        });
+      } else {
+        if (baseCap > 0) {
           timeline.push({
-            sortKey: `${f.date || '9999-99-99'} 00:01`,
-            date: f.date || new Date().toISOString().slice(0, 10),
-            type: isDep ? 'deposit' : 'withdraw',
-            delta: isDep ? amt : -amt,
-            label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
+            sortKey: '0000-00-00 00:00',
+            date: list.length ? [...list].sort((a, b) => (a.date || '').localeCompare(b.date || ''))[0].date : new Date().toISOString().slice(0, 10),
+            type: 'init',
+            delta: baseCap,
+            label: `Capital initial (${formatNumberFR(baseCap, 0)} ${curSymbol})`
           });
         }
-      });
+        list.forEach((t) => {
+          const pnl = Number(t.pnlAmount);
+          if (!Number.isNaN(pnl) && t.pnlAmount !== '' && t.pnlAmount !== undefined) {
+            timeline.push({
+              sortKey: `${t.date || '9999-99-99'} ${t.time || '12:00'}`,
+              date: t.date || new Date().toISOString().slice(0, 10),
+              type: 'trade',
+              delta: pnl,
+              label: `${formatDateFR(t.date)} • ${t.asset || ''} (${pnl >= 0 ? '+' : ''}${formatNumberFR(pnl, 0)} ${curSymbol})`
+            });
+          }
+        });
+        (capitalFlows || []).forEach((f) => {
+          const amt = Number(f.amount || 0);
+          if (amt > 0) {
+            const isDep = f.type !== 'withdraw';
+            timeline.push({
+              sortKey: `${f.date || '9999-99-99'} 00:01`,
+              date: f.date || new Date().toISOString().slice(0, 10),
+              type: isDep ? 'deposit' : 'withdraw',
+              delta: isDep ? amt : -amt,
+              label: `${isDep ? '+ Dépôt' : '- Retrait'} ${formatNumberFR(amt, 0)} ${curSymbol} (${formatDateFR(f.date)})`
+            });
+          }
+        });
+      }
       timeline.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
 
       let runningVal = 0;
@@ -3189,17 +3297,15 @@ Règles strictes de lecture :
         return `${monthsShort[Number(m) - 1] || m} ${y.slice(2)}`;
       };
 
-      const startLabel = validDates.length
-        ? `${validDates[0].slice(5, 7)}.${validDates[0].slice(0, 4)}`
-        : '—';
+      const startLabel = validDates.length ? `${validDates[0].slice(5, 7)}.${validDates[0].slice(0, 4)}` : '—';
 
       const vals = points.map((p) => p.val);
       const rawMin = Math.min(...vals);
       const rawMax = Math.max(...vals);
-      const margin = rawMin === rawMax ? Math.max(100, Math.abs(rawMax) * 0.1) : (rawMax - rawMin) * 0.12;
+      const margin = rawMin === rawMax ? (isRMode ? 2 : Math.max(100, Math.abs(rawMax) * 0.1)) : (rawMax - rawMin) * 0.12;
       const minY = rawMin - margin;
       const maxY = rawMax + margin;
-      const spanY = Math.max(1, maxY - minY);
+      const spanY = Math.max(isRMode ? 0.5 : 1, maxY - minY);
 
       const w = 960, h = 290, padLeft = 72, padRight = 28, padTop = 44, padBottom = 28;
       const plotW = w - padLeft - padRight;
@@ -3226,7 +3332,7 @@ Règles strictes de lecture :
         const y = padTop + plotH - r * plotH;
         return `
           <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${padLeft - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} ${escapeHtml(curSymbol)}</text>
+          <text x="${padLeft - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, isRMode ? 1 : 0)} ${escapeHtml(curSymbol)}</text>
         `;
       }).join('');
 
@@ -3254,20 +3360,19 @@ Règles strictes de lecture :
       }).join('');
 
       const markersSvg = mappedPts.map((p) => {
+        const safeTip = escapeHtml(`${p.label} • Solde : ${formatNumberFR(p.val, isRMode ? 2 : 0)} ${curSymbol}`).replace(/'/g, "\\'");
         if (p.type === 'deposit' || p.type === 'withdraw') {
           const isDep = p.type === 'deposit';
           const fill = isDep ? '#34d399' : '#fb7185';
           const labelY = isDep ? Math.max(padTop + 12, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
-          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="${fill}" stroke="#091310" stroke-width="1.8"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
+          return `<g onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${fill}" stroke="#091310" stroke-width="1.8" /><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
         }
-        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="transparent"><title>${escapeHtml(p.label)}</title></circle>`;
+        return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="transparent" class="cursor-crosshair" onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" />`;
       }).join('');
 
       const endGlowSvg = lastPt ? `
         <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="10" fill="rgba(52,211,153,0.22)" />
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4.5" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5">
-          <title>${escapeHtml(lastPt.label)}</title>
-        </circle>
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4.5" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5" class="cursor-pointer" onmousemove="showChartTooltip(event, '${escapeHtml(`${lastPt.label} • Solde : ${formatNumberFR(lastPt.val, isRMode ? 2 : 0)} ${curSymbol}`).replace(/'/g, "\\'")}')" onmouseleave="hideChartTooltip()" />
       ` : '';
 
       const renderBarGroup = (items, maxVal) => `
@@ -3298,9 +3403,15 @@ Règles strictes de lecture :
                 Compte Propre • Échelle : ${groupByYear ? 'Années' : 'Mois'} (${distinctMonths.size} mois d'historique)
               </p>
             </div>
-            <div class="text-right font-mono">
-              <div class="text-sm font-extrabold text-white">${formatNumberFR(finalBalance, 0)} ${escapeHtml(curSymbol)}</div>
-              <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(startLabel)}</div>
+            <div class="flex items-center gap-3">
+              <div class="inline-flex rounded-lg border border-emerald-800/80 bg-zinc-950/70 p-0.5 text-[11px] font-mono">
+                <button type="button" onclick="setEquityCurveMode('money')" class="px-2.5 py-1 rounded-md font-bold transition ${!isRMode ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}">$</button>
+                <button type="button" onclick="setEquityCurveMode('r')" class="px-2.5 py-1 rounded-md font-bold transition ${isRMode ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}">R</button>
+              </div>
+              <div class="text-right font-mono">
+                <div class="text-sm font-extrabold text-white">${isRMode && finalBalance > 0 ? '+' : ''}${formatNumberFR(finalBalance, isRMode ? 2 : 0)} ${escapeHtml(curSymbol)}</div>
+                <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(startLabel)}</div>
+              </div>
             </div>
           </div>
 
@@ -3347,6 +3458,13 @@ Règles strictes de lecture :
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(tfStats, maxTfCount)}
+          </div>
+          <div class="bg-white rounded-xl border border-zinc-200 p-5 lg:col-span-2">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
+            </div>
+            ${renderBarGroup(factorStats, maxFactorCount)}
           </div>
         </div>
       `;
@@ -3865,7 +3983,13 @@ Règles strictes de lecture :
             </div>
           </div>
 
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700">
+              <input type="checkbox" ${accIncludeForecast ? 'checked' : ''} onchange="toggleAccForecast(this.checked)" class="rounded border-zinc-300 text-indigo-600" />
+              <span>Inclure les charges récurrentes futures (prévisionnel ${accYearFilter})</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} $</div></div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} $</div></div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} $</div></div>
@@ -4232,7 +4356,7 @@ Règles strictes de lecture :
           for (let m = 1; m <= 12; m++) {
             const mStr = String(m).padStart(2, '0');
             const dt = `${yearStr}-${mStr}-${dayStr}`;
-            // On inclut toute l'année pour la vision annuelle prévisionnelle/réelle
+            if (!accIncludeForecast && dt > todayIso) continue;
             rows.push({
               id: `rec_${r.id}_${yearStr}_${mStr}`,
               date: dt,
@@ -4296,12 +4420,19 @@ Règles strictes de lecture :
       const totalExpense = allYearRows.filter((r) => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
       const vatVal = Number(accountingVatByYear[accYearFilter] || 0);
       const netBalance = totalIncome - totalExpense;
+      const ccaRows = rawYearRows.filter((r) => (r.entity || 'sasu') === 'cca');
+      const ccaTotal = ccaRows.reduce((s, r) => s + (r.type === 'expense' ? r.amount : -r.amount), 0);
 
       const allCats = Array.from(new Set(allYearRows.map((r) => r.category))).sort();
+      const accQ = (accSearchQuery || '').trim().toLowerCase();
       const filteredRows = allYearRows.filter((r) => {
         if (accTypeFilter !== 'all' && r.type !== accTypeFilter) return false;
         if (accSourceFilter !== 'all' && r.source !== accSourceFilter) return false;
         if (accCategoryFilter !== 'all' && r.category !== accCategoryFilter) return false;
+        if (accQ) {
+          const hay = `${r.date} ${r.category} ${r.label} ${r.entity} ${r.source}`.toLowerCase();
+          if (!hay.includes(accQ)) return false;
+        }
         return true;
       });
 
@@ -4399,6 +4530,10 @@ Règles strictes de lecture :
               </div>
               <div class="text-[10px] text-amber-700 mt-0.5">+ récupéré / - payé</div>
             </div>
+            <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-200">
+              <div class="text-[10px] font-bold uppercase text-amber-800">Solde CCA (dû associé)</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-amber-700">${formatNumberFR(ccaTotal, 2)} $</div>
+            </div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Résultat Net (${accYearFilter})</div>
               <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} $</div>
@@ -4462,6 +4597,7 @@ Règles strictes de lecture :
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">Journal de trésorerie (${filteredRows.length})</h3>
               <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <input type="text" value="${escapeHtml(accSearchQuery)}" oninput="setAccSearchQuery(this.value)" placeholder="🔍 Rechercher..." class="w-36 px-2 py-1 rounded-lg border border-zinc-200 bg-zinc-50 text-xs focus:outline-none focus:border-indigo-400" />
                 <select onchange="setAccTypeFilter(this.value)" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white font-semibold">
                   <option value="all" ${accTypeFilter === 'all' ? 'selected' : ''}>Recettes &amp; Dépenses</option>
                   <option value="income" ${accTypeFilter === 'income' ? 'selected' : ''}>Recettes (+)</option>

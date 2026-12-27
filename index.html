@@ -515,12 +515,17 @@
             <option value="deposit">+ Dépôt</option>
             <option value="withdraw">- Retrait</option>
           </select>
+          <select id="flow-entity" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+            <option value="sasu">SASU (Pro)</option>
+            <option value="cca">CCA (Apport associé)</option>
+            <option value="perso">Perso</option>
+          </select>
           <input type="date" id="flow-date" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono" />
-          <input type="number" step="0.01" id="flow-amount" placeholder="Montant" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
+          <input type="number" step="0.01" id="flow-amount" placeholder="Montant ($)" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
+          <input type="text" id="flow-note" placeholder="Note optionnelle (ex: Virement bancaire, Retrait gains mensuels...)" class="col-span-9 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs" />
           <button type="button" onclick="addCapitalFlow()" class="col-span-3 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
             + Ajouter
           </button>
-          <input type="text" id="flow-note" placeholder="Note optionnelle (ex: Virement bancaire, Retrait gains mensuels...)" class="col-span-12 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs" />
         </div>
       </div>
 
@@ -583,13 +588,23 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Statut actuel du compte</label>
-          <select id="prop-status" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
-            <option value="eval">🟡 En Évaluation</option>
-            <option value="funded">🟢 Funded / XFA (Actif)</option>
-            <option value="blown">🔴 Cramé / Échoué</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Statut actuel du compte</label>
+            <select id="prop-status" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
+              <option value="eval">🟡 En Évaluation</option>
+              <option value="funded">🟢 Funded / XFA (Actif)</option>
+              <option value="blown">🔴 Cramé / Échoué</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Origine du paiement</label>
+            <select id="prop-entity" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
+              <option value="sasu">SASU (Pro)</option>
+              <option value="cca">CCA (Apport associé)</option>
+              <option value="perso">Perso</option>
+            </select>
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
@@ -649,9 +664,18 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Note / Méthode (Rise, Wise, Revolut, Virement...)</label>
-          <input type="text" id="payout-note" placeholder="ex: Virement Revolut • Lucid Trading" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-700" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Encaissé sur</label>
+            <select id="payout-entity" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-900 bg-white">
+              <option value="sasu">SASU (Pro)</option>
+              <option value="perso">Perso</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Note / Méthode (Rise, Wise, Revolut...)</label>
+            <input type="text" id="payout-note" placeholder="ex: Virement Wise • Lucid Trading" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-700" />
+          </div>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-zinc-100">
@@ -787,9 +811,19 @@
           <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Libellé</label>
           <input type="text" id="acc-entry-label" placeholder="ex: Formation, indicateur one-shot, matériel..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs" />
         </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant ($)</label>
-          <input type="number" step="0.01" id="acc-entry-amount" placeholder="ex: 120" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant ($)</label>
+            <input type="number" step="0.01" id="acc-entry-amount" placeholder="ex: 120" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Poche / Origine</label>
+            <select id="acc-entry-entity" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="sasu">SASU (Pro)</option>
+              <option value="cca">CCA (Apport associé)</option>
+              <option value="perso">Perso</option>
+            </select>
+          </div>
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
           <button type="button" onclick="closeAccEntryModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Annuler</button>
@@ -812,14 +846,22 @@
           <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Libellé</label>
           <input type="text" id="acc-rec-label" placeholder="ex: TradingView, Dougs, Frais Wise/Swan..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold" />
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Catégorie</label>
-            <select id="acc-rec-category" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white"></select>
+            <select id="acc-rec-category" class="w-full px-2 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white"></select>
           </div>
           <div>
             <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant ($)</label>
-            <input type="number" step="0.01" id="acc-rec-amount" placeholder="ex: 49" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+            <input type="number" step="0.01" id="acc-rec-amount" placeholder="ex: 49" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Origine</label>
+            <select id="acc-rec-entity" class="w-full px-2 py-2 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="sasu">SASU (Pro)</option>
+              <option value="cca">CCA</option>
+              <option value="perso">Perso</option>
+            </select>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2.5">
@@ -946,7 +988,7 @@
     let propSelectedMonthFilter = 'all';
 
     // État Comptabilité & Trésorerie
-    const DEFAULT_ACC_EXPENSE_CATS = ['TradingView', 'Dougs (compta)', 'Frais bancaires', 'Challenges Prop Firm', 'Indicateurs & Outils', 'CFE', 'Matériel / Informatique', 'Autre'];
+    const DEFAULT_ACC_EXPENSE_CATS = ['TradingView', 'Dougs (compta)', 'Frais bancaires', 'Challenges Prop Firm', 'Dépôts Compte Propre', 'Indicateurs & Outils', 'CFE', 'Matériel / Informatique', 'Autre'];
     const DEFAULT_ACC_INCOME_CATS = ['Payouts Prop Firm', 'Retraits Compte Propre', 'Autre'];
     let accountingEntries = [];
     let accountingRecurring = [];
@@ -959,6 +1001,7 @@
     let accTypeFilter = 'all';
     let accSourceFilter = 'all';
     let accCategoryFilter = 'all';
+    let accEntityFilter = 'all';
     let tempPayoutCertData = '';
     let tempPayoutCertName = '';
 
@@ -2021,6 +2064,20 @@
       if (preview) preview.textContent = `${formatNumberFR(base + flowsSum + tradesPnl, 0)} ${cur}`;
     }
 
+    function getEntityBadgeHtml(entity) {
+      const e = (entity || 'sasu').toLowerCase();
+      if (e === 'cca') return '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">CCA</span>';
+      if (e === 'perso') return '<span class="px-1.5 py-0.5 rounded bg-zinc-200 text-zinc-700 border border-zinc-300 text-[10px] font-bold">Perso</span>';
+      return '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 text-[10px] font-bold">SASU</span>';
+    }
+
+    function getEntityLabel(entity) {
+      const e = (entity || 'sasu').toLowerCase();
+      if (e === 'cca') return 'CCA (Apport associé)';
+      if (e === 'perso') return 'Perso';
+      return 'SASU (Pro)';
+    }
+
     function renderCapitalFlowsList() {
       const list = document.getElementById('capital-flows-list');
       if (!list) return;
@@ -2035,6 +2092,7 @@
             <div>
               <span class="font-mono text-zinc-400 mr-2">${escapeHtml(formatDateFR(f.date))}</span>
               <span class="font-bold ${isDeposit ? 'text-emerald-600' : 'text-rose-600'}">${isDeposit ? '+ Dépôt' : '- Retrait'}</span>
+              <span class="ml-1.5">${getEntityBadgeHtml(f.entity)}</span>
               <span class="text-zinc-600 ml-2">${escapeHtml(f.note || '')}</span>
             </div>
             <div class="flex items-center gap-2">
@@ -2052,6 +2110,7 @@
       capitalFlows.unshift({
         id: 'flow_' + Date.now(),
         type: document.getElementById('flow-type')?.value || 'deposit',
+        entity: document.getElementById('flow-entity')?.value || 'sasu',
         date: document.getElementById('flow-date')?.value || new Date().toISOString().slice(0, 10),
         amount,
         note: (document.getElementById('flow-note')?.value || '').trim()
@@ -3328,6 +3387,7 @@ Règles strictes de lecture :
         document.getElementById('prop-cost').value = acc.cost ?? 0;
         document.getElementById('prop-currency').value = acc.currency || 'USD';
         document.getElementById('prop-status').value = acc.status || 'eval';
+        if (document.getElementById('prop-entity')) document.getElementById('prop-entity').value = acc.entity || 'sasu';
       } else {
         title.textContent = 'Nouveau Challenge Prop Firm';
         editId.value = '';
@@ -3337,6 +3397,7 @@ Règles strictes de lecture :
         document.getElementById('prop-cost').value = '102';
         document.getElementById('prop-currency').value = 'USD';
         document.getElementById('prop-status').value = 'eval';
+        if (document.getElementById('prop-entity')) document.getElementById('prop-entity').value = 'sasu';
       }
       document.getElementById('prop-account-modal')?.classList.remove('hidden');
     }
@@ -3355,6 +3416,7 @@ Règles strictes de lecture :
         cost: parseFloat(document.getElementById('prop-cost')?.value) || 0,
         currency: document.getElementById('prop-currency')?.value || 'USD',
         status: document.getElementById('prop-status')?.value || 'eval',
+        entity: document.getElementById('prop-entity')?.value || 'sasu',
         payouts: editId ? (propFirmAccounts.find((a) => a.id === editId)?.payouts || []) : []
       };
       if (editId) {
@@ -3404,6 +3466,7 @@ Règles strictes de lecture :
         document.getElementById('payout-amount').value = existing.amount ?? '';
         document.getElementById('payout-currency').value = existing.currency || acc.currency || 'USD';
         document.getElementById('payout-note').value = existing.note || '';
+        if (document.getElementById('payout-entity')) document.getElementById('payout-entity').value = existing.entity || acc.entity || 'sasu';
         document.getElementById('payout-cert-url').value = existing.cert && existing.cert.startsWith('http') ? existing.cert : '';
         tempPayoutCertData = existing.cert || '';
         tempPayoutCertName = existing.certName || (existing.cert ? 'Certificat joint' : '');
@@ -3413,6 +3476,7 @@ Règles strictes de lecture :
         document.getElementById('payout-currency').value = acc.currency || 'USD';
         document.getElementById('payout-cert-url').value = '';
         document.getElementById('payout-note').value = '';
+        if (document.getElementById('payout-entity')) document.getElementById('payout-entity').value = (acc.entity === 'perso' ? 'perso' : 'sasu');
       }
       updatePayoutCertPreviewUI();
       document.getElementById('prop-payout-modal')?.classList.remove('hidden');
@@ -3455,6 +3519,7 @@ Règles strictes de lecture :
         date: document.getElementById('payout-date')?.value || new Date().toISOString().slice(0, 10),
         amount,
         currency: document.getElementById('payout-currency')?.value || acc.currency || 'USD',
+        entity: document.getElementById('payout-entity')?.value || 'sasu',
         note: (document.getElementById('payout-note')?.value || '').trim(),
         cert: tempPayoutCertData || certUrl || '',
         certName: tempPayoutCertName || (certUrl ? 'Certificat (lien)' : '')
@@ -3808,7 +3873,7 @@ Règles strictes de lecture :
                 <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}</div>
+                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}${getEntityBadgeHtml(acc.entity)}</div>
                       <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -3871,6 +3936,7 @@ Règles strictes de lecture :
     function setAccTypeFilter(t) { accTypeFilter = t; renderAccountingView(); }
     function setAccSourceFilter(s) { accSourceFilter = s; renderAccountingView(); }
     function setAccCategoryFilter(c) { accCategoryFilter = c; renderAccountingView(); }
+    function setAccEntityFilter(e) { accEntityFilter = e; renderAccountingView(); }
 
     function updateAccVat(year, rawVal) {
       const n = parseFloat(String(rawVal).replace(',', '.'));
@@ -3902,6 +3968,7 @@ Règles strictes de lecture :
         populateAccEntryCategorySelect(e.category);
         document.getElementById('acc-entry-label').value = e.label || '';
         document.getElementById('acc-entry-amount').value = e.amount ?? '';
+        if (document.getElementById('acc-entry-entity')) document.getElementById('acc-entry-entity').value = e.entity || 'sasu';
       } else {
         title.textContent = '+ Écriture ponctuelle';
         idEl.value = '';
@@ -3911,6 +3978,7 @@ Règles strictes de lecture :
         populateAccEntryCategorySelect();
         document.getElementById('acc-entry-label').value = '';
         document.getElementById('acc-entry-amount').value = '';
+        if (document.getElementById('acc-entry-entity')) document.getElementById('acc-entry-entity').value = 'sasu';
       }
       document.getElementById('acc-entry-modal')?.classList.remove('hidden');
     }
@@ -3927,6 +3995,7 @@ Règles strictes de lecture :
         date: document.getElementById('acc-entry-date')?.value || new Date().toISOString().slice(0, 10),
         category: document.getElementById('acc-entry-category')?.value || 'Autre',
         label: (document.getElementById('acc-entry-label')?.value || '').trim() || 'Écriture manuelle',
+        entity: document.getElementById('acc-entry-entity')?.value || 'sasu',
         amount: Number(amount.toFixed(2))
       };
       if (editId) {
@@ -3969,6 +4038,7 @@ Règles strictes de lecture :
         document.getElementById('acc-rec-freq').value = r.frequency || 'monthly';
         document.getElementById('acc-rec-day').value = r.day || 1;
         document.getElementById('acc-rec-month').value = r.month || 1;
+        if (document.getElementById('acc-rec-entity')) document.getElementById('acc-rec-entity').value = r.entity || 'sasu';
       } else {
         title.textContent = '🔁 Charge fixe récurrente';
         idEl.value = '';
@@ -3977,6 +4047,7 @@ Règles strictes de lecture :
         document.getElementById('acc-rec-freq').value = 'monthly';
         document.getElementById('acc-rec-day').value = 1;
         document.getElementById('acc-rec-month').value = 1;
+        if (document.getElementById('acc-rec-entity')) document.getElementById('acc-rec-entity').value = 'sasu';
       }
       toggleAccRecMonthField();
       document.getElementById('acc-recurring-modal')?.classList.remove('hidden');
@@ -3996,7 +4067,8 @@ Règles strictes de lecture :
         amount: Number(amount.toFixed(2)),
         frequency: document.getElementById('acc-rec-freq')?.value || 'monthly',
         day: Math.min(28, Math.max(1, parseInt(document.getElementById('acc-rec-day')?.value || '1', 10))),
-        month: Math.min(12, Math.max(1, parseInt(document.getElementById('acc-rec-month')?.value || '1', 10)))
+        month: Math.min(12, Math.max(1, parseInt(document.getElementById('acc-rec-month')?.value || '1', 10))),
+        entity: document.getElementById('acc-rec-entity')?.value || 'sasu'
       };
       if (editId) {
         const idx = accountingRecurring.findIndex((x) => x.id === editId);
@@ -4076,6 +4148,7 @@ Règles strictes de lecture :
               date: acc.purchaseDate,
               type: 'expense',
               source: 'auto',
+              entity: acc.entity || 'sasu',
               category: 'Challenges Prop Firm',
               label: `Challenge ${acc.firm}${acc.label ? ` (${acc.label})` : ''}`,
               amount: Number(cEur.toFixed(2))
@@ -4091,6 +4164,7 @@ Règles strictes de lecture :
                 date: p.date,
                 type: 'income',
                 source: 'auto',
+                entity: p.entity || (acc.entity === 'perso' ? 'perso' : 'sasu'),
                 category: 'Payouts Prop Firm',
                 label: `Payout ${acc.firm}${p.note ? ` • ${p.note}` : ''}`,
                 amount: Number(pEur.toFixed(2))
@@ -4100,18 +4174,20 @@ Règles strictes de lecture :
         });
       });
 
-      // 2. Retraits Compte Propre (AUTO depuis la modale Capital)
+      // 2. Dépôts & Retraits Compte Propre (AUTO depuis la modale Capital)
       capitalFlows.forEach((f) => {
-        if (f.type === 'withdraw' && (f.date || '').startsWith(yearStr)) {
+        if ((f.date || '').startsWith(yearStr)) {
           const amt = Number(f.amount || 0);
           if (amt > 0) {
+            const isWithdraw = f.type === 'withdraw';
             rows.push({
-              id: `auto_wd_${f.id}`,
+              id: `auto_cf_${f.id}`,
               date: f.date,
-              type: 'income',
+              type: isWithdraw ? 'income' : 'expense',
               source: 'auto',
-              category: 'Retraits Compte Propre',
-              label: f.note || 'Retrait Compte Propre',
+              entity: f.entity || 'sasu',
+              category: isWithdraw ? 'Retraits Compte Propre' : 'Dépôts Compte Propre',
+              label: f.note || (isWithdraw ? 'Retrait Compte Propre' : 'Dépôt Compte Propre'),
               amount: Number(amt.toFixed(2))
             });
           }
@@ -4130,6 +4206,7 @@ Règles strictes de lecture :
             date: `${yearStr}-${mStr}-${dayStr}`,
             type: 'expense',
             source: 'recurring',
+            entity: r.entity || 'sasu',
             category: r.category || 'Autre',
             label: `${r.label} (annuel)`,
             amount: Number(r.amount || 0)
@@ -4144,6 +4221,7 @@ Règles strictes de lecture :
               date: dt,
               type: 'expense',
               source: 'recurring',
+              entity: r.entity || 'sasu',
               category: r.category || 'Autre',
               label: `${r.label} (mensuel)`,
               amount: Number(r.amount || 0),
@@ -4162,6 +4240,7 @@ Règles strictes de lecture :
             date: e.date,
             type: e.type || 'expense',
             source: 'manual',
+            entity: e.entity || 'sasu',
             category: e.category || 'Autre',
             label: e.label || 'Écriture',
             amount: Number(e.amount || 0)
@@ -4177,6 +4256,7 @@ Règles strictes de lecture :
           date: `${yearStr}-12-31`,
           type: vatVal > 0 ? 'income' : 'expense',
           source: 'vat',
+          entity: 'sasu',
           category: 'TVA Annuelle',
           label: vatVal > 0 ? `Crédit / Récupération TVA ${yearStr}` : `TVA à payer ${yearStr}`,
           amount: Math.abs(vatVal)
@@ -4193,7 +4273,8 @@ Règles strictes de lecture :
       const years = getAccAvailableYears();
       if (!years.includes(accYearFilter)) accYearFilter = years[0] || String(new Date().getFullYear());
 
-      const allYearRows = buildAccountingLedgerForYear(accYearFilter);
+      const rawYearRows = buildAccountingLedgerForYear(accYearFilter);
+      const allYearRows = accEntityFilter === 'all' ? rawYearRows : rawYearRows.filter((r) => (r.entity || 'sasu') === accEntityFilter);
       const totalIncome = allYearRows.filter((r) => r.type === 'income').reduce((s, r) => s + r.amount, 0);
       const totalExpense = allYearRows.filter((r) => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
       const vatVal = Number(accountingVatByYear[accYearFilter] || 0);
@@ -4270,6 +4351,12 @@ Règles strictes de lecture :
               <p class="text-xs text-zinc-500">Prop Firm synchronisé automatiquement + charges récurrentes + ligne TVA annuelle.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <select onchange="setAccEntityFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-900 text-xs font-bold">
+                <option value="all" ${accEntityFilter === 'all' ? 'selected' : ''}>Tout (SASU + CCA + Perso)</option>
+                <option value="sasu" ${accEntityFilter === 'sasu' ? 'selected' : ''}>SASU (Pro) uniquement</option>
+                <option value="cca" ${accEntityFilter === 'cca' ? 'selected' : ''}>CCA (Apports associé)</option>
+                <option value="perso" ${accEntityFilter === 'perso' ? 'selected' : ''}>Perso uniquement</option>
+              </select>
               <select onchange="setAccYearFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-bold">
                 ${years.map((y) => `<option value="${y}" ${y === accYearFilter ? 'selected' : ''}>Année ${y}</option>`).join('')}
               </select>
@@ -4380,6 +4467,7 @@ Règles strictes de lecture :
                 <thead class="bg-zinc-50 text-[10px] uppercase tracking-wider text-zinc-500 sticky top-0">
                   <tr>
                     <th class="px-3 py-2">Date</th>
+                    <th class="px-3 py-2">Poche</th>
                     <th class="px-3 py-2">Source</th>
                     <th class="px-3 py-2">Catégorie</th>
                     <th class="px-3 py-2">Libellé</th>
@@ -4391,6 +4479,7 @@ Règles strictes de lecture :
                   ${filteredRows.length ? filteredRows.map((r) => `
                     <tr class="hover:bg-zinc-50">
                       <td class="px-3 py-2 font-mono text-zinc-500 whitespace-nowrap">${escapeHtml(formatDateFR(r.date))}</td>
+                      <td class="px-3 py-2">${getEntityBadgeHtml(r.entity)}</td>
                       <td class="px-3 py-2">${sourceBadge(r.source)}</td>
                       <td class="px-3 py-2 font-semibold text-zinc-700">${escapeHtml(r.category)}</td>
                       <td class="px-3 py-2 text-zinc-900">${escapeHtml(r.label)}</td>
@@ -4402,7 +4491,7 @@ Règles strictes de lecture :
                         ` : '<span class="text-[10px] text-zinc-300">—</span>'}
                       </td>
                     </tr>
-                  `).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-zinc-400">Aucune écriture pour ${accYearFilter}.</td></tr>`}
+                  `).join('') : `<tr><td colspan="7" class="px-4 py-8 text-center text-zinc-400">Aucune écriture pour ${accYearFilter}.</td></tr>`}
                 </tbody>
               </table>
             </div>

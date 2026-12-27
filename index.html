@@ -32,7 +32,7 @@
       background-color: #121215 !important;
       border-color: #27272a !important;
     }
-    body.dark-mode .text-white,
+    body.dark-mode .text-zinc-900,
     body.dark-mode .text-zinc-800 {
       color: #f4f4f5 !important;
     }
@@ -70,7 +70,7 @@
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span id="header-title-badge" class="px-2.5 py-0.5 rounded bg-zinc-900 text-white text-xs font-extrabold tracking-wider uppercase">L-RX JOURNAL</span>
-            <h1 id="header-subtitle" class="text-sm sm:text-base font-bold text-white">Orderflow (VWAP / CVD) &amp; ICT Model 2022</h1>
+            <h1 id="header-subtitle" class="text-sm sm:text-base font-bold text-zinc-900">Orderflow (VWAP / CVD) &amp; ICT Model 2022</h1>
             <button type="button" onclick="openHeaderSettingsModal()" class="text-xs font-medium text-indigo-600 hover:underline">Modifier titre &amp; règles</button>
           </div>
           <p id="header-rules" class="text-xs text-zinc-500 leading-relaxed">
@@ -147,71 +147,71 @@
       </div>
     </header>
 
-    <!-- BARRE DE KPIs DU JOURNAL (14 KPIs - Style Option 1 : Cockpit sombre) -->
-    <section id="kpi-bar" class="rounded-2xl border border-emerald-950/80 p-3.5 sm:p-4 space-y-2.5 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+    <!-- BARRE DE KPIs DU JOURNAL (14 KPIs) -->
+    <section id="kpi-bar" class="space-y-2.5">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Trades pris</div>
-          <div id="kpi-total" class="mt-1 text-lg font-extrabold font-mono text-white">0</div>
+          <div id="kpi-total" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-            <span class="text-emerald-400">TP</span> • <span class="text-sky-400">BE</span> • <span class="text-rose-400">SL</span>
+            <span class="text-emerald-600">TP</span> • <span class="text-blue-600">BE</span> • <span class="text-rose-600">SL</span>
           </div>
-          <div id="kpi-breakdown" class="mt-1 text-base font-extrabold font-mono text-white">
-            <span class="text-emerald-400">0</span> • <span class="text-sky-400">0</span> • <span class="text-rose-400">0</span>
+          <div id="kpi-breakdown" class="mt-1 text-base font-extrabold font-mono text-zinc-900">
+            <span class="text-emerald-600">0</span> • <span class="text-blue-600">0</span> • <span class="text-rose-600">0</span>
           </div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Réussite</div>
-          <div id="kpi-winrate" class="mt-1 text-lg font-extrabold font-mono text-white">0 %</div>
+          <div id="kpi-winrate" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 %</div>
         </div>
-        <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300/80">Résultat</div>
-          <div id="kpi-net-r" class="mt-1 text-lg font-extrabold font-mono text-emerald-400">0 R</div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Résultat</div>
+          <div id="kpi-net-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Moyenne par trade</div>
-          <div id="kpi-avg-r" class="mt-1 text-lg font-extrabold font-mono text-white">0 R</div>
+          <div id="kpi-avg-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-3">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-rose-300/80">Pire baisse</div>
-          <div id="kpi-max-dd" class="mt-1 text-lg font-extrabold font-mono text-rose-400">0 R <span class="text-[10px] font-normal text-zinc-400">Max DD</span></div>
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire baisse</div>
+          <div id="kpi-max-dd" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R <span class="text-[10px] font-normal text-zinc-400">Max DD</span></div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">RR Moyen Pris</div>
-          <div id="kpi-avg-rr" class="mt-1 text-base font-extrabold font-mono text-zinc-100">1:0,0</div>
+          <div id="kpi-avg-rr" class="mt-1 text-base font-extrabold font-mono text-zinc-900">1:0,0</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gain Moyen</div>
-          <div id="kpi-avg-win" class="mt-1 text-base font-extrabold font-mono text-emerald-400">+0 R</div>
+          <div id="kpi-avg-win" class="mt-1 text-base font-extrabold font-mono text-emerald-600">+0 R</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Facteur de Profit</div>
-          <div id="kpi-pf" class="mt-1 text-base font-extrabold font-mono text-zinc-100">0,00</div>
+          <div id="kpi-pf" class="mt-1 text-base font-extrabold font-mono text-zinc-900">0,00</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleure Série</div>
-          <div id="kpi-best-streak" class="mt-1 text-base font-extrabold font-mono text-emerald-400">0 TP</div>
+          <div id="kpi-best-streak" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 TP</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Série</div>
-          <div id="kpi-worst-streak" class="mt-1 text-base font-extrabold font-mono text-rose-400">0 SL</div>
+          <div id="kpi-worst-streak" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 SL</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Dernière Série</div>
-          <div id="kpi-cur-streak" class="mt-1 text-base font-extrabold font-mono text-zinc-100">—</div>
+          <div id="kpi-cur-streak" class="mt-1 text-base font-extrabold font-mono text-zinc-900">—</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleur Mois</div>
-          <div id="kpi-best-month" class="mt-1 text-base font-extrabold font-mono text-emerald-400">0 R</div>
+          <div id="kpi-best-month" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 R</div>
         </div>
-        <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <div class="bg-white rounded-xl border border-zinc-200 p-3">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Mois</div>
-          <div id="kpi-worst-month" class="mt-1 text-base font-extrabold font-mono text-rose-400">0 R</div>
+          <div id="kpi-worst-month" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 R</div>
         </div>
       </div>
     </section>
@@ -229,9 +229,9 @@
           <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Résultat</label>
           <select id="filter-status" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-bold bg-white">
             <option value="all">Tous</option>
-            <option value="TP" class="text-emerald-400 font-bold">TP</option>
-            <option value="SL" class="text-rose-400 font-bold">SL</option>
-            <option value="BE" class="text-sky-400 font-bold">BE</option>
+            <option value="TP" class="text-emerald-600 font-bold">TP</option>
+            <option value="SL" class="text-rose-600 font-bold">SL</option>
+            <option value="BE" class="text-blue-600 font-bold">BE</option>
           </select>
         </div>
         <div>
@@ -302,7 +302,7 @@
         </button>
       </div>
 
-      <button type="button" onclick="clearAllTradesConfirm()" class="text-xs font-medium text-rose-400 hover:underline">
+      <button type="button" onclick="clearAllTradesConfirm()" class="text-xs font-medium text-rose-600 hover:underline">
         Vider le journal (partir vierge)
       </button>
     </section>
@@ -352,7 +352,7 @@
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto">
       <div class="sticky top-0 z-10 px-6 py-4 border-b border-zinc-200 bg-white flex items-center justify-between">
         <div>
-          <h2 id="trade-modal-title" class="text-base font-bold text-white">Nouvelle fiche de trade</h2>
+          <h2 id="trade-modal-title" class="text-base font-bold text-zinc-900">Nouvelle fiche de trade</h2>
           <p class="text-xs text-zinc-500">Renseigne les infos clés du trade et colle ta capture graphique (Ctrl+V).</p>
         </div>
         <button type="button" onclick="closeTradeModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition">✕</button>
@@ -448,7 +448,7 @@
             <input type="number" step="0.01" id="field-entry-price" oninput="recalculateRRFromPrices()" placeholder="ex: 25728.25" class="w-full px-3 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-semibold" />
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-1">Stop Loss (SL)</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-rose-600 mb-1">Stop Loss (SL)</label>
             <input type="number" step="0.01" id="field-sl-price" oninput="recalculateRRFromPrices()" placeholder="ex: 25715.00" class="w-full px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-mono font-semibold" />
           </div>
           <div>
@@ -472,7 +472,7 @@
         <div class="rounded-xl border border-zinc-200 p-3.5 bg-zinc-50/60 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Éléments déterminants du trade</span>
-            <button type="button" onclick="clearModalFactors()" class="text-[10px] font-semibold text-zinc-400 hover:text-rose-400 transition">Tout décocher</button>
+            <button type="button" onclick="clearModalFactors()" class="text-[10px] font-semibold text-zinc-400 hover:text-rose-600 transition">Tout décocher</button>
           </div>
           <div id="modal-factors-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
         </div>
@@ -492,7 +492,7 @@
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-white">⚙ Capital Compte Propre, Dépôts &amp; Retraits</h3>
+          <h3 class="text-base font-bold text-zinc-900">⚙ Capital Compte Propre, Dépôts &amp; Retraits</h3>
           <p class="text-xs text-zinc-500">Suis ton capital initial, tes apports, tes retraits et ton solde actuel.</p>
         </div>
         <button type="button" onclick="closeCapitalModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
@@ -553,7 +553,7 @@
   <div id="prop-account-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 id="prop-modal-title" class="text-base font-bold text-white">Nouveau Challenge Prop Firm</h3>
+        <h3 id="prop-modal-title" class="text-base font-bold text-zinc-900">Nouveau Challenge Prop Firm</h3>
         <button type="button" onclick="closePropAccountModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/70 transition">✕</button>
       </div>
       <div class="p-6 space-y-4">
@@ -571,26 +571,26 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Prop Firm / Programme</label>
-            <input type="text" id="prop-firm-name" placeholder="ex: Topstep 50K" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-white" />
+            <input type="text" id="prop-firm-name" placeholder="ex: Topstep 50K" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Identifiant / Libellé du compte</label>
-            <input type="text" id="prop-account-label" placeholder="ex: TS-50K #1 ou XFA-02" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono text-white" />
+            <input type="text" id="prop-account-label" placeholder="ex: TS-50K #1 ou XFA-02" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono text-zinc-900" />
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date d'achat (JJ/MM/AAAA)</label>
-            <input type="date" id="prop-purchase-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-white" />
+            <input type="date" id="prop-purchase-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Coût</label>
-            <input type="number" step="0.01" id="prop-cost" placeholder="102" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-semibold text-white" />
+            <input type="number" step="0.01" id="prop-cost" placeholder="102" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-semibold text-zinc-900" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
-            <select id="prop-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-white bg-white">
+            <select id="prop-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="USD">$ USD</option>
               </select>
           </div>
@@ -599,7 +599,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Statut actuel du compte</label>
-            <select id="prop-status" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-white bg-white">
+            <select id="prop-status" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="eval">🟡 En Évaluation</option>
               <option value="funded">🟢 Funded / XFA (Actif)</option>
               <option value="blown">🔴 Cramé / Échoué</option>
@@ -607,7 +607,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Origine du paiement</label>
-            <select id="prop-entity" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-white bg-white">
+            <select id="prop-entity" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="sasu">SASU (Pro)</option>
               <option value="cca">CCA (Apport associé)</option>
               <option value="perso">Perso</option>
@@ -639,7 +639,7 @@
         <div class="grid grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Date du Payout (JJ/MM/AAAA)</label>
-            <input type="date" id="payout-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-white" />
+            <input type="date" id="payout-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900" />
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Montant Net Reçu</label>
@@ -647,7 +647,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Devise</label>
-            <select id="payout-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-white bg-white">
+            <select id="payout-currency" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-sm font-semibold text-zinc-900 bg-white">
               <option value="USD">$ USD</option>
               </select>
           </div>
@@ -667,7 +667,7 @@
             <img id="payout-cert-thumb" src="" alt="Aperçu certificat" class="hidden w-full max-h-36 object-contain rounded bg-zinc-950 border border-zinc-200" />
             <div class="flex items-center justify-between">
               <span id="payout-cert-filename" class="font-medium text-emerald-800 truncate">Certificat joint</span>
-              <button type="button" onclick="clearPayoutCert()" class="text-rose-400 hover:underline font-semibold ml-2">Retirer</button>
+              <button type="button" onclick="clearPayoutCert()" class="text-rose-600 hover:underline font-semibold ml-2">Retirer</button>
             </div>
           </div>
         </div>
@@ -675,7 +675,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Encaissé sur</label>
-            <select id="payout-entity" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-white bg-white">
+            <select id="payout-entity" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-semibold text-zinc-900 bg-white">
               <option value="sasu">SASU (Pro)</option>
               <option value="perso">Perso</option>
             </select>
@@ -698,7 +698,7 @@
   <div id="apikey-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">✨ Clé API Google Gemini</h3>
+        <h3 class="text-base font-bold text-zinc-900">✨ Clé API Google Gemini</h3>
         <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <p class="text-xs text-zinc-500">Utilisée pour lire automatiquement tes captures d'écran (actif, timeframe, heure NY, sens, prix d'entrée/SL/TP et résumé). Détecte automatiquement les modèles actifs sur ton compte (<code>AIza...</code> ou <code>AQ....</code>).</p>
@@ -714,7 +714,7 @@
   <div id="gdrive-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">☁️ Synchronisation Google Drive</h3>
+        <h3 class="text-base font-bold text-zinc-900">☁️ Synchronisation Google Drive</h3>
         <button type="button" onclick="closeGdriveModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
 
@@ -764,7 +764,7 @@
   <div id="header-settings-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">✏️ Titre &amp; Règles du Journal</h3>
+        <h3 class="text-base font-bold text-zinc-900">✏️ Titre &amp; Règles du Journal</h3>
         <button type="button" onclick="closeHeaderSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="space-y-3">
@@ -793,7 +793,7 @@
   <div id="acc-entry-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 id="acc-entry-modal-title" class="text-base font-bold text-white">+ Écriture ponctuelle</h3>
+        <h3 id="acc-entry-modal-title" class="text-base font-bold text-zinc-900">+ Écriture ponctuelle</h3>
         <button type="button" onclick="closeAccEntryModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-3.5">
@@ -845,7 +845,7 @@
   <div id="acc-recurring-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 id="acc-rec-modal-title" class="text-base font-bold text-white">🔁 Charge fixe récurrente</h3>
+        <h3 id="acc-rec-modal-title" class="text-base font-bold text-zinc-900">🔁 Charge fixe récurrente</h3>
         <button type="button" onclick="closeAccRecurringModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-3.5">
@@ -906,7 +906,7 @@
   <div id="acc-categories-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 class="text-base font-bold text-white">⚙ Catégories Comptabilité</h3>
+        <h3 class="text-base font-bold text-zinc-900">⚙ Catégories Comptabilité</h3>
         <button type="button" onclick="closeAccCategoriesModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
@@ -919,11 +919,11 @@
           <button type="button" onclick="addAccCategory()" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-bold">+ Ajouter</button>
         </div>
         <div class="space-y-2">
-          <div class="text-[10px] font-bold uppercase text-rose-400">Catégories Dépenses</div>
+          <div class="text-[10px] font-bold uppercase text-rose-600">Catégories Dépenses</div>
           <div id="acc-cat-list-expense" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div class="space-y-2">
-          <div class="text-[10px] font-bold uppercase text-emerald-400">Catégories Recettes</div>
+          <div class="text-[10px] font-bold uppercase text-emerald-600">Catégories Recettes</div>
           <div id="acc-cat-list-income" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div class="flex justify-end pt-2 border-t border-zinc-100">
@@ -2156,13 +2156,13 @@
           <div class="px-3 py-2 flex items-center justify-between gap-2">
             <div>
               <span class="font-mono text-zinc-400 mr-2">${escapeHtml(formatDateFR(f.date))}</span>
-              <span class="font-bold ${isDeposit ? 'text-emerald-400' : 'text-rose-400'}">${isDeposit ? '+ Dépôt' : '- Retrait'}</span>
+              <span class="font-bold ${isDeposit ? 'text-emerald-600' : 'text-rose-600'}">${isDeposit ? '+ Dépôt' : '- Retrait'}</span>
               <span class="ml-1.5">${getEntityBadgeHtml(f.entity)}</span>
               <span class="text-zinc-600 ml-2">${escapeHtml(f.note || '')}</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="font-mono font-bold ${isDeposit ? 'text-emerald-700' : 'text-rose-700'}">${isDeposit ? '+' : '-'}${formatNumberFR(Number(f.amount || 0), 2)} ${escapeHtml(personalCurrency)}</span>
-              <button type="button" onclick="deleteCapitalFlow(${idx})" class="text-zinc-400 hover:text-rose-400">✕</button>
+              <button type="button" onclick="deleteCapitalFlow(${idx})" class="text-zinc-400 hover:text-rose-600">✕</button>
             </div>
           </div>
         `;
@@ -2239,7 +2239,7 @@
       const tabStyles = {
         journal: {
           active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-zinc-900 border-zinc-900 text-white',
-          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-white'
+          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900'
         },
         stats: {
           active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-indigo-600 border-indigo-600 text-white',
@@ -2432,10 +2432,10 @@
 
       const setText = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
       setText('kpi-total', String(total));
-      setText('kpi-breakdown', `<span class="text-emerald-400">${tps}</span> • <span class="text-sky-400">${bes}</span> • <span class="text-rose-400">${sls}</span>`);
+      setText('kpi-breakdown', `<span class="text-emerald-600">${tps}</span> • <span class="text-blue-600">${bes}</span> • <span class="text-rose-600">${sls}</span>`);
       setText('kpi-winrate', `${winrate} %`);
-      setText('kpi-net-r', `<span class="${netR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatSignedR(netR)}</span>`);
-      setText('kpi-avg-r', `<span class="${avgR >= 0 ? 'text-white' : 'text-rose-400'}">${avgR >= 0 ? '+' : ''}${formatNumberFR(avgR, 2)} R</span>`);
+      setText('kpi-net-r', `<span class="${netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedR(netR)}</span>`);
+      setText('kpi-avg-r', `<span class="${avgR >= 0 ? 'text-zinc-900' : 'text-rose-600'}">${avgR >= 0 ? '+' : ''}${formatNumberFR(avgR, 2)} R</span>`);
       setText('kpi-max-dd', `-${formatNumberFR(maxDd, 1)} R <span class="text-[10px] font-normal text-zinc-400">Max DD</span>`);
       setText('kpi-avg-rr', `1:${formatNumberFR(Math.max(0, avgWin), 1)}`);
       setText('kpi-avg-win', `+${formatNumberFR(avgWin, 1)} R`);
@@ -2444,7 +2444,7 @@
       setText('kpi-worst-streak', `${worstStreak} SL`);
       setText('kpi-cur-streak', curStreakLabel);
       setText('kpi-best-month', `${bestMonth > 0 ? '+' : ''}${formatNumberFR(bestMonth, 1)} R`);
-      setText('kpi-worst-month', `<span class="${worstMonth >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R</span>`);
+      setText('kpi-worst-month', `<span class="${worstMonth >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R</span>`);
     }
 
     function navigateTrade(delta) {
@@ -2495,15 +2495,15 @@
 
         const statusBadge =
           t.status === 'TP'
-            ? `<span class="font-mono font-bold text-[11px] text-emerald-400">■ TP ${formatSignedR(t.resultR)}</span>`
+            ? `<span class="font-mono font-bold text-[11px] text-emerald-600">■ TP ${formatSignedR(t.resultR)}</span>`
             : t.status === 'SL'
-            ? `<span class="font-mono font-bold text-[11px] text-rose-400">■ SL ${formatSignedR(t.resultR)}</span>`
-            : `<span class="font-mono font-bold text-[11px] text-sky-400">■ BE 0,00 R</span>`;
+            ? `<span class="font-mono font-bold text-[11px] text-rose-600">■ SL ${formatSignedR(t.resultR)}</span>`
+            : `<span class="font-mono font-bold text-[11px] text-blue-600">■ BE 0,00 R</span>`;
 
         const hasPnl = t.pnlAmount !== undefined && t.pnlAmount !== '' && !Number.isNaN(Number(t.pnlAmount));
         const pnlNum = hasPnl ? Number(t.pnlAmount) : 0;
         const pnlBadge = hasPnl
-          ? `<span class="font-mono font-bold text-[11px] ${pnlNum > 0 ? 'text-emerald-400' : pnlNum < 0 ? 'text-rose-400' : 'text-zinc-500'}">${pnlNum > 0 ? '+' : ''}${formatNumberFR(pnlNum, 2)} $</span>`
+          ? `<span class="font-mono font-bold text-[11px] ${pnlNum > 0 ? 'text-emerald-600' : pnlNum < 0 ? 'text-rose-600' : 'text-zinc-500'}">${pnlNum > 0 ? '+' : ''}${formatNumberFR(pnlNum, 2)} $</span>`
           : '';
 
         return `
@@ -2513,14 +2513,14 @@
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMergeSelection('${t.id}', event)" title="Cocher pour fusionner" class="mt-1 w-4 h-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
                 <div class="text-center shrink-0 w-16">
                   <div class="text-[10px] text-zinc-400 lowercase">${escapeHtml(dayName)}</div>
-                  <div class="text-[11px] font-extrabold font-mono text-white">${escapeHtml(dayMonth)}</div>
+                  <div class="text-[11px] font-extrabold font-mono text-zinc-900">${escapeHtml(dayMonth)}</div>
                   <div class="text-[10px] font-mono text-zinc-400">${escapeHtml(t.time || '')}</div>
                   <div class="text-[9px] font-semibold text-zinc-400 truncate">${escapeHtml(kz)}</div>
                 </div>
                 <div class="min-w-0 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-800">${escapeHtml(shortSetup)}</span>
-                    <span class="text-xs font-extrabold text-white">${escapeHtml(t.asset || '')}</span>
+                    <span class="text-xs font-extrabold text-zinc-900">${escapeHtml(t.asset || '')}</span>
                     <span class="text-xs font-semibold ${t.side === 'LONG' ? 'text-emerald-700' : 'text-rose-700'}">${t.side === 'LONG' ? 'Achat' : 'Vente'}</span>
                     <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px] font-mono text-zinc-500">${escapeHtml(t.tf || '')}</span>
                   </div>
@@ -2569,7 +2569,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="font-mono text-zinc-400 font-semibold">${activeIdx + 1} / ${list.length}</span>
               <span class="text-zinc-300">•</span>
-              <span class="font-extrabold text-white">${escapeHtml(activeTrade.asset)}</span>
+              <span class="font-extrabold text-zinc-900">${escapeHtml(activeTrade.asset)}</span>
               <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">KZ : ${escapeHtml(kz)}</span>
               <span class="px-2.5 py-0.5 rounded-md font-bold bg-sky-100 text-sky-800 border border-sky-200">Compte Propre</span>
               ${activeTrade.unreviewed ? `<span class="px-2.5 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200">Import CSV • À compléter</span>` : ''}
@@ -2577,7 +2577,7 @@
 
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="openTradeModal('${activeTrade.id}')" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition">Éditer</button>
-              <button type="button" onclick="deleteTrade('${activeTrade.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-400 transition">Supprimer</button>
+              <button type="button" onclick="deleteTrade('${activeTrade.id}')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-white hover:bg-rose-50 text-xs font-semibold text-rose-600 transition">Supprimer</button>
               <button type="button" onclick="navigateTrade(-1)" title="Trade précédent" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-600">←</button>
               <button type="button" onclick="navigateTrade(1)" title="Trade suivant" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-bold text-zinc-600">→</button>
             </div>
@@ -2585,7 +2585,7 @@
 
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${escapeHtml(formatFullDateFR(activeTrade.date))}</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">${escapeHtml(formatFullDateFR(activeTrade.date))}</h2>
               <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">
                 ${escapeHtml(shortSetupUpper)} • TF ${escapeHtml(activeTrade.tf)} • ${sideLabelUpper} • ${entryTypeUpper} • DÉCISION À ${escapeHtml(activeTrade.time)} NY
               </p>
@@ -2603,18 +2603,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-zinc-50/80 border border-zinc-200">
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Prix d'entrée</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-white">${escapeHtml(activeTrade.entryPrice || '—')}</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-zinc-900">${escapeHtml(activeTrade.entryPrice || '—')}</div>
             </div>
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Stop Loss (SL)</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-rose-400">
+              <div class="mt-0.5 text-base font-extrabold font-mono text-rose-600">
                 ${escapeHtml(activeTrade.slPrice || '—')}
                 ${slPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(slPts, 2)} pts)</span>` : ''}
               </div>
             </div>
             <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">TP envisagé / Sortie</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-emerald-400">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">TP envisagé / Sortie</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-emerald-600">
                 ${escapeHtml(activeTrade.exitPrice || '—')}
                 ${tpPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(tpPts, 2)} pts)</span>` : ''}
               </div>
@@ -3381,14 +3381,14 @@ Règles strictes de lecture :
           ${items.map((it) => `
             <div class="flex flex-col items-center text-center">
               <div class="h-32 flex items-end justify-center gap-1.5 w-full">
-                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-rose-400 mb-0.5">${it.sl || ''}</span><div class="w-3.5 rounded-t bg-rose-500" style="height:${Math.round((it.sl / maxVal) * 105)}px"></div></div>
-                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-emerald-400 mb-0.5">${it.tp || ''}</span><div class="w-3.5 rounded-t bg-emerald-500" style="height:${Math.round((it.tp / maxVal) * 105)}px"></div></div>
-                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-sky-400 mb-0.5">${it.be || ''}</span><div class="w-3.5 rounded-t bg-blue-500" style="height:${Math.round((it.be / maxVal) * 105)}px"></div></div>
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-rose-600 mb-0.5">${it.sl || ''}</span><div class="w-3.5 rounded-t bg-rose-500" style="height:${Math.round((it.sl / maxVal) * 105)}px"></div></div>
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-emerald-600 mb-0.5">${it.tp || ''}</span><div class="w-3.5 rounded-t bg-emerald-500" style="height:${Math.round((it.tp / maxVal) * 105)}px"></div></div>
+                <div class="flex flex-col items-center"><span class="text-[10px] font-mono font-bold text-blue-600 mb-0.5">${it.be || ''}</span><div class="w-3.5 rounded-t bg-blue-500" style="height:${Math.round((it.be / maxVal) * 105)}px"></div></div>
               </div>
               <div class="w-full mt-2 pt-2 border-t border-zinc-100">
-                <div class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-bold text-white truncate max-w-full">${escapeHtml(it.label)}</div>
+                <div class="inline-block px-2 py-0.5 rounded bg-zinc-100 text-[11px] font-bold text-zinc-900 truncate max-w-full">${escapeHtml(it.label)}</div>
                 <div class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(it.sub)}</div>
-                <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}</div>
+                <div class="mt-0.5 text-[11px] font-mono font-semibold ${it.netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${it.count ? `${it.wr}% • ${formatSignedR(it.netR)}` : '0 trade'}</div>
               </div>
             </div>
           `).join('')}
@@ -3434,36 +3434,36 @@ Règles strictes de lecture :
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Jours (Lundi – Vendredi)</h3><p class="text-xs text-zinc-400">SL / TP / BE et rendement net en R.</p></div>
-              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Jours (Lundi – Vendredi)</h3><p class="text-xs text-zinc-400">SL / TP / BE et rendement net en R.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(dayStats, maxDayCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Sessions (Heure NY)</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par Killzone.</p></div>
-              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Sessions (Heure NY)</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par Killzone.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(kzStats, maxKzCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
-              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(setupStats, maxSetupCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Unité de Temps</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par timeframe.</p></div>
-              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Unité de Temps</h3><p class="text-xs text-zinc-400">Répartition SL / TP / BE par timeframe.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(tfStats, maxTfCount)}
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5 lg:col-span-2">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-white">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
-              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-600">■ SL</span><span class="text-emerald-600">■ TP</span><span class="text-blue-600">■ BE</span></div>
             </div>
             ${renderBarGroup(factorStats, maxFactorCount)}
           </div>
@@ -3961,7 +3961,7 @@ Règles strictes de lecture :
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-base font-extrabold text-white">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
+            <div><h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
             <div class="flex items-center gap-3">
               <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-200 font-mono text-xs font-bold text-zinc-600">Devise : USD ($)</span>
               <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Nouveau Challenge</button>
@@ -3974,7 +3974,7 @@ Règles strictes de lecture :
               ${families.map((fam) => `<button type="button" onclick="setPropFirmFilter('${escapeHtml(fam)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${propFirmFilter === fam ? 'bg-indigo-600 text-white' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'}">${escapeHtml(fam)} (${familyCounts[fam]})</button>`).join('')}
             </div>
             <div class="flex flex-wrap items-center gap-3 text-xs">
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700"><input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" class="rounded border-zinc-300 text-rose-400" /><span>Masquer les cramés${hiddenBlownCount > 0 ? ` (${hiddenBlownCount})` : ''}</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 font-semibold text-zinc-700"><input type="checkbox" ${propHideBlown ? 'checked' : ''} onchange="togglePropHideBlown(this.checked)" class="rounded border-zinc-300 text-rose-600" /><span>Masquer les cramés${hiddenBlownCount > 0 ? ` (${hiddenBlownCount})` : ''}</span></label>
               <select onchange="setPropStatusFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold text-zinc-800">
                 <option value="all" ${propStatusFilter === 'all' ? 'selected' : ''}>Tous les statuts</option>
                 <option value="eval" ${propStatusFilter === 'eval' ? 'selected' : ''}>🟡 En Évaluation</option>
@@ -3991,10 +3991,10 @@ Règles strictes de lecture :
             </label>
           </div>
           <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-400">-${formatNumberFR(totalCostEur, 2)} $</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-400">+${formatNumberFR(totalPayoutEur, 2)} $</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} $</div></div>
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div><div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-400'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Coût Total Challenges</div><div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalCostEur, 2)} $</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Total Payouts Reçus</div><div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalPayoutEur, 2)} $</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">Profit Net Prop Firm</div><div class="mt-1 text-lg font-extrabold font-mono ${netProfitEur >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 2)} $</div></div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200"><div class="text-[10px] font-bold uppercase text-zinc-400">ROI Global</div><div class="mt-1 text-lg font-extrabold font-mono ${roiPct >= 0 ? 'text-indigo-600' : 'text-rose-600'}">${roiPct >= 0 ? '+' : ''}${formatNumberFR(roiPct, 1)} %</div></div>
           </div>
         </div>
 
@@ -4015,13 +4015,13 @@ Règles strictes de lecture :
                 <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-white">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}${getEntityBadgeHtml(acc.entity)}</div>
+                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}${getEntityBadgeHtml(acc.entity)}</div>
                       <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
                       <button type="button" onclick="openPropPayoutModal('${acc.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Payout</button>
                       <button type="button" onclick="openPropAccountModal('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-zinc-200 hover:bg-zinc-50 text-xs font-semibold">Éditer</button>
-                      <button type="button" onclick="deletePropAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-400 hover:bg-rose-50 text-xs font-semibold">✕</button>
+                      <button type="button" onclick="deletePropAccount('${acc.id}')" class="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">✕</button>
                     </div>
                   </div>
                   <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs"><span class="text-zinc-500">${accPayouts.length} payout(s)</span><span class="font-mono font-bold text-emerald-700">Total reçu : +${formatNumberFR(accPaySum, 2)} ${sym}</span></div>
@@ -4041,13 +4041,13 @@ Règles strictes de lecture :
                       <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                           ${isImgCert ? `<img src="${p.cert}" onclick="openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 cursor-zoom-in" />` : ''}
-                          <span class="font-bold text-white truncate">${escapeHtml(p.firm)}</span>
+                          <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                           <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
                           ${p.cert ? `<button type="button" onclick="downloadPayoutCertificate('${p.id}');" class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">⬇</button>` : ''}
                           <button type="button" onclick="openPropPayoutModal('${p.accountId}', '${p.id}');" class="text-zinc-400 hover:text-indigo-600 text-xs font-bold px-1">✎</button>
-                          <button type="button" onclick="deletePropPayout('${p.accountId}', '${p.id}');" class="text-zinc-400 hover:text-rose-400 text-xs font-bold px-1">✕</button>
+                          <button type="button" onclick="deletePropPayout('${p.accountId}', '${p.id}');" class="text-zinc-400 hover:text-rose-600 text-xs font-bold px-1">✕</button>
                         </div>
                       </div>
                       <div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(formatDateFR(p.date))} ${p.note ? `• ${escapeHtml(p.note)}` : ''}</div>
@@ -4496,7 +4496,7 @@ Règles strictes de lecture :
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-extrabold text-white">📒 Comptabilité &amp; Trésorerie Trading</h2>
+              <h2 class="text-base font-extrabold text-zinc-900">📒 Comptabilité &amp; Trésorerie Trading</h2>
               <p class="text-xs text-zinc-500">Prop Firm synchronisé automatiquement + charges récurrentes + ligne TVA annuelle.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -4518,11 +4518,11 @@ Règles strictes de lecture :
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Total Recettes (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-400">+${formatNumberFR(totalIncome, 2)} $</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalIncome, 2)} $</div>
             </div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Total Dépenses (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono text-rose-400">-${formatNumberFR(totalExpense, 2)} $</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalExpense, 2)} $</div>
             </div>
             <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
               <div class="text-[10px] font-bold uppercase text-amber-800">Solde TVA Annuel ($)</div>
@@ -4537,7 +4537,7 @@ Règles strictes de lecture :
             </div>
             <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
               <div class="text-[10px] font-bold uppercase text-zinc-400">Résultat Net (${accYearFilter})</div>
-              <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} $</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} $</div>
             </div>
           </div>
         </div>
@@ -4580,13 +4580,13 @@ Règles strictes de lecture :
                 ${accountingRecurring.map((r) => `
                   <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <div class="font-bold text-white truncate">${escapeHtml(r.label)}</div>
+                      <div class="font-bold text-zinc-900 truncate">${escapeHtml(r.label)}</div>
                       <div class="text-[10px] text-zinc-400">${escapeHtml(r.category)} • ${r.frequency === 'yearly' ? `Annuel (mois ${r.month})` : `Mensuel (le ${r.day})`}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <span class="font-mono font-bold text-rose-400">-${formatNumberFR(Number(r.amount), 2)} $</span>
+                      <span class="font-mono font-bold text-rose-600">-${formatNumberFR(Number(r.amount), 2)} $</span>
                       <button type="button" onclick="openAccRecurringModal('${r.id}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>
-                      <button type="button" onclick="deleteAccRecurring('${r.id}')" class="text-zinc-400 hover:text-rose-400 font-bold px-1">✕</button>
+                      <button type="button" onclick="deleteAccRecurring('${r.id}')" class="text-zinc-400 hover:text-rose-600 font-bold px-1">✕</button>
                     </div>
                   </div>
                 `).join('')}
@@ -4636,12 +4636,12 @@ Règles strictes de lecture :
                       <td class="px-3 py-2">${getEntityBadgeHtml(r.entity)}</td>
                       <td class="px-3 py-2">${sourceBadge(r.source)}</td>
                       <td class="px-3 py-2 font-semibold text-zinc-700">${escapeHtml(r.category)}</td>
-                      <td class="px-3 py-2 text-white">${escapeHtml(r.label)}</td>
-                      <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} $</td>
+                      <td class="px-3 py-2 text-zinc-900">${escapeHtml(r.label)}</td>
+                      <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} $</td>
                       <td class="px-3 py-2 text-right whitespace-nowrap">
                         ${r.source === 'manual' ? `
                           <button type="button" onclick="openAccEntryModal('${r.rawId}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>
-                          <button type="button" onclick="deleteAccEntry('${r.rawId}')" class="text-zinc-400 hover:text-rose-400 font-bold px-1">✕</button>
+                          <button type="button" onclick="deleteAccEntry('${r.rawId}')" class="text-zinc-400 hover:text-rose-600 font-bold px-1">✕</button>
                         ` : '<span class="text-[10px] text-zinc-300">—</span>'}
                       </td>
                     </tr>

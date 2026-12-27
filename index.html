@@ -147,14 +147,14 @@
       </div>
     </header>
 
-    <!-- BARRE DE KPIs DU JOURNAL (14 KPIs) -->
-    <section id="kpi-bar" class="space-y-2.5">
+    <!-- BARRE DE KPIs DU JOURNAL (14 KPIs - Style Option 2) -->
+    <section id="kpi-bar" class="rounded-2xl border border-slate-200/90 bg-slate-200/60 p-3 sm:p-3.5 space-y-2.5 shadow-inner">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-zinc-800 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Trades pris</div>
           <div id="kpi-total" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-indigo-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
             <span class="text-emerald-600">TP</span> • <span class="text-blue-600">BE</span> • <span class="text-rose-600">SL</span>
           </div>
@@ -162,54 +162,54 @@
             <span class="text-emerald-600">0</span> • <span class="text-blue-600">0</span> • <span class="text-rose-600">0</span>
           </div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-indigo-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Réussite</div>
           <div id="kpi-winrate" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 %</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-emerald-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Résultat</div>
           <div id="kpi-net-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-emerald-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Moyenne par trade</div>
           <div id="kpi-avg-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-rose-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire baisse</div>
           <div id="kpi-max-dd" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R <span class="text-[10px] font-normal text-zinc-400">Max DD</span></div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-zinc-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">RR Moyen Pris</div>
           <div id="kpi-avg-rr" class="mt-1 text-base font-extrabold font-mono text-zinc-900">1:0,0</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-emerald-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gain Moyen</div>
           <div id="kpi-avg-win" class="mt-1 text-base font-extrabold font-mono text-emerald-600">+0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-indigo-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Facteur de Profit</div>
           <div id="kpi-pf" class="mt-1 text-base font-extrabold font-mono text-zinc-900">0,00</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-emerald-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleure Série</div>
           <div id="kpi-best-streak" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 TP</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-rose-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Série</div>
           <div id="kpi-worst-streak" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 SL</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-zinc-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Dernière Série</div>
           <div id="kpi-cur-streak" class="mt-1 text-base font-extrabold font-mono text-zinc-900">—</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-emerald-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleur Mois</div>
           <div id="kpi-best-month" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-zinc-200 p-3">
+        <div class="bg-white rounded-xl border border-zinc-200/80 border-t-[3px] border-t-rose-500 p-3 shadow-sm">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Mois</div>
           <div id="kpi-worst-month" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 R</div>
         </div>

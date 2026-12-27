@@ -31,7 +31,7 @@
         <div class="space-y-1">
           <div class="flex flex-wrap items-center gap-2">
             <span id="header-title-badge" class="px-2.5 py-0.5 rounded bg-zinc-900 text-white text-xs font-extrabold tracking-wider uppercase">L-RX JOURNAL</span>
-            <h1 id="header-subtitle" class="text-sm sm:text-base font-bold text-white">Orderflow (VWAP / CVD) &amp; ICT Model 2022</h1>
+            <h1 id="header-subtitle" class="text-sm sm:text-base font-bold text-zinc-900">Orderflow (VWAP / CVD) &amp; ICT Model 2022</h1>
             <button type="button" onclick="openHeaderSettingsModal()" class="text-xs font-medium text-indigo-600 hover:underline">Modifier titre &amp; règles</button>
           </div>
           <p id="header-rules" class="text-xs text-zinc-500 leading-relaxed">
@@ -2524,15 +2524,15 @@
 
         const statusBadge =
           t.status === 'TP'
-            ? `<span class="font-mono font-bold text-[11px] text-emerald-400">■ TP ${formatSignedR(t.resultR)}</span>`
+            ? `<span class="font-mono font-bold text-[11px] text-emerald-600">■ TP ${formatSignedR(t.resultR)}</span>`
             : t.status === 'SL'
-            ? `<span class="font-mono font-bold text-[11px] text-rose-400">■ SL ${formatSignedR(t.resultR)}</span>`
-            : `<span class="font-mono font-bold text-[11px] text-sky-400">■ BE 0,00 R</span>`;
+            ? `<span class="font-mono font-bold text-[11px] text-rose-600">■ SL ${formatSignedR(t.resultR)}</span>`
+            : `<span class="font-mono font-bold text-[11px] text-blue-600">■ BE 0,00 R</span>`;
 
         const hasPnl = t.pnlAmount !== undefined && t.pnlAmount !== '' && !Number.isNaN(Number(t.pnlAmount));
         const pnlNum = hasPnl ? Number(t.pnlAmount) : 0;
         const pnlBadge = hasPnl
-          ? `<span class="font-mono font-bold text-[11px] ${pnlNum > 0 ? 'text-emerald-400' : pnlNum < 0 ? 'text-rose-400' : 'text-zinc-500'}">${pnlNum > 0 ? '+' : ''}${formatNumberFR(pnlNum, 2)} $</span>`
+          ? `<span class="font-mono font-bold text-[11px] ${pnlNum > 0 ? 'text-emerald-600' : pnlNum < 0 ? 'text-rose-600' : 'text-zinc-900'}">${pnlNum > 0 ? '+' : ''}${formatNumberFR(pnlNum, 2)} $</span>`
           : '';
 
         return `
@@ -2542,15 +2542,15 @@
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleMergeSelection('${t.id}', event)" title="Cocher pour fusionner" class="mt-1 w-4 h-4 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer shrink-0" />
                 <div class="text-center shrink-0 w-16">
                   <div class="text-[10px] text-zinc-400 lowercase">${escapeHtml(dayName)}</div>
-                  <div class="text-[11px] font-extrabold font-mono text-white">${escapeHtml(dayMonth)}</div>
+                  <div class="text-[11px] font-extrabold font-mono text-zinc-900">${escapeHtml(dayMonth)}</div>
                   <div class="text-[10px] font-mono text-zinc-400">${escapeHtml(t.time || '')}</div>
                   <div class="text-[9px] font-semibold text-zinc-400 truncate">${escapeHtml(kz)}</div>
                 </div>
                 <div class="min-w-0 space-y-1.5">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <span class="px-2 py-0.5 rounded bg-zinc-100 border border-zinc-200 text-[11px] font-bold text-zinc-800">${escapeHtml(shortSetup)}</span>
-                    <span class="text-xs font-extrabold text-white">${escapeHtml(t.asset || '')}</span>
-                    <span class="text-xs font-semibold ${t.side === 'LONG' ? 'text-emerald-700' : 'text-rose-700'}">${t.side === 'LONG' ? 'Achat' : 'Vente'}</span>
+                    <span class="text-xs font-extrabold text-zinc-900">${escapeHtml(t.asset || '')}</span>
+                    <span class="text-xs font-bold ${t.side === 'LONG' ? 'text-emerald-600' : 'text-rose-600'}">${t.side === 'LONG' ? 'Achat' : 'Vente'}</span>
                     <span class="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px] font-mono text-zinc-500">${escapeHtml(t.tf || '')}</span>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -2598,7 +2598,7 @@
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <span class="font-mono text-zinc-400 font-semibold">${activeIdx + 1} / ${list.length}</span>
               <span class="text-zinc-300">•</span>
-              <span class="font-extrabold text-white">${escapeHtml(activeTrade.asset)}</span>
+              <span class="font-extrabold text-zinc-900">${escapeHtml(activeTrade.asset)}</span>
               <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">KZ : ${escapeHtml(kz)}</span>
               <span class="px-2.5 py-0.5 rounded-md font-bold bg-sky-100 text-sky-800 border border-sky-200">Compte Propre</span>
               ${activeTrade.unreviewed ? `<span class="px-2.5 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200">Import CSV • À compléter</span>` : ''}
@@ -2614,7 +2614,7 @@
 
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">${escapeHtml(formatFullDateFR(activeTrade.date))}</h2>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">${escapeHtml(formatFullDateFR(activeTrade.date))}</h2>
               <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">
                 ${escapeHtml(shortSetupUpper)} • TF ${escapeHtml(activeTrade.tf)} • ${sideLabelUpper} • ${entryTypeUpper} • DÉCISION À ${escapeHtml(activeTrade.time)} NY
               </p>
@@ -2632,18 +2632,18 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-zinc-50/80 border border-zinc-200">
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Prix d'entrée</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-white">${escapeHtml(activeTrade.entryPrice || '—')}</div>
+              <div class="mt-0.5 text-base font-extrabold font-mono text-zinc-900">${escapeHtml(activeTrade.entryPrice || '—')}</div>
             </div>
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-rose-500">Stop Loss (SL)</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-rose-400">
+              <div class="mt-0.5 text-base font-extrabold font-mono text-rose-600">
                 ${escapeHtml(activeTrade.slPrice || '—')}
                 ${slPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(slPts, 2)} pts)</span>` : ''}
               </div>
             </div>
             <div>
               <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">TP envisagé / Sortie</div>
-              <div class="mt-0.5 text-base font-extrabold font-mono text-emerald-400">
+              <div class="mt-0.5 text-base font-extrabold font-mono text-emerald-600">
                 ${escapeHtml(activeTrade.exitPrice || '—')}
                 ${tpPts !== null ? `<span class="text-xs font-normal text-zinc-400 ml-1">(${formatNumberFR(tpPts, 2)} pts)</span>` : ''}
               </div>

@@ -123,6 +123,7 @@
             <button type="button" id="tab-journal" onclick="switchView('journal')" class="px-3 py-1.5 rounded-md font-semibold bg-white text-zinc-900 shadow-xs transition">Journal complet</button>
             <button type="button" id="tab-stats" onclick="switchView('stats')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">📊 Analyse &amp; Statistiques</button>
             <button type="button" id="tab-propfirm" onclick="switchView('propfirm')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">💰 Prop Firm &amp; ROI</button>
+            <button type="button" id="tab-accounting" onclick="switchView('accounting')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">📒 Comptabilité</button>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -333,6 +334,9 @@
 
     <!-- VUE SUIVI PROP FIRM & ROI -->
     <div id="propfirm-view-container" class="hidden space-y-5"></div>
+
+    <!-- VUE COMPTABILITÉ & TRÉSORERIE -->
+    <div id="accounting-view-container" class="hidden space-y-5"></div>
   </div>
 
   <!-- MODAL : AJOUT / ÉDITION D'UN TRADE -->
@@ -754,6 +758,133 @@
     </div>
   </div>
 
+
+  <!-- MODAL : NOUVELLE ÉCRITURE PONCTUELLE (COMPTABILITÉ) -->
+  <div id="acc-entry-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <h3 id="acc-entry-modal-title" class="text-base font-bold text-zinc-900">+ Écriture ponctuelle</h3>
+        <button type="button" onclick="closeAccEntryModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+      <div class="p-6 space-y-3.5">
+        <input type="hidden" id="acc-entry-edit-id" value="" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Type</label>
+            <select id="acc-entry-type" onchange="populateAccEntryCategorySelect()" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="expense">Dépense (-)</option>
+              <option value="income">Recette (+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Date</label>
+            <input type="date" id="acc-entry-date" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Catégorie</label>
+          <select id="acc-entry-category" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Libellé</label>
+          <input type="text" id="acc-entry-label" placeholder="ex: Formation, indicateur one-shot, matériel..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant (€)</label>
+          <input type="number" step="0.01" id="acc-entry-amount" placeholder="ex: 120" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button type="button" onclick="closeAccEntryModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Annuler</button>
+          <button type="button" onclick="saveAccEntry()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : CHARGE FIXE RÉCURRENTE -->
+  <div id="acc-recurring-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <h3 id="acc-rec-modal-title" class="text-base font-bold text-zinc-900">🔁 Charge fixe récurrente</h3>
+        <button type="button" onclick="closeAccRecurringModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+      <div class="p-6 space-y-3.5">
+        <input type="hidden" id="acc-rec-edit-id" value="" />
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Libellé</label>
+          <input type="text" id="acc-rec-label" placeholder="ex: TradingView, Dougs, Frais Wise/Swan..." class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Catégorie</label>
+            <select id="acc-rec-category" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Montant (€)</label>
+            <input type="number" step="0.01" id="acc-rec-amount" placeholder="ex: 49" class="w-full px-3 py-2 rounded-lg border border-zinc-300 text-sm font-mono font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Fréquence</label>
+            <select id="acc-rec-freq" onchange="toggleAccRecMonthField()" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+              <option value="monthly">Mensuel</option>
+              <option value="yearly">Annuel</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Jour</label>
+            <input type="number" min="1" max="28" id="acc-rec-day" value="1" class="w-full px-2.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono" />
+          </div>
+          <div id="acc-rec-month-wrap" class="hidden">
+            <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-1">Mois</label>
+            <select id="acc-rec-month" class="w-full px-2 py-2 rounded-lg border border-zinc-300 text-xs bg-white">
+              <option value="1">Jan</option><option value="2">Fév</option><option value="3">Mar</option>
+              <option value="4">Avr</option><option value="5">Mai</option><option value="6">Juin</option>
+              <option value="7">Juil</option><option value="8">Août</option><option value="9">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Déc</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
+          <button type="button" onclick="closeAccRecurringModal()" class="px-4 py-2 rounded-lg border border-zinc-300 text-xs font-semibold">Annuler</button>
+          <button type="button" onclick="saveAccRecurring()" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL : GESTION DES CATÉGORIES -->
+  <div id="acc-categories-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+        <h3 class="text-base font-bold text-zinc-900">⚙ Catégories Comptabilité</h3>
+        <button type="button" onclick="closeAccCategoriesModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex gap-2">
+          <select id="acc-cat-new-type" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+            <option value="expense">Dépense</option>
+            <option value="income">Recette</option>
+          </select>
+          <input type="text" id="acc-cat-new-name" placeholder="Nouvelle catégorie..." class="flex-1 px-3 py-1.5 rounded-lg border border-zinc-300 text-xs" />
+          <button type="button" onclick="addAccCategory()" class="px-3 py-1.5 rounded-lg bg-zinc-900 text-white text-xs font-bold">+ Ajouter</button>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase text-rose-600">Catégories Dépenses</div>
+          <div id="acc-cat-list-expense" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase text-emerald-600">Catégories Recettes</div>
+          <div id="acc-cat-list-income" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div class="flex justify-end pt-2 border-t border-zinc-100">
+          <button type="button" onclick="closeAccCategoriesModal()" class="px-4 py-2 rounded-lg bg-zinc-900 text-white text-xs font-bold">Fermer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL : ZOOM PLEIN ÉCRAN SUR UNE CAPTURE -->
   <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-[80] hidden bg-zinc-950/90 flex items-center justify-center p-4 cursor-zoom-out">
     <img id="lightbox-img" src="" alt="Capture agrandie" class="max-w-full max-h-[92vh] rounded-xl shadow-2xl border border-zinc-700" />
@@ -815,6 +946,21 @@
     let propHideBlown = false;
     let propChartGroupBy = 'month';
     let propSelectedMonthFilter = 'all';
+
+    // État Comptabilité & Trésorerie
+    const DEFAULT_ACC_EXPENSE_CATS = ['TradingView', 'Dougs (compta)', 'Frais bancaires', 'Challenges Prop Firm', 'Indicateurs & Outils', 'CFE', 'Matériel / Informatique', 'Autre'];
+    const DEFAULT_ACC_INCOME_CATS = ['Payouts Prop Firm', 'Retraits Compte Propre', 'Autre'];
+    let accountingEntries = [];
+    let accountingRecurring = [];
+    let accountingVatByYear = {};
+    let accountingCategories = {
+      expense: [...DEFAULT_ACC_EXPENSE_CATS],
+      income: [...DEFAULT_ACC_INCOME_CATS]
+    };
+    let accYearFilter = String(new Date().getFullYear());
+    let accTypeFilter = 'all';
+    let accSourceFilter = 'all';
+    let accCategoryFilter = 'all';
     let tempPayoutCertData = '';
     let tempPayoutCertName = '';
 
@@ -1194,6 +1340,10 @@
         capitalFlows,
         propFirmAccounts,
         propUsdToEurRate,
+        accountingEntries,
+        accountingRecurring,
+        accountingVatByYear,
+        accountingCategories,
         geminiApiKey: getStoredGeminiApiKey() || undefined,
         gdriveClientId: getStoredGdriveClientId() || undefined,
         trades
@@ -1214,6 +1364,13 @@
       if (Array.isArray(data.capitalFlows)) capitalFlows = data.capitalFlows;
       if (Array.isArray(data.propFirmAccounts)) propFirmAccounts = data.propFirmAccounts;
       if (typeof data.propUsdToEurRate === 'number' && data.propUsdToEurRate > 0) propUsdToEurRate = data.propUsdToEurRate;
+      if (Array.isArray(data.accountingEntries)) accountingEntries = data.accountingEntries;
+      if (Array.isArray(data.accountingRecurring)) accountingRecurring = data.accountingRecurring;
+      if (data.accountingVatByYear && typeof data.accountingVatByYear === 'object') accountingVatByYear = data.accountingVatByYear;
+      if (data.accountingCategories && typeof data.accountingCategories === 'object') {
+        if (Array.isArray(data.accountingCategories.expense)) accountingCategories.expense = data.accountingCategories.expense;
+        if (Array.isArray(data.accountingCategories.income)) accountingCategories.income = data.accountingCategories.income;
+      }
 
       if (typeof data.geminiApiKey === 'string' && isValidGeminiKeyFormat(data.geminiApiKey)) {
         memoryGeminiApiKey = data.geminiApiKey.trim();
@@ -1953,7 +2110,8 @@
       const tabs = {
         journal: document.getElementById('tab-journal'),
         stats: document.getElementById('tab-stats'),
-        propfirm: document.getElementById('tab-propfirm')
+        propfirm: document.getElementById('tab-propfirm'),
+        accounting: document.getElementById('tab-accounting')
       };
       Object.entries(tabs).forEach(([key, btn]) => {
         if (!btn) return;
@@ -1965,6 +2123,7 @@
       const mainGrid = document.getElementById('main-journal-grid');
       const statsView = document.getElementById('stats-view-container');
       const propView = document.getElementById('propfirm-view-container');
+      const accView = document.getElementById('accounting-view-container');
       const kpiBar = document.getElementById('kpi-bar');
       const filtersBar = document.getElementById('filters-bar');
 
@@ -1972,6 +2131,7 @@
         mainGrid?.classList.remove('hidden');
         statsView?.classList.add('hidden');
         propView?.classList.add('hidden');
+        accView?.classList.add('hidden');
         kpiBar?.classList.remove('hidden');
         filtersBar?.classList.remove('hidden');
         renderJournalListAndDetail();
@@ -1979,6 +2139,7 @@
         mainGrid?.classList.add('hidden');
         statsView?.classList.remove('hidden');
         propView?.classList.add('hidden');
+        accView?.classList.add('hidden');
         kpiBar?.classList.remove('hidden');
         filtersBar?.classList.remove('hidden');
         renderStatsView();
@@ -1986,9 +2147,18 @@
         mainGrid?.classList.add('hidden');
         statsView?.classList.add('hidden');
         propView?.classList.remove('hidden');
+        accView?.classList.add('hidden');
         kpiBar?.classList.add('hidden');
         filtersBar?.classList.add('hidden');
         renderPropFirmView();
+      } else if (viewName === 'accounting') {
+        mainGrid?.classList.add('hidden');
+        statsView?.classList.add('hidden');
+        propView?.classList.add('hidden');
+        accView?.classList.remove('hidden');
+        kpiBar?.classList.add('hidden');
+        filtersBar?.classList.add('hidden');
+        renderAccountingView();
       }
     }
 
@@ -3683,6 +3853,566 @@ Règles strictes de lecture :
         </div>`;
     }
 
+
+    // =========================================================================
+    // VUE COMPTABILITÉ & TRÉSORERIE (AUTO PROP FIRM + RÉCURRENTS + TVA ANNUELLE)
+    // =========================================================================
+    function getAccAvailableYears() {
+      const years = new Set([String(new Date().getFullYear()), '2027']);
+      propFirmAccounts.forEach((a) => {
+        if (a.purchaseDate && a.purchaseDate.length >= 4) years.add(a.purchaseDate.slice(0, 4));
+        (a.payouts || []).forEach((p) => { if (p.date && p.date.length >= 4) years.add(p.date.slice(0, 4)); });
+      });
+      capitalFlows.forEach((f) => { if (f.date && f.date.length >= 4) years.add(f.date.slice(0, 4)); });
+      accountingEntries.forEach((e) => { if (e.date && e.date.length >= 4) years.add(e.date.slice(0, 4)); });
+      Object.keys(accountingVatByYear || {}).forEach((y) => years.add(y));
+      return Array.from(years).sort().reverse();
+    }
+
+    function setAccYearFilter(y) { accYearFilter = y; renderAccountingView(); }
+    function setAccTypeFilter(t) { accTypeFilter = t; renderAccountingView(); }
+    function setAccSourceFilter(s) { accSourceFilter = s; renderAccountingView(); }
+    function setAccCategoryFilter(c) { accCategoryFilter = c; renderAccountingView(); }
+
+    function updateAccVat(year, rawVal) {
+      const n = parseFloat(String(rawVal).replace(',', '.'));
+      if (Number.isNaN(n) || n === 0) delete accountingVatByYear[year];
+      else accountingVatByYear[year] = Number(n.toFixed(2));
+      saveToStorage();
+      renderAccountingView();
+      showToast(`TVA ${year} mise à jour.`, 'success');
+    }
+
+    function populateAccEntryCategorySelect(selectedCat = '') {
+      const type = document.getElementById('acc-entry-type')?.value || 'expense';
+      const sel = document.getElementById('acc-entry-category');
+      if (!sel) return;
+      const cats = accountingCategories[type] || [];
+      sel.innerHTML = cats.map((c) => `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+    }
+
+    function openAccEntryModal(editId = null) {
+      const title = document.getElementById('acc-entry-modal-title');
+      const idEl = document.getElementById('acc-entry-edit-id');
+      if (editId) {
+        const e = accountingEntries.find((x) => x.id === editId);
+        if (!e) return;
+        title.textContent = 'Modifier l\'écriture';
+        idEl.value = e.id;
+        document.getElementById('acc-entry-type').value = e.type || 'expense';
+        document.getElementById('acc-entry-date').value = e.date || `${accYearFilter}-01-01`;
+        populateAccEntryCategorySelect(e.category);
+        document.getElementById('acc-entry-label').value = e.label || '';
+        document.getElementById('acc-entry-amount').value = e.amount ?? '';
+      } else {
+        title.textContent = '+ Écriture ponctuelle';
+        idEl.value = '';
+        document.getElementById('acc-entry-type').value = 'expense';
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById('acc-entry-date').value = today.startsWith(accYearFilter) ? today : `${accYearFilter}-01-01`;
+        populateAccEntryCategorySelect();
+        document.getElementById('acc-entry-label').value = '';
+        document.getElementById('acc-entry-amount').value = '';
+      }
+      document.getElementById('acc-entry-modal')?.classList.remove('hidden');
+    }
+
+    function closeAccEntryModal() { document.getElementById('acc-entry-modal')?.classList.add('hidden'); }
+
+    function saveAccEntry() {
+      const editId = document.getElementById('acc-entry-edit-id')?.value || '';
+      const amount = parseFloat(document.getElementById('acc-entry-amount')?.value);
+      if (!amount || amount <= 0) { showToast('Saisis un montant valide.', 'error'); return; }
+      const obj = {
+        id: editId || ('acc_' + Date.now()),
+        type: document.getElementById('acc-entry-type')?.value || 'expense',
+        date: document.getElementById('acc-entry-date')?.value || new Date().toISOString().slice(0, 10),
+        category: document.getElementById('acc-entry-category')?.value || 'Autre',
+        label: (document.getElementById('acc-entry-label')?.value || '').trim() || 'Écriture manuelle',
+        amount: Number(amount.toFixed(2))
+      };
+      if (editId) {
+        const idx = accountingEntries.findIndex((x) => x.id === editId);
+        if (idx >= 0) accountingEntries[idx] = obj;
+      } else accountingEntries.unshift(obj);
+      saveToStorage();
+      closeAccEntryModal();
+      renderAccountingView();
+      showToast('Écriture enregistrée !', 'success');
+    }
+
+    function deleteAccEntry(id) {
+      accountingEntries = accountingEntries.filter((x) => x.id !== id);
+      saveToStorage();
+      renderAccountingView();
+      showToast('Écriture supprimée.', 'info');
+    }
+
+    function toggleAccRecMonthField() {
+      const freq = document.getElementById('acc-rec-freq')?.value || 'monthly';
+      document.getElementById('acc-rec-month-wrap')?.classList.toggle('hidden', freq !== 'yearly');
+    }
+
+    function openAccRecurringModal(editId = null) {
+      const sel = document.getElementById('acc-rec-category');
+      if (sel) {
+        sel.innerHTML = (accountingCategories.expense || []).map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+      const idEl = document.getElementById('acc-rec-edit-id');
+      const title = document.getElementById('acc-rec-modal-title');
+      if (editId) {
+        const r = accountingRecurring.find((x) => x.id === editId);
+        if (!r) return;
+        title.textContent = 'Modifier la charge récurrente';
+        idEl.value = r.id;
+        document.getElementById('acc-rec-label').value = r.label || '';
+        if (sel) sel.value = r.category || 'Autre';
+        document.getElementById('acc-rec-amount').value = r.amount ?? '';
+        document.getElementById('acc-rec-freq').value = r.frequency || 'monthly';
+        document.getElementById('acc-rec-day').value = r.day || 1;
+        document.getElementById('acc-rec-month').value = r.month || 1;
+      } else {
+        title.textContent = '🔁 Charge fixe récurrente';
+        idEl.value = '';
+        document.getElementById('acc-rec-label').value = '';
+        document.getElementById('acc-rec-amount').value = '';
+        document.getElementById('acc-rec-freq').value = 'monthly';
+        document.getElementById('acc-rec-day').value = 1;
+        document.getElementById('acc-rec-month').value = 1;
+      }
+      toggleAccRecMonthField();
+      document.getElementById('acc-recurring-modal')?.classList.remove('hidden');
+    }
+
+    function closeAccRecurringModal() { document.getElementById('acc-recurring-modal')?.classList.add('hidden'); }
+
+    function saveAccRecurring() {
+      const editId = document.getElementById('acc-rec-edit-id')?.value || '';
+      const label = (document.getElementById('acc-rec-label')?.value || '').trim();
+      const amount = parseFloat(document.getElementById('acc-rec-amount')?.value);
+      if (!label || !amount || amount <= 0) { showToast('Indique un libellé et un montant valide.', 'error'); return; }
+      const obj = {
+        id: editId || ('rec_' + Date.now()),
+        label,
+        category: document.getElementById('acc-rec-category')?.value || 'Autre',
+        amount: Number(amount.toFixed(2)),
+        frequency: document.getElementById('acc-rec-freq')?.value || 'monthly',
+        day: Math.min(28, Math.max(1, parseInt(document.getElementById('acc-rec-day')?.value || '1', 10))),
+        month: Math.min(12, Math.max(1, parseInt(document.getElementById('acc-rec-month')?.value || '1', 10)))
+      };
+      if (editId) {
+        const idx = accountingRecurring.findIndex((x) => x.id === editId);
+        if (idx >= 0) accountingRecurring[idx] = obj;
+      } else accountingRecurring.push(obj);
+      saveToStorage();
+      closeAccRecurringModal();
+      renderAccountingView();
+      showToast('Charge récurrente enregistrée !', 'success');
+    }
+
+    function deleteAccRecurring(id) {
+      accountingRecurring = accountingRecurring.filter((x) => x.id !== id);
+      saveToStorage();
+      renderAccountingView();
+      showToast('Charge récurrente supprimée.', 'info');
+    }
+
+    function renderAccCategoriesLists() {
+      const expEl = document.getElementById('acc-cat-list-expense');
+      const incEl = document.getElementById('acc-cat-list-income');
+      if (expEl) {
+        expEl.innerHTML = (accountingCategories.expense || []).map((c, i) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200 text-xs font-semibold">
+            ${escapeHtml(c)}
+            <button type="button" onclick="deleteAccCategory('expense', ${i})" class="text-rose-400 hover:text-rose-700 font-bold ml-0.5">✕</button>
+          </span>
+        `).join('');
+      }
+      if (incEl) {
+        incEl.innerHTML = (accountingCategories.income || []).map((c, i) => `
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+            ${escapeHtml(c)}
+            <button type="button" onclick="deleteAccCategory('income', ${i})" class="text-emerald-400 hover:text-emerald-700 font-bold ml-0.5">✕</button>
+          </span>
+        `).join('');
+      }
+    }
+
+    function openAccCategoriesModal() {
+      renderAccCategoriesLists();
+      document.getElementById('acc-categories-modal')?.classList.remove('hidden');
+    }
+    function closeAccCategoriesModal() { document.getElementById('acc-categories-modal')?.classList.add('hidden'); }
+
+    function addAccCategory() {
+      const type = document.getElementById('acc-cat-new-type')?.value || 'expense';
+      const name = (document.getElementById('acc-cat-new-name')?.value || '').trim();
+      if (!name) return;
+      if (!accountingCategories[type].includes(name)) {
+        accountingCategories[type].push(name);
+        saveToStorage();
+        renderAccCategoriesLists();
+        renderAccountingView();
+      }
+      document.getElementById('acc-cat-new-name').value = '';
+    }
+
+    function deleteAccCategory(type, idx) {
+      accountingCategories[type].splice(idx, 1);
+      saveToStorage();
+      renderAccCategoriesLists();
+      renderAccountingView();
+    }
+
+    function buildAccountingLedgerForYear(yearStr) {
+      const rows = [];
+      const toEur = (amt, cur) => (cur === 'EUR' ? Number(amt || 0) : Number(amt || 0) * propUsdToEurRate);
+
+      // 1. Flux AUTO Prop Firm (Challenges & Payouts)
+      propFirmAccounts.forEach((acc) => {
+        if ((acc.purchaseDate || '').startsWith(yearStr)) {
+          const cEur = toEur(acc.cost, acc.currency);
+          if (cEur > 0) {
+            rows.push({
+              id: `auto_cost_${acc.id}`,
+              date: acc.purchaseDate,
+              type: 'expense',
+              source: 'auto',
+              category: 'Challenges Prop Firm',
+              label: `Challenge ${acc.firm}${acc.label ? ` (${acc.label})` : ''}`,
+              amount: Number(cEur.toFixed(2))
+            });
+          }
+        }
+        (acc.payouts || []).forEach((p) => {
+          if ((p.date || '').startsWith(yearStr)) {
+            const pEur = toEur(p.amount, p.currency);
+            if (pEur > 0) {
+              rows.push({
+                id: `auto_pay_${p.id}`,
+                date: p.date,
+                type: 'income',
+                source: 'auto',
+                category: 'Payouts Prop Firm',
+                label: `Payout ${acc.firm}${p.note ? ` • ${p.note}` : ''}`,
+                amount: Number(pEur.toFixed(2))
+              });
+            }
+          }
+        });
+      });
+
+      // 2. Retraits Compte Propre (AUTO depuis la modale Capital)
+      capitalFlows.forEach((f) => {
+        if (f.type === 'withdraw' && (f.date || '').startsWith(yearStr)) {
+          const amt = Number(f.amount || 0);
+          if (amt > 0) {
+            rows.push({
+              id: `auto_wd_${f.id}`,
+              date: f.date,
+              type: 'income',
+              source: 'auto',
+              category: 'Retraits Compte Propre',
+              label: f.note || 'Retrait Compte Propre',
+              amount: Number(amt.toFixed(2))
+            });
+          }
+        }
+      });
+
+      // 3. Charges fixes récurrentes générées pour l'année sélectionnée
+      const yearNum = parseInt(yearStr, 10);
+      const todayIso = new Date().toISOString().slice(0, 10);
+      accountingRecurring.forEach((r) => {
+        const dayStr = String(r.day || 1).padStart(2, '0');
+        if (r.frequency === 'yearly') {
+          const mStr = String(r.month || 1).padStart(2, '0');
+          rows.push({
+            id: `rec_${r.id}_${yearStr}`,
+            date: `${yearStr}-${mStr}-${dayStr}`,
+            type: 'expense',
+            source: 'recurring',
+            category: r.category || 'Autre',
+            label: `${r.label} (annuel)`,
+            amount: Number(r.amount || 0)
+          });
+        } else {
+          for (let m = 1; m <= 12; m++) {
+            const mStr = String(m).padStart(2, '0');
+            const dt = `${yearStr}-${mStr}-${dayStr}`;
+            // On inclut toute l'année pour la vision annuelle prévisionnelle/réelle
+            rows.push({
+              id: `rec_${r.id}_${yearStr}_${mStr}`,
+              date: dt,
+              type: 'expense',
+              source: 'recurring',
+              category: r.category || 'Autre',
+              label: `${r.label} (mensuel)`,
+              amount: Number(r.amount || 0),
+              isFuture: dt > todayIso && yearNum === new Date().getFullYear()
+            });
+          }
+        }
+      });
+
+      // 4. Écritures manuelles ponctuelles
+      accountingEntries.forEach((e) => {
+        if ((e.date || '').startsWith(yearStr)) {
+          rows.push({
+            id: e.id,
+            rawId: e.id,
+            date: e.date,
+            type: e.type || 'expense',
+            source: 'manual',
+            category: e.category || 'Autre',
+            label: e.label || 'Écriture',
+            amount: Number(e.amount || 0)
+          });
+        }
+      });
+
+      // 5. Ligne TVA annuelle (positif = recette / récupération, négatif = dépense / à payer)
+      const vatVal = Number(accountingVatByYear[yearStr] || 0);
+      if (vatVal !== 0) {
+        rows.push({
+          id: `vat_${yearStr}`,
+          date: `${yearStr}-12-31`,
+          type: vatVal > 0 ? 'income' : 'expense',
+          source: 'vat',
+          category: 'TVA Annuelle',
+          label: vatVal > 0 ? `Crédit / Récupération TVA ${yearStr}` : `TVA à payer ${yearStr}`,
+          amount: Math.abs(vatVal)
+        });
+      }
+
+      return rows.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function renderAccountingView() {
+      const container = document.getElementById('accounting-view-container');
+      if (!container) return;
+
+      const years = getAccAvailableYears();
+      if (!years.includes(accYearFilter)) accYearFilter = years[0] || String(new Date().getFullYear());
+
+      const allYearRows = buildAccountingLedgerForYear(accYearFilter);
+      const totalIncome = allYearRows.filter((r) => r.type === 'income').reduce((s, r) => s + r.amount, 0);
+      const totalExpense = allYearRows.filter((r) => r.type === 'expense').reduce((s, r) => s + r.amount, 0);
+      const vatVal = Number(accountingVatByYear[accYearFilter] || 0);
+      const netBalance = totalIncome - totalExpense;
+
+      const allCats = Array.from(new Set(allYearRows.map((r) => r.category))).sort();
+      const filteredRows = allYearRows.filter((r) => {
+        if (accTypeFilter !== 'all' && r.type !== accTypeFilter) return false;
+        if (accSourceFilter !== 'all' && r.source !== accSourceFilter) return false;
+        if (accCategoryFilter !== 'all' && r.category !== accCategoryFilter) return false;
+        return true;
+      });
+
+      // Courbe de trésorerie mensuelle cumulée (style LST Live)
+      const monthlyNet = Array(12).fill(0);
+      allYearRows.forEach((r) => {
+        if (r.date && r.date.length >= 7) {
+          const mIdx = parseInt(r.date.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) monthlyNet[mIdx] += (r.type === 'income' ? r.amount : -r.amount);
+        }
+      });
+      let cum = 0;
+      const monthNames = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sep', 'Oct', 'Nov', 'Déc'];
+      const pts = monthlyNet.map((delta, i) => {
+        cum += delta;
+        return { label: `${monthNames[i]} ${accYearFilter.slice(2)}`, short: monthNames[i], val: Number(cum.toFixed(2)) };
+      });
+      const vals = pts.map((p) => p.val);
+      const rawMin = Math.min(0, ...vals);
+      const rawMax = Math.max(0, ...vals);
+      const margin = rawMin === rawMax ? 200 : (rawMax - rawMin) * 0.14;
+      const minY = rawMin - margin;
+      const maxY = rawMax + margin;
+      const spanY = Math.max(1, maxY - minY);
+
+      const cw = 960, ch = 260, padL = 72, padR = 28, padT = 36, padB = 28;
+      const plotW = cw - padL - padR;
+      const plotH = ch - padT - padB;
+      const mapped = pts.map((p, i) => ({
+        ...p,
+        x: padL + (i / 11) * plotW,
+        y: padT + plotH - ((p.val - minY) / spanY) * plotH
+      }));
+      const polyCoords = mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const areaPath = `M ${mapped[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} L ${mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${mapped[11].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      const lastPt = mapped[11];
+      const strokeCol = netBalance >= 0 ? '#34d399' : '#fb7185';
+      const glowRgba = netBalance >= 0 ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.22)';
+      const dotFill = netBalance >= 0 ? '#6ee7b7' : '#fda4af';
+
+      const yTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
+        const v = minY + r * spanY;
+        const y = padT + plotH - r * plotH;
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${cw - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+                <text x="${padL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(v, 0)} €</text>`;
+      }).join('');
+
+      const xLabelsSvg = mapped.map((p) => `
+        <text x="${p.x.toFixed(1)}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,0.45)">${p.short}</text>
+      `).join('');
+
+      const sourceBadge = (src) => {
+        if (src === 'auto') return '<span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Auto</span>';
+        if (src === 'recurring') return '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Récurrent</span>';
+        if (src === 'vat') return '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">TVA</span>';
+        return '<span class="px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-700 text-[10px] font-bold">Manuel</span>';
+      };
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-zinc-900">📒 Comptabilité &amp; Trésorerie Trading</h2>
+              <p class="text-xs text-zinc-500">Prop Firm synchronisé automatiquement + charges récurrentes + ligne TVA annuelle.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="setAccYearFilter(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-mono font-bold">
+                ${years.map((y) => `<option value="${y}" ${y === accYearFilter ? 'selected' : ''}>Année ${y}</option>`).join('')}
+              </select>
+              <button type="button" onclick="openAccCategoriesModal()" class="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-semibold text-zinc-700">⚙ Catégories</button>
+              <button type="button" onclick="openAccRecurringModal()" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-800">+ Récurrent</button>
+              <button type="button" onclick="openAccEntryModal()" class="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Écriture</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Total Recettes (${accYearFilter})</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-emerald-600">+${formatNumberFR(totalIncome, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Total Dépenses (${accYearFilter})</div>
+              <div class="mt-1 text-lg font-extrabold font-mono text-rose-600">-${formatNumberFR(totalExpense, 2)} €</div>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50/60 border border-amber-200">
+              <div class="text-[10px] font-bold uppercase text-amber-800">Solde TVA Annuel (€)</div>
+              <div class="mt-1 flex items-center gap-1.5">
+                <input type="number" step="0.01" value="${vatVal || ''}" placeholder="+/- TVA" onchange="updateAccVat('${accYearFilter}', this.value)" class="w-full px-2 py-1 rounded-lg border border-amber-300 bg-white text-xs font-mono font-bold ${vatVal >= 0 ? 'text-emerald-700' : 'text-rose-700'}" />
+              </div>
+              <div class="text-[10px] text-amber-700 mt-0.5">+ récupéré / - payé</div>
+            </div>
+            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+              <div class="text-[10px] font-bold uppercase text-zinc-400">Résultat Net (${accYearFilter})</div>
+              <div class="mt-1 text-lg font-extrabold font-mono ${netBalance >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 2)} €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-3 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="border-l-4 ${netBalance >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
+              <h3 class="text-lg font-extrabold uppercase tracking-wide text-white leading-tight">Trésorerie cumulée ${accYearFilter}</h3>
+              <p class="text-xs font-semibold ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">Recettes (Payouts &amp; Retraits) vs Dépenses (Prop Firm &amp; Charges fixes)</p>
+            </div>
+            <div class="text-right font-mono">
+              <div class="text-sm font-extrabold text-white">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 0)} €</div>
+              <div class="text-[11px] text-zinc-400">Année ${accYearFilter}</div>
+            </div>
+          </div>
+          <svg viewBox="0 0 ${cw} ${ch}" class="w-full h-60 overflow-visible">
+            <defs>
+              <linearGradient id="accAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${strokeCol}" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="${strokeCol}" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${yTicksSvg}
+            ${xLabelsSvg}
+            <path d="${areaPath}" fill="url(#accAreaGrad)" />
+            <polyline fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />
+            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="9" fill="${glowRgba}" />
+            <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4" fill="${dotFill}" stroke="#ffffff" stroke-width="1.5"><title>${escapeHtml(lastPt.label)} : ${formatNumberFR(lastPt.val, 2)} €</title></circle>
+          </svg>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-4 bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">🔁 Charges fixes récurrentes</h3>
+              <button type="button" onclick="openAccRecurringModal()" class="text-xs font-bold text-indigo-600 hover:underline">+ Ajouter</button>
+            </div>
+            ${accountingRecurring.length ? `
+              <div class="divide-y divide-zinc-100">
+                ${accountingRecurring.map((r) => `
+                  <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold text-zinc-900 truncate">${escapeHtml(r.label)}</div>
+                      <div class="text-[10px] text-zinc-400">${escapeHtml(r.category)} • ${r.frequency === 'yearly' ? `Annuel (mois ${r.month})` : `Mensuel (le ${r.day})`}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <span class="font-mono font-bold text-rose-600">-${formatNumberFR(Number(r.amount), 2)} €</span>
+                      <button type="button" onclick="openAccRecurringModal('${r.id}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>
+                      <button type="button" onclick="deleteAccRecurring('${r.id}')" class="text-zinc-400 hover:text-rose-600 font-bold px-1">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `<p class="text-xs text-zinc-400 py-4 text-center">Aucune charge récurrente. Ajoute TradingView, Dougs, frais bancaires, CFE...</p>`}
+          </div>
+
+          <div class="lg:col-span-8 bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-zinc-800">Journal de trésorerie (${filteredRows.length})</h3>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <select onchange="setAccTypeFilter(this.value)" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white font-semibold">
+                  <option value="all" ${accTypeFilter === 'all' ? 'selected' : ''}>Recettes &amp; Dépenses</option>
+                  <option value="income" ${accTypeFilter === 'income' ? 'selected' : ''}>Recettes (+)</option>
+                  <option value="expense" ${accTypeFilter === 'expense' ? 'selected' : ''}>Dépenses (-)</option>
+                </select>
+                <select onchange="setAccSourceFilter(this.value)" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white font-semibold">
+                  <option value="all" ${accSourceFilter === 'all' ? 'selected' : ''}>Toutes sources</option>
+                  <option value="auto" ${accSourceFilter === 'auto' ? 'selected' : ''}>Auto (Prop/Capital)</option>
+                  <option value="recurring" ${accSourceFilter === 'recurring' ? 'selected' : ''}>Récurrent</option>
+                  <option value="manual" ${accSourceFilter === 'manual' ? 'selected' : ''}>Manuel</option>
+                </select>
+                <select onchange="setAccCategoryFilter(this.value)" class="px-2 py-1 rounded-lg border border-zinc-200 bg-white font-semibold">
+                  <option value="all" ${accCategoryFilter === 'all' ? 'selected' : ''}>Toutes catégories</option>
+                  ${allCats.map((c) => `<option value="${escapeHtml(c)}" ${accCategoryFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto max-h-[420px] overflow-y-auto border border-zinc-100 rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-zinc-50 text-[10px] uppercase tracking-wider text-zinc-500 sticky top-0">
+                  <tr>
+                    <th class="px-3 py-2">Date</th>
+                    <th class="px-3 py-2">Source</th>
+                    <th class="px-3 py-2">Catégorie</th>
+                    <th class="px-3 py-2">Libellé</th>
+                    <th class="px-3 py-2 text-right">Montant</th>
+                    <th class="px-3 py-2 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-100">
+                  ${filteredRows.length ? filteredRows.map((r) => `
+                    <tr class="hover:bg-zinc-50">
+                      <td class="px-3 py-2 font-mono text-zinc-500 whitespace-nowrap">${escapeHtml(formatDateFR(r.date))}</td>
+                      <td class="px-3 py-2">${sourceBadge(r.source)}</td>
+                      <td class="px-3 py-2 font-semibold text-zinc-700">${escapeHtml(r.category)}</td>
+                      <td class="px-3 py-2 text-zinc-900">${escapeHtml(r.label)}</td>
+                      <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} €</td>
+                      <td class="px-3 py-2 text-right whitespace-nowrap">
+                        ${r.source === 'manual' ? `
+                          <button type="button" onclick="openAccEntryModal('${r.rawId}')" class="text-zinc-400 hover:text-indigo-600 font-bold px-1">✎</button>
+                          <button type="button" onclick="deleteAccEntry('${r.rawId}')" class="text-zinc-400 hover:text-rose-600 font-bold px-1">✕</button>
+                        ` : '<span class="text-[10px] text-zinc-300">—</span>'}
+                      </td>
+                    </tr>
+                  `).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-zinc-400">Aucune écriture pour ${accYearFilter}.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // =========================================================================
     // LIGHTBOX & INITIALISATION
     // =========================================================================
@@ -3707,6 +4437,7 @@ Règles strictes de lecture :
       renderKPIs(filtered);
       if (currentView === 'stats') renderStatsView();
       else if (currentView === 'propfirm') renderPropFirmView();
+      else if (currentView === 'accounting') renderAccountingView();
       else renderJournalListAndDetail();
     }
 

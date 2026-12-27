@@ -151,23 +151,36 @@
     <section id="kpi-bar" class="rounded-2xl border border-indigo-300/80 bg-indigo-50/90 p-3 sm:p-3.5 space-y-2.5 shadow-sm transition-colors duration-200">
       <div class="flex items-center justify-between px-0.5">
         <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-900/60">Indicateurs clés</span>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-medium text-indigo-900/50 mr-1">Fond :</span>
-          <button type="button" onclick="setKpiTheme('indigo')" title="Bleu indigo (Analyse & Stats)" class="w-4 h-4 rounded-full bg-indigo-200 border border-indigo-400 hover:scale-110 transition"></button>
-          <button type="button" onclick="setKpiTheme('sky')" title="Bleu ciel" class="w-4 h-4 rounded-full bg-sky-200 border border-sky-400 hover:scale-110 transition"></button>
-          <button type="button" onclick="setKpiTheme('emerald')" title="Vert émeraude" class="w-4 h-4 rounded-full bg-emerald-200 border border-emerald-400 hover:scale-110 transition"></button>
-          <button type="button" onclick="setKpiTheme('amber')" title="Ambre doux" class="w-4 h-4 rounded-full bg-amber-200 border border-amber-400 hover:scale-110 transition"></button>
-          <button type="button" onclick="setKpiTheme('slate')" title="Gris ardoise" class="w-4 h-4 rounded-full bg-slate-200 border border-slate-400 hover:scale-110 transition"></button>
-          <button type="button" onclick="setKpiTheme('none')" title="Sans fond (initial)" class="w-4 h-4 rounded-full bg-white border border-zinc-300 hover:scale-110 transition"></button>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-medium text-indigo-900/60 mr-0.5">Fond :</span>
+            <button type="button" onclick="setKpiTheme('indigo')" title="Bleu indigo" class="w-4 h-4 rounded-full bg-indigo-200 border border-indigo-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiTheme('sky')" title="Bleu ciel" class="w-4 h-4 rounded-full bg-sky-200 border border-sky-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiTheme('emerald')" title="Vert émeraude" class="w-4 h-4 rounded-full bg-emerald-200 border border-emerald-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiTheme('amber')" title="Ambre doux" class="w-4 h-4 rounded-full bg-amber-200 border border-amber-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiTheme('slate')" title="Gris ardoise" class="w-4 h-4 rounded-full bg-slate-200 border border-slate-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiTheme('none')" title="Sans fond" class="w-4 h-4 rounded-full bg-white border border-zinc-300 hover:scale-110 transition"></button>
+          </div>
+          <span class="text-indigo-300">|</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-medium text-indigo-900/60 mr-0.5">Cartes :</span>
+            <button type="button" onclick="setKpiCardTheme('white')" title="Blanc (classique)" class="w-4 h-4 rounded-full bg-white border border-zinc-300 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('indigo')" title="Bleu indigo doux" class="w-4 h-4 rounded-full bg-indigo-100 border border-indigo-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('sky')" title="Bleu ciel doux" class="w-4 h-4 rounded-full bg-sky-100 border border-sky-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('emerald')" title="Vert émeraude doux" class="w-4 h-4 rounded-full bg-emerald-100 border border-emerald-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('amber')" title="Ambre doux" class="w-4 h-4 rounded-full bg-amber-100 border border-amber-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('slate')" title="Gris ardoise doux" class="w-4 h-4 rounded-full bg-slate-100 border border-slate-400 hover:scale-110 transition"></button>
+            <button type="button" onclick="setKpiCardTheme('dark')" title="Sombre (Cockpit)" class="w-4 h-4 rounded-full bg-zinc-900 border border-zinc-600 hover:scale-110 transition"></button>
+          </div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Trades pris</div>
           <div id="kpi-total" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
             <span class="text-emerald-600">TP</span> • <span class="text-blue-600">BE</span> • <span class="text-rose-600">SL</span>
           </div>
@@ -175,54 +188,54 @@
             <span class="text-emerald-600">0</span> • <span class="text-blue-600">0</span> • <span class="text-rose-600">0</span>
           </div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Réussite</div>
           <div id="kpi-winrate" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 %</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Résultat</div>
           <div id="kpi-net-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Moyenne par trade</div>
           <div id="kpi-avg-r" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire baisse</div>
           <div id="kpi-max-dd" class="mt-1 text-lg font-extrabold font-mono text-zinc-900">0 R <span class="text-[10px] font-normal text-zinc-400">Max DD</span></div>
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">RR Moyen Pris</div>
           <div id="kpi-avg-rr" class="mt-1 text-base font-extrabold font-mono text-zinc-900">1:0,0</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Gain Moyen</div>
           <div id="kpi-avg-win" class="mt-1 text-base font-extrabold font-mono text-emerald-600">+0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Facteur de Profit</div>
           <div id="kpi-pf" class="mt-1 text-base font-extrabold font-mono text-zinc-900">0,00</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleure Série</div>
           <div id="kpi-best-streak" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 TP</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Série</div>
           <div id="kpi-worst-streak" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 SL</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Dernière Série</div>
           <div id="kpi-cur-streak" class="mt-1 text-base font-extrabold font-mono text-zinc-900">—</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Meilleur Mois</div>
           <div id="kpi-best-month" class="mt-1 text-base font-extrabold font-mono text-emerald-600">0 R</div>
         </div>
-        <div class="bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs">
+        <div class="kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200">
           <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Pire Mois</div>
           <div id="kpi-worst-month" class="mt-1 text-base font-extrabold font-mono text-rose-600">0 R</div>
         </div>
@@ -2134,6 +2147,43 @@
         const saved = localStorage.getItem('lrx_kpi_theme') || 'indigo';
         setKpiTheme(saved);
       } catch (e) { setKpiTheme('indigo'); }
+    }
+
+
+    const KPI_CARD_THEMES = {
+      white:   { card: 'kpi-card bg-white rounded-xl border border-indigo-200/70 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      indigo:  { card: 'kpi-card bg-indigo-100/80 rounded-xl border border-indigo-300/80 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      sky:     { card: 'kpi-card bg-sky-100/80 rounded-xl border border-sky-300/80 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      emerald: { card: 'kpi-card bg-emerald-100/80 rounded-xl border border-emerald-300/80 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      amber:   { card: 'kpi-card bg-amber-100/80 rounded-xl border border-amber-300/80 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      slate:   { card: 'kpi-card bg-slate-200/80 rounded-xl border border-slate-300/90 p-3 shadow-2xs transition-colors duration-200', dark: false },
+      dark:    { card: 'kpi-card bg-zinc-900 rounded-xl border border-zinc-700 p-3 shadow-sm transition-colors duration-200', dark: true }
+    };
+
+    function setKpiCardTheme(theme) {
+      const cfg = KPI_CARD_THEMES[theme] || KPI_CARD_THEMES.white;
+      const cards = document.querySelectorAll('#kpi-bar .kpi-card');
+      cards.forEach((el) => {
+        el.className = cfg.card;
+        const label = el.firstElementChild;
+        const val = el.lastElementChild;
+        if (label) {
+          label.classList.toggle('text-zinc-400', !cfg.dark);
+          label.classList.toggle('text-zinc-300', cfg.dark);
+        }
+        if (val && !val.id.match(/kpi-(breakdown|net-r|avg-win|best-streak|worst-streak|best-month|worst-month)/)) {
+          val.classList.toggle('text-zinc-900', !cfg.dark);
+          val.classList.toggle('text-white', cfg.dark);
+        }
+      });
+      try { localStorage.setItem('lrx_kpi_card_theme', theme); } catch (e) {}
+    }
+
+    function initKpiCardTheme() {
+      try {
+        const saved = localStorage.getItem('lrx_kpi_card_theme') || 'white';
+        setKpiCardTheme(saved);
+      } catch (e) { setKpiCardTheme('white'); }
     }
 
     function initDarkMode() {
@@ -4723,6 +4773,7 @@ Règles strictes de lecture :
     window.addEventListener('DOMContentLoaded', () => {
       initDarkMode();
       initKpiTheme();
+      initKpiCardTheme();
       loadFromStorage();
       if (!selectedTradeId && trades[0]) selectedTradeId = trades[0].id;
       renderAll();

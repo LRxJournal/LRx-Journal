@@ -119,11 +119,11 @@
 
         <!-- Onglets de vues & Import/Export -->
         <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2">
-          <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
-            <button type="button" id="tab-journal" onclick="switchView('journal')" class="px-3 py-1.5 rounded-md font-semibold bg-white text-zinc-900 shadow-xs transition">Journal complet</button>
-            <button type="button" id="tab-stats" onclick="switchView('stats')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">📊 Analyse &amp; Statistiques</button>
-            <button type="button" id="tab-propfirm" onclick="switchView('propfirm')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">💰 Prop Firm &amp; ROI</button>
-            <button type="button" id="tab-accounting" onclick="switchView('accounting')" class="px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition">📒 Comptabilité</button>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" id="tab-journal" onclick="switchView('journal')" class="px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-zinc-900 border-zinc-900 text-white">Journal complet</button>
+            <button type="button" id="tab-stats" onclick="switchView('stats')" class="px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700">📊 Analyse &amp; Statistiques</button>
+            <button type="button" id="tab-propfirm" onclick="switchView('propfirm')" class="px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">💰 Prop Firm &amp; ROI</button>
+            <button type="button" id="tab-accounting" onclick="switchView('accounting')" class="px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800">📒 Comptabilité</button>
           </div>
 
           <div class="flex items-center gap-1.5">
@@ -2170,11 +2170,28 @@
         propfirm: document.getElementById('tab-propfirm'),
         accounting: document.getElementById('tab-accounting')
       };
+      const tabStyles = {
+        journal: {
+          active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-zinc-900 border-zinc-900 text-white',
+          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50 hover:text-zinc-900'
+        },
+        stats: {
+          active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-indigo-600 border-indigo-600 text-white',
+          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'
+        },
+        propfirm: {
+          active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-emerald-600 border-emerald-600 text-white',
+          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700'
+        },
+        accounting: {
+          active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-amber-600 border-amber-600 text-white',
+          inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800'
+        }
+      };
       Object.entries(tabs).forEach(([key, btn]) => {
         if (!btn) return;
-        btn.className = key === viewName
-          ? 'px-3 py-1.5 rounded-md font-semibold bg-white text-zinc-900 shadow-xs transition'
-          : 'px-3 py-1.5 rounded-md font-medium text-zinc-600 hover:text-zinc-900 transition';
+        const st = tabStyles[key] || tabStyles.journal;
+        btn.className = key === viewName ? st.active : st.inactive;
       });
 
       const mainGrid = document.getElementById('main-journal-grid');

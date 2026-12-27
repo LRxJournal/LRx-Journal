@@ -524,9 +524,9 @@
             <option value="withdraw">- Retrait</option>
           </select>
           <select id="flow-entity" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
+            <option value="perso" selected>Perso</option>
             <option value="sasu">SASU (Pro)</option>
             <option value="cca">CCA (Apport associé)</option>
-            <option value="perso">Perso</option>
           </select>
           <input type="date" id="flow-date" class="col-span-3 px-2 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono" />
           <input type="number" step="0.01" id="flow-amount" placeholder="Montant ($)" class="col-span-3 px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />
@@ -2175,7 +2175,7 @@
       capitalFlows.unshift({
         id: 'flow_' + Date.now(),
         type: document.getElementById('flow-type')?.value || 'deposit',
-        entity: document.getElementById('flow-entity')?.value || 'sasu',
+        entity: document.getElementById('flow-entity')?.value || 'perso',
         date: document.getElementById('flow-date')?.value || new Date().toISOString().slice(0, 10),
         amount,
         note: (document.getElementById('flow-note')?.value || '').trim()
@@ -2203,6 +2203,7 @@
       document.getElementById('input-initial-capital').value = personalCapital;
       document.getElementById('input-personal-currency').value = personalCurrency;
       document.getElementById('flow-date').value = new Date().toISOString().slice(0, 10);
+      if (document.getElementById('flow-entity')) document.getElementById('flow-entity').value = 'perso';
       renderCapitalFlowsList();
       refreshCapitalPreview();
       document.getElementById('capital-modal')?.classList.remove('hidden');
@@ -4326,7 +4327,7 @@ Règles strictes de lecture :
               date: f.date,
               type: isWithdraw ? 'income' : 'expense',
               source: 'auto',
-              entity: f.entity || 'sasu',
+              entity: f.entity || 'perso',
               category: isWithdraw ? 'Retraits Compte Propre' : 'Dépôts Compte Propre',
               label: f.note || (isWithdraw ? 'Retrait Compte Propre' : 'Dépôt Compte Propre'),
               amount: Number(amt.toFixed(2))

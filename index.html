@@ -2356,7 +2356,7 @@
       const filtered = trades.filter((t) => {
         if (searchQ) {
           const hay = [
-            t.date, t.time, t.asset, t.setup, t.tf, t.side, t.status, t.killzone,
+            t.date, formatDateFR(t.date), t.time, t.asset, t.setup, t.tf, t.side, t.status, t.killzone,
             Array.isArray(t.factors) ? t.factors.join(' ') : '',
             t.notes || ''
           ].join(' ').toLowerCase();
@@ -4460,7 +4460,7 @@ Règles strictes de lecture :
         if (accSourceFilter !== 'all' && r.source !== accSourceFilter) return false;
         if (accCategoryFilter !== 'all' && r.category !== accCategoryFilter) return false;
         if (accQ) {
-          const hay = `${r.date} ${r.category} ${r.label} ${r.entity} ${r.source}`.toLowerCase();
+          const hay = `${r.date} ${formatDateFR(r.date)} ${r.category} ${r.label} ${r.entity} ${r.source}`.toLowerCase();
           if (!hay.includes(accQ)) return false;
         }
         return true;

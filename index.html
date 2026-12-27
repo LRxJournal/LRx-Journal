@@ -2122,7 +2122,7 @@
           label.classList.toggle('text-zinc-400', !cfg.dark);
           label.classList.toggle('text-zinc-300', cfg.dark);
         }
-        if (val && !val.id.match(/kpi-(breakdown|net-r|avg-win|best-streak|worst-streak|best-month|worst-month)/)) {
+        if (val && !val.id.match(/kpi-(breakdown|net-r|avg-r|avg-win|best-streak|worst-streak|best-month|worst-month)/)) {
           val.classList.toggle('text-zinc-900', !cfg.dark);
           val.classList.toggle('text-white', cfg.dark);
         }
@@ -2461,10 +2461,10 @@
 
       const setText = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
       setText('kpi-total', String(total));
-      setText('kpi-breakdown', `<span class="text-emerald-400">${tps}</span> • <span class="text-sky-400">${bes}</span> • <span class="text-rose-400">${sls}</span>`);
+      setText('kpi-breakdown', `<span class="text-emerald-600">${tps}</span> • <span class="text-blue-600">${bes}</span> • <span class="text-rose-600">${sls}</span>`);
       setText('kpi-winrate', `${winrate} %`);
-      setText('kpi-net-r', `<span class="${netR >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${formatSignedR(netR)}</span>`);
-      setText('kpi-avg-r', `<span class="${avgR >= 0 ? 'text-white' : 'text-rose-400'}">${avgR >= 0 ? '+' : ''}${formatNumberFR(avgR, 2)} R</span>`);
+      setText('kpi-net-r', `<span class="${netR >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatSignedR(netR)}</span>`);
+      setText('kpi-avg-r', `<span class="${avgR > 0 ? 'text-emerald-600' : avgR < 0 ? 'text-rose-600' : 'text-zinc-900'}">${avgR >= 0 ? '+' : ''}${formatNumberFR(avgR, 2)} R</span>`);
       setText('kpi-max-dd', `-${formatNumberFR(maxDd, 1)} R <span class="text-[10px] font-normal text-zinc-400">Max DD</span>`);
       setText('kpi-avg-rr', `1:${formatNumberFR(Math.max(0, avgWin), 1)}`);
       setText('kpi-avg-win', `+${formatNumberFR(avgWin, 1)} R`);
@@ -2473,7 +2473,7 @@
       setText('kpi-worst-streak', `${worstStreak} SL`);
       setText('kpi-cur-streak', curStreakLabel);
       setText('kpi-best-month', `${bestMonth > 0 ? '+' : ''}${formatNumberFR(bestMonth, 1)} R`);
-      setText('kpi-worst-month', `<span class="${worstMonth >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R</span>`);
+      setText('kpi-worst-month', `<span class="${worstMonth >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${worstMonth > 0 ? '+' : ''}${formatNumberFR(worstMonth, 1)} R</span>`);
     }
 
     function navigateTrade(delta) {

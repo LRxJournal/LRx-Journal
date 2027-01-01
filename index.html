@@ -1434,16 +1434,10 @@
 
     async function processIncomingScreenshot(rawDataUrl, sourceLabel = 'Capture chargée') {
       tempRawScreenshot = rawDataUrl;
-      const result = await compressScreenshotDataUrl(rawDataUrl);
-      tempScreenshot = result.dataUrl;
-      tempCompressionStats = result;
+      tempScreenshot = rawDataUrl;
+      tempCompressionStats = null;
       renderModalScreenshotBox();
-      if (result.originalBytes > 0 && result.compressedBytes < result.originalBytes) {
-        const savedPct = Math.round((1 - result.compressedBytes / result.originalBytes) * 100);
-        showToast(`${sourceLabel} : ${formatBytesFR(result.originalBytes)} → ${formatBytesFR(result.compressedBytes)} (-${savedPct}%)`, 'success');
-      } else {
-        showToast(`${sourceLabel} !`, 'success');
-      }
+      showToast(`${sourceLabel} (HD brut prêt pour l'analyse IA)`, 'success');
     }
 
     async function compressAllExistingScreenshots() {
@@ -3056,7 +3050,9 @@
         `;
       } else {
         const storedBytes = estimateDataUrlBytes(tempScreenshot);
-        let weightBadge = `<span class="text-xs font-semibold text-emerald-700">Capture prête ✓ (${formatBytesFR(storedBytes)})</span>`;
+        let weightBadge = tempRawScreenshot && !tempCompressionStats
+          ? `<span class="text-xs font-semibold text-amber-700">HD brut prêt pour l'IA (${formatBytesFR(storedBytes)}) • Compression auto à la fin</span>`
+          : `<span class="text-xs font-semibold text-emerald-700">Capture prête ✓ (${formatBytesFR(storedBytes)})</span>`;
         if (tempCompressionStats && tempCompressionStats.originalBytes > tempCompressionStats.compressedBytes) {
           const savedPct = Math.round((1 - tempCompressionStats.compressedBytes / tempCompressionStats.originalBytes) * 100);
           weightBadge = `<span class="text-xs font-semibold text-emerald-700">Optimisée WebP HD ✓ ${formatBytesFR(tempCompressionStats.originalBytes)} → ${formatBytesFR(tempCompressionStats.compressedBytes)} (-${savedPct}%)</span>`;
@@ -3227,7 +3223,13 @@
       tempRawScreenshot = '';
     }
 
-    function saveTradeFromModal() {
+    async function saveTradeFromModal() {
+      if (tempRawScreenshot && !tempCompressionStats) {
+        const res = await compressScreenshotDataUrl(tempRawScreenshot);
+        tempScreenshot = res.dataUrl;
+        tempCompressionStats = res;
+        tempRawScreenshot = '';
+      }
       const editId = document.getElementById('edit-trade-id')?.value || '';
       const existing = editId ? trades.find((t) => t.id === editId) : null;
       const timeVal = document.getElementById('field-time')?.value || '09:45';
@@ -3354,8 +3356,8 @@
         const mimeType = match ? match[1] : 'image/png';
         const base64Data = match ? match[2] : imageForAi;
 
-        const prompt = `Tu es un expert en lecture de graphiques TradingView / Tradovate / MotiveWave (Orderflow / VWAP / ICT).
-Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide avec ces clés exactes :
+        const prompt = `Tu es un expert en lecture de graphiques TradingView (Position Long/Short).
+Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide :
 {
   "asset": "MNQ" | "NQ" | "ES" | "MES",
   "tf": "S15" | "S30" | "200T" | "600T" | "M1" | "M2" | "M3" | "M5" | "M15" | "H1" | "H4" | null,
@@ -3370,11 +3372,13 @@ Analyse attentivement cette capture et retourne UNIQUEMENT un objet JSON valide 
   "notes": "synthèse concise en français"
 }
 
-Règles strictes de lecture :
-1. TIMEFRAME (tf) : lis le coin supérieur gauche à côté du ticker.
-   - "1", "1m", "1 min" -> "M1" | "2", "2m" -> "M2" | "3", "3m", "3 min" -> "M3" | "5", "5m" -> "M5" | "15", "15m" -> "M15" | "1h", "60" -> "H1" | "4h", "240" -> "H4"
-   - "15s" -> "S15" | "30s" -> "S30" | "200T"/"200 ticks" -> "200T" | "600T"/"600 ticks" -> "600T".
-2. HEURE (time) : suis verticalement le BORD GAUCHE EXACT de la boîte (box) de position Long/Short jusqu'à l'axe horizontal du temps en bas. Ne prends pas la graduation précédente à gauche. Vérifie aussi si le fuseau affiché en bas à droite est EST/NY (UTC-5 / UTC-4) ou autre et retourne l'heure exacte au format HH:MM (ex: "09:30").`;
+Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
+1. NE DEVINE JAMAIS un prix. Lis UNIQUEMENT les étiquettes de prix colorées sur l'axe vertical à droite correspondant aux bords horizontaux de la box :
+   - SHORT : zone ROUGE en haut (SL = étiquette rouge), ligne NOIRE au milieu (Entrée = étiquette noire), zone BLEUE/GRISE en bas (TP = étiquette bleue/grise).
+   - LONG : zone ROUGE en bas (SL), ligne NOIRE au milieu (Entrée), zone BLEUE/VERTE en haut (TP).
+2. Vérifie que les chiffres sont exactement ceux imprimés sur l'axe de droite (ex: 27787.50, 27734.75, 27583.00).
+3. Si une valeur est illisible ou floue, retourne null plutôt qu'une approximation.
+4. Calcule resultR = Math.abs(exitPrice - entryPrice) / Math.abs(entryPrice - slPrice) arrondi à 2 décimales.`;
 
         const parsed = await callGeminiVisionWithFallback(apiKey, mimeType, base64Data, prompt);
 
@@ -3432,6 +3436,13 @@ Règles strictes de lecture :
       } catch (err) {
         showToast(`Erreur IA : ${err.message || 'analyse impossible'}`, 'error');
       } finally {
+        if (tempRawScreenshot) {
+          const res = await compressScreenshotDataUrl(tempRawScreenshot);
+          tempScreenshot = res.dataUrl;
+          tempCompressionStats = res;
+          tempRawScreenshot = '';
+          renderModalScreenshotBox();
+        }
         if (btn) { btn.disabled = false; btn.textContent = originalText || '✨ Analyser la capture (IA)'; }
       }
     }

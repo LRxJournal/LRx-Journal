@@ -406,10 +406,9 @@
         <div>
           <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-1">Setup</label>
           <select id="filter-setup" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs font-medium bg-white">
-            <option value="all">Les 3 Setups</option>
-            <option value="1. Vwap Dev-2/3/4">1. Vwap Dev-2/3/4</option>
-            <option value="2. Scalp CVD-Abso">2. Scalp CVD-Abso</option>
-            <option value="3. ICT Model 2022">3. ICT Model 2022</option>
+            <option value="all">Les 2 Visions</option>
+            <option value="OrderFlow">OrderFlow</option>
+            <option value="Price Action / ICT">Price Action / ICT</option>
           </select>
         </div>
         <div>
@@ -567,9 +566,8 @@
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-zinc-500 mb-1">Setup Principal</label>
             <select id="field-setup" class="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-bold bg-white">
-              <option value="1. Vwap Dev-2/3/4">1. Vwap Dev-2/3/4</option>
-              <option value="2. Scalp CVD-Abso">2. Scalp CVD-Abso</option>
-              <option value="3. ICT Model 2022">3. ICT Model 2022</option>
+              <option value="OrderFlow">OrderFlow</option>
+              <option value="Price Action / ICT">Price Action / ICT</option>
             </select>
           </div>
         </div>
@@ -1856,7 +1854,7 @@
               killzone: detectKillzoneNY(nyTime),
               asset: ord.asset,
               tf: '600T',
-              setup: '1. Vwap Dev-2/3/4',
+              setup: 'OrderFlow',
               side,
               entryType: entryOrd.entryType,
               status,
@@ -3138,7 +3136,7 @@
         document.getElementById('field-time').value = t.time || '09:45';
         document.getElementById('field-asset').value = t.asset || 'MNQ';
         document.getElementById('field-tf').value = t.tf || '600T';
-        document.getElementById('field-setup').value = t.setup || '1. Vwap Dev-2/3/4';
+        document.getElementById('field-setup').value = t.setup || 'OrderFlow';
         document.getElementById('field-side').value = t.side || 'LONG';
         document.getElementById('field-entry-type').value = t.entryType || 'Market';
         document.getElementById('field-status').value = t.status || 'TP';
@@ -3155,7 +3153,7 @@
         document.getElementById('field-time').value = '09:45';
         document.getElementById('field-asset').value = 'MNQ';
         document.getElementById('field-tf').value = '600T';
-        document.getElementById('field-setup').value = '1. Vwap Dev-2/3/4';
+        document.getElementById('field-setup').value = 'OrderFlow';
         document.getElementById('field-side').value = 'LONG';
         document.getElementById('field-entry-type').value = 'Market';
         document.getElementById('field-status').value = 'TP';
@@ -3419,9 +3417,8 @@ Règles strictes de lecture :
       const maxKzCount = Math.max(1, ...kzStats.flatMap((k) => [k.sl, k.tp, k.be]));
 
       const setupsList = [
-        { key: '1. Vwap Dev-2/3/4', short: 'Vwap Dev-2/3/4' },
-        { key: '2. Scalp CVD-Abso', short: 'Scalp CVD-Abso' },
-        { key: '3. ICT Model 2022', short: 'ICT Model 2022' }
+        { key: 'OrderFlow', short: 'OrderFlow' },
+        { key: 'Price Action / ICT', short: 'Price Action / ICT' }
       ];
       const setupStats = setupsList.map((s) => {
         const subset = list.filter((t) => t.setup === s.key);
@@ -3682,7 +3679,7 @@ Règles strictes de lecture :
           </div>
           <div class="bg-white rounded-xl border border-zinc-200 p-5">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Stratégie / Setup</h3><p class="text-xs text-zinc-400">Performance comparative des 3 modèles.</p></div>
+              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Vision (Setup principal)</h3><p class="text-xs text-zinc-400">Performance comparative OrderFlow vs Price Action / ICT.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(setupStats, maxSetupCount)}

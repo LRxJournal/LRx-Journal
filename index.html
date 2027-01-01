@@ -5097,7 +5097,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
 
         // 2. Fallback: Gemini native image generation model (gemini-2.0-flash-exp-image-generation / gemini-2.5-flash-image)
         if (!generatedDataUrl) {
-          const geminiImgModels = ['gemini-2.5-flash-image-preview', 'gemini-2.0-flash-exp-image-generation'];
+          const geminiImgModels = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview', 'gemini-3-pro-image-preview', 'gemini-2.0-flash-exp-image-generation'];
           for (const gm of geminiImgModels) {
             try {
               const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gm)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -5122,7 +5122,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         }
 
         if (!generatedDataUrl) {
-          throw new Error("Ta clé API n'a pas accès au modèle de génération d'image Imagen. Importe directement une des 3 illustrations via les boutons.");
+          throw new Error("Génération IA indisponible sur cette clé (quota/modèle). Utilise les boutons ⚔️ / ⚖️ / 💀 pour importer un fond.");
         }
 
         if (cardType === 'good') bilanCustomBgGood = generatedDataUrl;
@@ -5137,6 +5137,37 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         bilanAiGenerating = false;
         renderBilanView();
       }
+    }
+
+
+    function applyFantasyPresetFrame(cardType) {
+      const palette = {
+        good: { c1: '#064e3b', c2: '#b45309', rune: '#34d399', gold: '#fbbf24' },
+        bad: { c1: '#4c0519', c2: '#18181b', rune: '#fb7185', gold: '#ef4444' },
+        neutral: { c1: '#1e293b', c2: '#334155', rune: '#93c5fd', gold: '#fde68a' }
+      }[cardType] || { c1: '#1e293b', c2: '#334155', rune: '#93c5fd', gold: '#fde68a' };
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 1040">
+        <defs>
+          <radialGradient id="bgGlow" cx="50%" cy="42%" r="65%">
+            <stop offset="0%" stop-color="${palette.c2}" stop-opacity="0.55"/>
+            <stop offset="55%" stop-color="${palette.c1}" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#09090b" stop-opacity="1"/>
+          </radialGradient>
+        </defs>
+        <rect width="780" height="1040" fill="url(#bgGlow)"/>
+        <rect x="24" y="24" width="732" height="992" rx="34" fill="none" stroke="${palette.gold}" stroke-width="8"/>
+        <rect x="44" y="44" width="692" height="952" rx="24" fill="none" stroke="${palette.rune}" stroke-opacity="0.55" stroke-width="3"/>
+        <circle cx="390" cy="430" r="220" fill="none" stroke="${palette.gold}" stroke-opacity="0.22" stroke-width="4" stroke-dasharray="14 10"/>
+        <polygon points="390,235 435,380 585,380 462,468 508,615 390,525 272,615 318,468 195,380 345,380" fill="${palette.gold}" fill-opacity="0.12" stroke="${palette.gold}" stroke-opacity="0.45" stroke-width="3"/>
+      </svg>`;
+      const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      if (cardType === 'good') bilanCustomBgGood = dataUrl;
+      else if (cardType === 'bad') bilanCustomBgBad = dataUrl;
+      else bilanCustomBgNeutral = dataUrl;
+      try { localStorage.setItem('lrx_bilan_bg_' + cardType, dataUrl); } catch (e) {}
+      renderBilanView();
+      showToast('Cadre Heroic Fantasy intégré appliqué !', 'success');
     }
 
     function downloadBilanCardPNG() {
@@ -5270,6 +5301,9 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
               💀 Maléfique
               <input type="file" accept="image/*" onchange="handleBilanBgUpload('bad', event)" class="hidden" />
             </label>
+            <button type="button" onclick="applyFantasyPresetFrame('${cardType}')" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-semibold transition">
+              🎨 Cadre Heroic intégré
+            </button>
             ${(bgUrl) ? `<button type="button" onclick="clearBilanBg('${cardType}')" class="px-2 py-1 text-[11px] font-semibold text-zinc-400 hover:text-rose-500">Retirer le fond actif</button>` : ''}
           </div>
         </div>
@@ -5312,7 +5346,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
             <!-- 4. Atout & Malédiction -->
             <div class="absolute bottom-[6.5%] left-[8%] right-[8%] space-y-1 text-[10px]">
               <div class="flex justify-between items-center px-2.5 py-1.5 rounded-md bg-emerald-950/90 border border-emerald-400/50 text-white shadow">
-                <span class="font-bold text-emerald-300 shrink-0">✨ ATOUT</span>
+                <span class="font-bold text-emerald-300 shrink-0">✨ Enchantement</span>
                 <span class="truncate ml-2 font-semibold">${escapeHtml(topConf)}</span>
               </div>
               <div class="flex justify-between items-center px-2.5 py-1.5 rounded-md bg-rose-950/90 border border-rose-400/50 text-white shadow">

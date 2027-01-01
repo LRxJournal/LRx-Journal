@@ -636,12 +636,20 @@
 
 
 
-        <div class="rounded-xl border border-zinc-200 p-3.5 bg-zinc-50/60 space-y-2.5">
+        <div class="rounded-xl border border-emerald-200 p-3.5 bg-emerald-50/40 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-700">Éléments déterminants du trade</span>
-            <button type="button" onclick="clearModalFactors()" class="text-[10px] font-semibold text-zinc-400 hover:text-rose-400 transition">Tout décocher</button>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Confluences</span>
+            <button type="button" onclick="clearModalFactors()" class="text-[10px] font-semibold text-zinc-500 hover:text-emerald-700 transition">Tout décocher</button>
           </div>
           <div id="modal-factors-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="rounded-xl border border-rose-200 p-3.5 bg-rose-50/40 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-rose-800">Erreurs du trade</span>
+            <button type="button" onclick="clearModalErrors()" class="text-[10px] font-semibold text-zinc-500 hover:text-rose-700 transition">Tout décocher</button>
+          </div>
+          <div id="modal-errors-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
         </div>
 
         <div class="flex justify-end gap-2 pt-2 border-t border-zinc-100">
@@ -1149,16 +1157,27 @@
       'FTMO 50K': { firm: 'FTMO 50K', cost: 345, currency: 'USD', status: 'eval' }
     };
 
-    // Liste des éléments déterminants (cases à cocher rapides)
+    // Confluences (cases vertes/bleues) et Erreurs du trade (cases rouges/oranges)
     const KEY_FACTORS = [
       '1. Sweep major SSL/BSL',
-      '2. Zone Clé HTF',
-      '3. 1st FVG open/Silver Bullet',
+      '2. Zone clé HTF',
+      '3. 1st FVG open / Silver Bullet',
       '4. Dev Daily',
       '5. Dev Weekly',
-      '6. Set up Order Flow',
-      '7. Annonce Eco',
-      '8. Gambling'
+      '6. Absorption Footprint / CVD div.',
+      '7. DOL clair',
+      '8. Alignement biais HTF'
+    ];
+
+    const KEY_ERRORS = [
+      '1. SL trop serré',
+      '2. BE trop rapide',
+      '3. Annonce éco',
+      '4. TP pas assez ambitieux',
+      '5. Pas de DOL',
+      '6. Gambling / Impulsif',
+      '7. Entrée anticipée / FOMO',
+      '8. Contre-biais'
     ];
 
     let trades = [];
@@ -2561,6 +2580,7 @@
           const hay = [
             t.date, formatDateFR(t.date), t.time, t.asset, t.setup, t.tf, t.side, t.status, t.killzone,
             Array.isArray(t.factors) ? t.factors.join(' ') : '',
+            Array.isArray(t.errors) ? t.errors.join(' ') : '',
             t.notes || ''
           ].join(' ').toLowerCase();
           if (!hay.includes(searchQ)) return false;
@@ -2758,8 +2778,8 @@
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5">
                     ${unreviewedBadge}
-                    ${Array.isArray(t.factors) && t.factors.some((f) => /gambling/i.test(f)) ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">Gambling</span>` : ''}
-                    ${Array.isArray(t.factors) && t.factors.length > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${t.factors.length} critère${t.factors.length > 1 ? 's' : ''}</span>` : ''}
+                    ${Array.isArray(t.factors) && t.factors.length > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${t.factors.length} confluence${t.factors.length > 1 ? 's' : ''}</span>` : ''}
+                    ${Array.isArray(t.errors) && t.errors.length > 0 ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">${t.errors.length} erreur${t.errors.length > 1 ? 's' : ''}</span>` : ''}
                   </div>
                 </div>
               </div>
@@ -2860,13 +2880,19 @@
           ` : ''}
 
           ${Array.isArray(activeTrade.factors) && activeTrade.factors.length > 0 ? `
-            <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Éléments déterminants</div>
+            <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Confluences</div>
               <div class="flex flex-wrap gap-1.5">
-                ${activeTrade.factors.map((f) => {
-                  const isG = /gambling/i.test(f);
-                  return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${isG ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200'}">${escapeHtml(f)}</span>`;
-                }).join('')}
+                ${activeTrade.factors.map((f) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-100 text-emerald-900 border-emerald-300">${escapeHtml(f)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${Array.isArray(activeTrade.errors) && activeTrade.errors.length > 0 ? `
+            <div class="p-4 rounded-xl bg-rose-50/40 border border-rose-200 space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">Erreurs du trade</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${activeTrade.errors.map((err) => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-rose-100 text-rose-900 border-rose-300">${escapeHtml(err)}</span>`).join('')}
               </div>
             </div>
           ` : ''}
@@ -3093,16 +3119,12 @@
       const box = document.getElementById('modal-factors-container');
       if (!box) return;
       const selSet = new Set(Array.isArray(selectedArr) ? selectedArr : []);
-      box.innerHTML = KEY_FACTORS.map((label, idx) => {
+      box.innerHTML = KEY_FACTORS.map((label) => {
         const isChecked = selSet.has(label);
-        const isGambling = /gambling/i.test(label);
-        const activeClasses = isGambling
-          ? 'peer-checked:bg-rose-50 peer-checked:border-rose-400 peer-checked:text-rose-800'
-          : 'peer-checked:bg-indigo-50 peer-checked:border-indigo-400 peer-checked:text-indigo-900';
         return `
           <label class="cursor-pointer select-none">
             <input type="checkbox" name="trade-factor" value="${escapeHtml(label)}" ${isChecked ? 'checked' : ''} class="peer sr-only" />
-            <div class="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:bg-zinc-50 transition ${activeClasses}">
+            <div class="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:bg-emerald-50/50 transition peer-checked:bg-emerald-100 peer-checked:border-emerald-500 peer-checked:text-emerald-900">
               <span class="w-3.5 h-3.5 rounded border border-zinc-300 flex items-center justify-center text-[9px] font-bold shrink-0">✓</span>
               <span class="truncate">${escapeHtml(label)}</span>
             </div>
@@ -3119,6 +3141,32 @@
       document.querySelectorAll('input[name="trade-factor"]').forEach((el) => { el.checked = false; });
     }
 
+    function renderModalErrors(selectedArr = []) {
+      const box = document.getElementById('modal-errors-container');
+      if (!box) return;
+      const selSet = new Set(Array.isArray(selectedArr) ? selectedArr : []);
+      box.innerHTML = KEY_ERRORS.map((label) => {
+        const isChecked = selSet.has(label);
+        return `
+          <label class="cursor-pointer select-none">
+            <input type="checkbox" name="trade-error" value="${escapeHtml(label)}" ${isChecked ? 'checked' : ''} class="peer sr-only" />
+            <div class="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-zinc-200 bg-white text-[11px] font-semibold text-zinc-700 hover:bg-rose-50/50 transition peer-checked:bg-rose-100 peer-checked:border-rose-500 peer-checked:text-rose-900">
+              <span class="w-3.5 h-3.5 rounded border border-zinc-300 flex items-center justify-center text-[9px] font-bold shrink-0">✕</span>
+              <span class="truncate">${escapeHtml(label)}</span>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function getSelectedModalErrors() {
+      return Array.from(document.querySelectorAll('input[name="trade-error"]:checked')).map((el) => el.value);
+    }
+
+    function clearModalErrors() {
+      document.querySelectorAll('input[name="trade-error"]').forEach((el) => { el.checked = false; });
+    }
+
     function openTradeModal(tradeId = null) {
       const titleEl = document.getElementById('trade-modal-title');
       const idEl = document.getElementById('edit-trade-id');
@@ -3126,9 +3174,11 @@
       tempCompressionStats = null;
 
       let existingFactors = [];
+      let existingErrors = [];
       if (tradeId) {
         const t = trades.find((item) => item.id === tradeId);
         if (t && Array.isArray(t.factors)) existingFactors = t.factors;
+        if (t && Array.isArray(t.errors)) existingErrors = t.errors;
         if (!t) return;
         if (titleEl) titleEl.textContent = `Modifier la fiche — ${t.asset} (${formatDateFR(t.date)})`;
         if (idEl) idEl.value = t.id;
@@ -3166,6 +3216,7 @@
       }
 
       renderModalFactors(existingFactors);
+      renderModalErrors(existingErrors);
       renderModalScreenshotBox();
       updateModalKillzoneBadge();
       document.getElementById('trade-modal')?.classList.remove('hidden');
@@ -3204,6 +3255,7 @@
         exitPrice: document.getElementById('field-exit-price')?.value || '',
         screenshot: tempScreenshot,
         factors: getSelectedModalFactors(),
+        errors: getSelectedModalErrors(),
         notes: existing ? (existing.notes || '') : ''
       };
 
@@ -3438,13 +3490,21 @@ Règles strictes de lecture :
       });
       const maxTfCount = Math.max(1, ...tfStats.flatMap((t) => [t.sl, t.tp, t.be]));
 
-      // --- HISTOGRAMME PAR ÉLÉMENTS DÉTERMINANTS ---
+      // --- HISTOGRAMME PAR CONFLUENCES ---
       const factorStats = KEY_FACTORS.map((fLabel) => {
         const subset = list.filter((t) => Array.isArray(t.factors) && t.factors.includes(fLabel));
         const shortLbl = fLabel.replace(/^\d+\.\s*/, '');
         return buildSubsetStats(shortLbl, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
       });
       const maxFactorCount = Math.max(1, ...factorStats.flatMap((f) => [f.sl, f.tp, f.be]));
+
+      // --- HISTOGRAMME PAR ERREURS DU TRADE ---
+      const errorStats = KEY_ERRORS.map((eLabel) => {
+        const subset = list.filter((t) => Array.isArray(t.errors) && t.errors.includes(eLabel));
+        const shortLbl = eLabel.replace(/^\d+\.\s*/, '');
+        return buildSubsetStats(shortLbl, `${subset.length} trade${subset.length > 1 ? 's' : ''}`, subset);
+      });
+      const maxErrorCount = Math.max(1, ...errorStats.flatMap((e) => [e.sl, e.tp, e.be]));
 
       // --- COURBE D'ÉQUITÉ STYLE LST LIVE AVEC BASCULE $ <-> R & ÉCHELLE ADAPTATIVE ---
       const isRMode = equityCurveMode === 'r';
@@ -3691,12 +3751,19 @@ Règles strictes de lecture :
             </div>
             ${renderBarGroup(tfStats, maxTfCount)}
           </div>
-          <div class="bg-white rounded-xl border border-zinc-200 p-5 lg:col-span-2">
+          <div class="bg-white rounded-xl border border-emerald-200 p-5 lg:col-span-2">
             <div class="flex items-center justify-between gap-2">
-              <div><h3 class="text-sm font-bold text-zinc-900">Histogramme par Éléments déterminants</h3><p class="text-xs text-zinc-400">Impact de tes 8 critères (dont Gambling) sur tes résultats.</p></div>
+              <div><h3 class="text-sm font-bold text-emerald-900">Histogramme par Confluences</h3><p class="text-xs text-zinc-400">Quelles confluences te rapportent le plus de R.</p></div>
               <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
             </div>
             ${renderBarGroup(factorStats, maxFactorCount)}
+          </div>
+          <div class="bg-white rounded-xl border border-rose-200 p-5 lg:col-span-2">
+            <div class="flex items-center justify-between gap-2">
+              <div><h3 class="text-sm font-bold text-rose-900">Histogramme par Erreurs du trade</h3><p class="text-xs text-zinc-400">Impact de tes erreurs d'exécution et de discipline sur tes résultats.</p></div>
+              <div class="flex items-center gap-2 text-[11px] font-bold shrink-0"><span class="text-rose-400">■ SL</span><span class="text-emerald-400">■ TP</span><span class="text-sky-400">■ BE</span></div>
+            </div>
+            ${renderBarGroup(errorStats, maxErrorCount)}
           </div>
         </div>
       `;

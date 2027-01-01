@@ -198,8 +198,8 @@
     }
 
     /* Histograms / Charts warm D&D colors */
-    .bg-emerald-500 { background-color: #2f7a52 !important; }
-    .bg-rose-500 { background-color: #9e2f24 !important; }
+    .bg-emerald-500 { background-color: #d4a02c !important; }
+    .bg-rose-500 { background-color: #e03a18 !important; }
     .bg-blue-500 { background-color: #2e5d88 !important; }
 
     /* Tables */
@@ -217,6 +217,29 @@
       background-color: var(--parchment-card) !important;
       border-color: var(--parchment-border-strong) !important;
     }
+
+    /* --- REMPLACEMENT GLOBAL : VERT -> OR (PIÈCE D'OR) & ROUGE -> ROUGE FEU --- */
+    .text-emerald-300, .text-emerald-400, .text-emerald-500 { color: #f5d061 !important; }
+    .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-emerald-950 { color: #9c6f00 !important; }
+    .bg-emerald-50, .bg-emerald-50\/40, .bg-emerald-50\/30, .bg-emerald-50\/70 { background-color: rgba(245, 208, 97, 0.16) !important; }
+    .bg-emerald-100 { background-color: rgba(212, 160, 44, 0.25) !important; }
+    .bg-emerald-500 { background-color: #d4a02c !important; background-image: linear-gradient(180deg, #f5d061, #b8860b) !important; }
+    .bg-emerald-600, .bg-emerald-700 { background-color: #b8860b !important; background-image: linear-gradient(135deg, #d4a02c, #8a6205) !important; color: #1c1208 !important; font-weight: 800 !important; }
+    .border-emerald-200, .border-emerald-300, .border-emerald-400, .border-emerald-500 { border-color: #c9971c !important; }
+    .peer-checked\:bg-emerald-100:checked ~ div { background-color: rgba(212, 160, 44, 0.28) !important; }
+    .peer-checked\:border-emerald-500:checked ~ div { border-color: #b8860b !important; }
+    .peer-checked\:text-emerald-900:checked ~ div { color: #5c3d00 !important; }
+
+    .text-rose-300, .text-rose-400, .text-rose-500 { color: #ff5722 !important; }
+    .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900 { color: #c42812 !important; }
+    .bg-rose-50, .bg-rose-50\/40 { background-color: rgba(224, 58, 24, 0.12) !important; }
+    .bg-rose-100 { background-color: rgba(224, 58, 24, 0.22) !important; }
+    .bg-rose-500 { background-color: #e03a18 !important; background-image: linear-gradient(180deg, #ff5722, #b3220d) !important; }
+    .bg-rose-600, .bg-rose-700 { background-color: #c42812 !important; background-image: linear-gradient(135deg, #e03a18, #8c1a0a) !important; color: #fff5f0 !important; }
+    .border-rose-200, .border-rose-300, .border-rose-400, .border-rose-500 { border-color: #d9381e !important; }
+    .peer-checked\:bg-rose-100:checked ~ div { background-color: rgba(224, 58, 24, 0.24) !important; }
+    .peer-checked\:border-rose-500:checked ~ div { border-color: #c42812 !important; }
+    .peer-checked\:text-rose-900:checked ~ div { color: #6b1105 !important; }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
@@ -3660,7 +3683,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         const safeTip = escapeHtml(`${p.label} • Solde : ${formatNumberFR(p.val, isRMode ? 2 : 0)} ${curSymbol}`).replace(/'/g, "\\'");
         if (p.type === 'deposit' || p.type === 'withdraw') {
           const isDep = p.type === 'deposit';
-          const fill = isDep ? '#34d399' : '#fb7185';
+          const fill = isDep ? '#e5b832' : '#ff4d1a';
           const labelY = isDep ? Math.max(padTop + 12, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
           return `<g onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${fill}" stroke="#091310" stroke-width="1.8" /><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
         }
@@ -3668,8 +3691,8 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       }).join('');
 
       const endGlowSvg = lastPt ? `
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="10" fill="rgba(52,211,153,0.22)" />
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4.5" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5" class="cursor-pointer" onmousemove="showChartTooltip(event, '${escapeHtml(`${lastPt.label} • Solde : ${formatNumberFR(lastPt.val, isRMode ? 2 : 0)} ${curSymbol}`).replace(/'/g, "\\'")}')" onmouseleave="hideChartTooltip()" />
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="10" fill="rgba(229,184,50,0.28)" />
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="4.5" fill="#f7dc7e" stroke="#ffffff" stroke-width="1.5" class="cursor-pointer" onmousemove="showChartTooltip(event, '${escapeHtml(`${lastPt.label} • Solde : ${formatNumberFR(lastPt.val, isRMode ? 2 : 0)} ${curSymbol}`).replace(/'/g, "\\'")}')" onmouseleave="hideChartTooltip()" />
       ` : '';
 
       const renderBarGroup = (items, maxVal) => `
@@ -3715,14 +3738,14 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-64 sm:h-72 overflow-visible">
             <defs>
               <linearGradient id="equityAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#34d399" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#34d399" stop-opacity="0.01" />
+                <stop offset="0%" stop-color="#e5b832" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#e5b832" stop-opacity="0.01" />
               </linearGradient>
             </defs>
             ${yTicksSvg}
             ${periodBoundariesSvg}
             ${areaPath ? `<path d="${areaPath}" fill="url(#equityAreaGrad)" />` : ''}
-            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#34d399" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
+            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#e5b832" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
             ${markersSvg}
             ${endGlowSvg}
           </svg>
@@ -4176,9 +4199,9 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         ? `M ${roiFirstPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} L ${mappedRoiPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${roiLastPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} Z`
         : '';
 
-      const roiStrokeColor = netProfitEur >= 0 ? '#34d399' : '#fb7185';
-      const roiGlowRgba = netProfitEur >= 0 ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.22)';
-      const roiDotFill = netProfitEur >= 0 ? '#6ee7b7' : '#fda4af';
+      const roiStrokeColor = netProfitEur >= 0 ? '#e5b832' : '#ff4d1a';
+      const roiGlowRgba = netProfitEur >= 0 ? 'rgba(229,184,50,0.28)' : 'rgba(255,77,26,0.28)';
+      const roiDotFill = netProfitEur >= 0 ? '#f7dc7e' : '#ff7a4d';
 
       const roiYTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
         const val = roiMinY + r * roiSpanY;
@@ -4215,7 +4238,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const roiMarkersSvg = mappedRoiPts.map((p) => {
         if (p.type === 'payout' || p.type === 'cost') {
           const isPay = p.type === 'payout';
-          const fill = isPay ? '#34d399' : '#fb7185';
+          const fill = isPay ? '#e5b832' : '#ff4d1a';
           const labelY = isPay ? Math.max(rPadT + 12, p.y - 10) : Math.min(rPadT + rPlotH - 6, p.y + 16);
           return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${fill}" stroke="#091310" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isPay ? '▲' : '▼'}</text></g>`;
         }
@@ -4773,9 +4796,9 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const polyCoords = mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const areaPath = `M ${mapped[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} L ${mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${mapped[11].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const lastPt = mapped[11];
-      const strokeCol = netBalance >= 0 ? '#34d399' : '#fb7185';
-      const glowRgba = netBalance >= 0 ? 'rgba(52,211,153,0.22)' : 'rgba(251,113,133,0.22)';
-      const dotFill = netBalance >= 0 ? '#6ee7b7' : '#fda4af';
+      const strokeCol = netBalance >= 0 ? '#e5b832' : '#ff4d1a';
+      const glowRgba = netBalance >= 0 ? 'rgba(229,184,50,0.28)' : 'rgba(255,77,26,0.28)';
+      const dotFill = netBalance >= 0 ? '#f7dc7e' : '#ff7a4d';
 
       const yTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
         const v = minY + r * spanY;

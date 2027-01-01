@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
 
     :root,
@@ -253,10 +254,13 @@
 
       <!-- BARRE DE NAVIGATION & ACTIONS -->
       <div class="pt-3 border-t border-zinc-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <!-- Capital Compte Propre -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Capital Compte Propre + Bouton rond Bilan -->
+        <div class="flex flex-wrap items-center gap-2.5">
           <button type="button" onclick="openCapitalModal()" class="px-2.5 py-1 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-xs font-mono font-semibold text-zinc-700 transition">
             ⚙ Compte Propre : <span id="header-capital-display" class="text-indigo-600">1 000 $</span>
+          </button>
+          <button type="button" id="tab-bilan" onclick="switchView('bilan')" title="Cartes de Bilan Heroic Fantasy (Hebdo / Mensuel)" class="px-3.5 py-1.5 rounded-full border border-amber-400/80 bg-gradient-to-r from-amber-50 to-emerald-50 hover:from-amber-100 hover:to-emerald-100 text-xs font-extrabold text-amber-900 shadow-2xs transition flex items-center gap-1.5">
+            <span>🛡️</span><span>Bilan</span>
           </button>
         </div>
 
@@ -513,6 +517,9 @@
 
     <!-- VUE COMPTABILITÉ & TRÉSORERIE -->
     <div id="accounting-view-container" class="hidden space-y-5"></div>
+
+    <!-- VUE BILAN HEROIC FANTASY (CARTES HEBDO / MENSUELLES) -->
+    <div id="bilan-view-container" class="hidden space-y-5"></div>
   </div>
 
   <!-- MODAL : AJOUT / ÉDITION D'UN TRADE -->
@@ -2479,7 +2486,8 @@
         journal: document.getElementById('tab-journal'),
         stats: document.getElementById('tab-stats'),
         propfirm: document.getElementById('tab-propfirm'),
-        accounting: document.getElementById('tab-accounting')
+        accounting: document.getElementById('tab-accounting'),
+        bilan: document.getElementById('tab-bilan')
       };
       const tabStyles = {
         journal: {
@@ -2497,6 +2505,10 @@
         accounting: {
           active: 'px-3.5 py-1.5 rounded-lg border font-bold transition shadow-xs bg-amber-600 border-amber-600 text-white',
           inactive: 'px-3.5 py-1.5 rounded-lg border font-semibold transition bg-white border-zinc-200 text-zinc-700 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800'
+        },
+        bilan: {
+          active: 'px-3.5 py-1.5 rounded-full border-2 border-amber-500 bg-zinc-900 text-amber-300 text-xs font-extrabold shadow-md transition flex items-center gap-1.5',
+          inactive: 'px-3.5 py-1.5 rounded-full border border-amber-400/80 bg-gradient-to-r from-amber-50 to-emerald-50 hover:from-amber-100 hover:to-emerald-100 text-xs font-extrabold text-amber-900 shadow-2xs transition flex items-center gap-1.5'
         }
       };
       Object.entries(tabs).forEach(([key, btn]) => {
@@ -2509,6 +2521,7 @@
       const statsView = document.getElementById('stats-view-container');
       const propView = document.getElementById('propfirm-view-container');
       const accView = document.getElementById('accounting-view-container');
+      const bilanView = document.getElementById('bilan-view-container');
       const kpiBar = document.getElementById('kpi-bar');
       const filtersBar = document.getElementById('filters-bar');
 
@@ -2517,6 +2530,7 @@
         statsView?.classList.add('hidden');
         propView?.classList.add('hidden');
         accView?.classList.add('hidden');
+        bilanView?.classList.add('hidden');
         kpiBar?.classList.remove('hidden');
         filtersBar?.classList.remove('hidden');
         renderJournalListAndDetail();
@@ -2525,6 +2539,7 @@
         statsView?.classList.remove('hidden');
         propView?.classList.add('hidden');
         accView?.classList.add('hidden');
+        bilanView?.classList.add('hidden');
         kpiBar?.classList.remove('hidden');
         filtersBar?.classList.remove('hidden');
         renderStatsView();
@@ -2533,6 +2548,7 @@
         statsView?.classList.add('hidden');
         propView?.classList.remove('hidden');
         accView?.classList.add('hidden');
+        bilanView?.classList.add('hidden');
         kpiBar?.classList.add('hidden');
         filtersBar?.classList.add('hidden');
         renderPropFirmView();
@@ -2541,9 +2557,19 @@
         statsView?.classList.add('hidden');
         propView?.classList.add('hidden');
         accView?.classList.remove('hidden');
+        bilanView?.classList.add('hidden');
         kpiBar?.classList.add('hidden');
         filtersBar?.classList.add('hidden');
         renderAccountingView();
+      } else if (viewName === 'bilan') {
+        mainGrid?.classList.add('hidden');
+        statsView?.classList.add('hidden');
+        propView?.classList.add('hidden');
+        accView?.classList.add('hidden');
+        bilanView?.classList.remove('hidden');
+        kpiBar?.classList.add('hidden');
+        filtersBar?.classList.add('hidden');
+        renderBilanView();
       }
     }
 
@@ -4963,6 +4989,247 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       `;
     }
 
+
+    // =========================================================================
+    // VUE BILAN HEROIC FANTASY (CARTES HEBDOMADAIRES & MENSUELLES)
+    // =========================================================================
+    let bilanMode = 'month'; // 'week' | 'month'
+    let bilanSelectedMonth = new Date().toISOString().slice(0, 7);
+    let bilanSelectedWeek = getIsoWeekKey(new Date().toISOString().slice(0, 10));
+    let bilanCustomBgGood = '';
+    let bilanCustomBgBad = '';
+
+    function getIsoWeekKey(dateStr) {
+      const d = new Date((dateStr || new Date().toISOString().slice(0, 10)) + 'T12:00:00');
+      if (Number.isNaN(d.getTime())) return '2027-W01';
+      const target = new Date(d.valueOf());
+      const dayNr = (d.getDay() + 6) % 7;
+      target.setDate(target.getDate() - dayNr + 3);
+      const firstThursday = new Date(target.getFullYear(), 0, 4);
+      const diff = target - firstThursday;
+      const week = 1 + Math.round(diff / (7 * 24 * 3600 * 1000));
+      return `${target.getFullYear()}-W${String(week).padStart(2, '0')}`;
+    }
+
+    function setBilanMode(mode) { bilanMode = mode; renderBilanView(); }
+    function setBilanMonth(val) { bilanSelectedMonth = val; renderBilanView(); }
+    function setBilanWeek(val) { bilanSelectedWeek = val; renderBilanView(); }
+
+    function handleBilanBgUpload(type, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (type === 'good') bilanCustomBgGood = e.target.result;
+        else bilanCustomBgBad = e.target.result;
+        try {
+          localStorage.setItem('lrx_bilan_bg_' + type, e.target.result);
+        } catch (err) {}
+        renderBilanView();
+        showToast('Illustration chargée sur la carte !', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function loadBilanCustomBgs() {
+      try {
+        bilanCustomBgGood = localStorage.getItem('lrx_bilan_bg_good') || '';
+        bilanCustomBgBad = localStorage.getItem('lrx_bilan_bg_bad') || '';
+      } catch (e) {}
+    }
+
+    function downloadBilanCardPNG() {
+      const card = document.getElementById('fantasy-bilan-card');
+      if (!card) return;
+      if (typeof html2canvas !== 'function') {
+        showToast('Module export PNG non chargé. Vérifie ta connexion.', 'error');
+        return;
+      }
+      showToast('Génération de la carte PNG...', 'info');
+      html2canvas(card, { scale: 2, backgroundColor: null, useCORS: true }).then((canvas) => {
+        const a = document.createElement('a');
+        const periodTag = bilanMode === 'week' ? bilanSelectedWeek : bilanSelectedMonth;
+        a.download = `bilan_lrx_${periodTag}.png`;
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Carte PNG téléchargée !', 'success');
+      }).catch(() => {
+        showToast('Erreur lors de la génération PNG.', 'error');
+      });
+    }
+
+    function renderBilanView() {
+      loadBilanCustomBgs();
+      const container = document.getElementById('bilan-view-container');
+      if (!container) return;
+
+      // Filter trades for the selected period
+      const periodTrades = trades.filter((t) => {
+        if (!t.date) return false;
+        if (bilanMode === 'month') return t.date.startsWith(bilanSelectedMonth);
+        return getIsoWeekKey(t.date) === bilanSelectedWeek;
+      });
+
+      const totalTrades = periodTrades.length;
+      const tps = periodTrades.filter((t) => t.status === 'TP').length;
+      const sls = periodTrades.filter((t) => t.status === 'SL').length;
+      const bes = periodTrades.filter((t) => t.status === 'BE').length;
+      const winrate = totalTrades > 0 ? Math.round((tps / totalTrades) * 100) : 0;
+      const netR = periodTrades.reduce((s, t) => s + (Number(t.resultR) || 0), 0);
+      const netUsd = periodTrades.reduce((s, t) => s + (Number(t.pnlAmount) || 0), 0);
+      const baseCap = Math.max(1, Number(personalCapital || 1000));
+      const pctPerf = (netUsd / baseCap) * 100;
+
+      // Top confluence & top error
+      const confCount = {};
+      const errCount = {};
+      periodTrades.forEach((t) => {
+        (t.factors || []).forEach((f) => { confCount[f] = (confCount[f] || 0) + 1; });
+        (t.errors || []).forEach((e) => { errCount[e] = (errCount[e] || 0) + 1; });
+      });
+      const topConf = Object.entries(confCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Aucune enregistrée';
+      const topErr = Object.entries(errCount).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Discipline parfaite';
+
+      const isGood = netR > 0 || (netR === 0 && netUsd > 0);
+      const isBad = netR < 0 || (netR === 0 && netUsd < 0);
+      const cardType = isGood ? 'good' : isBad ? 'bad' : 'neutral';
+
+      let cardTitle = 'GARDIEN DE L\'ÉQUILIBRE';
+      let cardRank = 'NEUTRE • BE';
+      let cardIcon = '⚖️';
+      let cardBorder = 'border-slate-400';
+      let cardGlow = 'shadow-slate-500/30';
+      let bgStyle = 'background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);';
+      let accentText = 'text-slate-200';
+      let badgeBg = 'bg-slate-700/80 text-slate-100 border-slate-400';
+
+      if (cardType === 'good') {
+        cardTitle = netR >= 10 ? 'SEIGNEUR DE LA LIQUIDITÉ' : netR >= 5 ? 'PALADIN DU VWAP' : 'GARDIEN DU BIAIS';
+        cardRank = netR >= 10 ? 'LÉGENDAIRE' : netR >= 5 ? 'ÉPIQUE' : 'BÉNÉFIQUE';
+        cardIcon = '⚔️';
+        cardBorder = 'border-amber-400';
+        cardGlow = 'shadow-amber-500/40';
+        bgStyle = bilanCustomBgGood
+          ? `background-image: linear-gradient(to bottom, rgba(6,24,18,0.62), rgba(6,24,18,0.88)), url('${bilanCustomBgGood}'); background-size: cover; background-position: center;`
+          : 'background: linear-gradient(155deg, #064e3b 0%, #022c22 55%, #1c1917 100%);';
+        accentText = 'text-amber-300';
+        badgeBg = 'bg-emerald-900/90 text-amber-300 border-amber-400/70';
+      } else if (cardType === 'bad') {
+        cardTitle = netR <= -5 ? 'SEIGNEUR DES DRAWDOWNS' : 'OMBRE DU FOMO';
+        cardRank = netR <= -5 ? 'MAUDIT' : 'MALÉFIQUE';
+        cardIcon = '💀';
+        cardBorder = 'border-rose-600';
+        cardGlow = 'shadow-rose-600/40';
+        bgStyle = bilanCustomBgBad
+          ? `background-image: linear-gradient(to bottom, rgba(24,6,10,0.65), rgba(15,4,6,0.92)), url('${bilanCustomBgBad}'); background-size: cover; background-position: center;`
+          : 'background: linear-gradient(155deg, #4c0519 0%, #1c050a 60%, #09090b 100%);';
+        accentText = 'text-rose-400';
+        badgeBg = 'bg-rose-950/90 text-rose-300 border-rose-500/70';
+      }
+
+      const periodLabel = bilanMode === 'month'
+        ? `Mois : ${bilanSelectedMonth}`
+        : `Semaine : ${bilanSelectedWeek}`;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-zinc-900 flex items-center gap-2">🛡️ Forge des Cartes de Bilan</h2>
+              <p class="text-xs text-zinc-500">Génère une carte Heroic Fantasy (Bénéfique ou Maléfique) de ta semaine ou de ton mois.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 text-xs">
+                <button type="button" onclick="setBilanMode('week')" class="px-3 py-1 rounded-md font-bold transition ${bilanMode === 'week' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Hebdo</button>
+                <button type="button" onclick="setBilanMode('month')" class="px-3 py-1 rounded-md font-bold transition ${bilanMode === 'month' ? 'bg-zinc-900 text-white' : 'text-zinc-600'}">Mensuel</button>
+              </div>
+              ${bilanMode === 'month'
+                ? `<input type="month" value="${bilanSelectedMonth}" onchange="setBilanMonth(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />`
+                : `<input type="week" value="${bilanSelectedWeek}" onchange="setBilanWeek(this.value)" class="px-2.5 py-1.5 rounded-lg border border-zinc-300 text-xs font-mono font-bold" />`
+              }
+              <button type="button" onclick="downloadBilanCardPNG()" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-2xs transition">
+                ⬇ Télécharger PNG
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-zinc-100 text-xs">
+            <span class="text-zinc-500 font-semibold">Illustrations de fond personnalisées :</span>
+            <label class="px-2.5 py-1 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold cursor-pointer">
+              Image Bénéfique (Or/Émeraude)
+              <input type="file" accept="image/*" onchange="handleBilanBgUpload('good', event)" class="hidden" />
+            </label>
+            <label class="px-2.5 py-1 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-semibold cursor-pointer">
+              Image Maléfique (Obsidienne/Rouge)
+              <input type="file" accept="image/*" onchange="handleBilanBgUpload('bad', event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="flex justify-center py-4">
+          <div id="fantasy-bilan-card" class="w-full max-w-[390px] rounded-3xl border-[6px] ${cardBorder} ${cardGlow} shadow-2xl p-5 text-white relative overflow-hidden" style="${bgStyle}">
+            <div class="flex items-start justify-between gap-2 pb-3 border-b border-white/15">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-widest ${accentText}">${escapeHtml(cardRank)}</div>
+                <h3 class="text-lg font-extrabold tracking-tight leading-tight mt-0.5">${escapeHtml(cardTitle)}</h3>
+                <div class="text-[11px] font-mono text-white/75 mt-0.5">${escapeHtml(periodLabel)}</div>
+              </div>
+              <div class="w-12 h-12 rounded-2xl border ${badgeBg} flex items-center justify-center text-2xl shadow-lg shrink-0">
+                ${cardIcon}
+              </div>
+            </div>
+
+            <div class="my-5 text-center space-y-1">
+              <div class="text-[10px] uppercase tracking-widest text-white/60 font-bold">Résultat de la Quête</div>
+              <div class="text-4xl font-black font-mono ${netR >= 0 ? 'text-emerald-300' : 'text-rose-400'} drop-shadow">
+                ${formatSignedR(netR)}
+              </div>
+              <div class="flex items-center justify-center gap-3 text-sm font-mono font-bold text-white/90">
+                <span>${netUsd >= 0 ? '+' : ''}${formatNumberFR(netUsd, 2)} $</span>
+                <span class="text-white/40">•</span>
+                <span class="${pctPerf >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${pctPerf >= 0 ? '+' : ''}${formatNumberFR(pctPerf, 1)} %</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 my-4">
+              <div class="rounded-xl bg-black/45 border border-white/15 p-2.5 text-center">
+                <div class="text-[9px] font-bold uppercase text-white/60">Trades</div>
+                <div class="text-lg font-extrabold font-mono text-white">${totalTrades}</div>
+              </div>
+              <div class="rounded-xl bg-black/45 border border-white/15 p-2.5 text-center">
+                <div class="text-[9px] font-bold uppercase text-white/60">Winrate</div>
+                <div class="text-lg font-extrabold font-mono ${accentText}">${winrate} %</div>
+              </div>
+              <div class="rounded-xl bg-black/45 border border-white/15 p-2.5 text-center">
+                <div class="text-[9px] font-bold uppercase text-white/60">TP / BE / SL</div>
+                <div class="text-xs font-extrabold font-mono mt-1">
+                  <span class="text-emerald-400">${tps}</span>/<span class="text-sky-300">${bes}</span>/<span class="text-rose-400">${sls}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-white/15 text-xs">
+              <div class="rounded-xl bg-emerald-950/60 border border-emerald-400/30 px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase text-emerald-300 shrink-0">✨ Atout</span>
+                <span class="font-semibold text-white truncate">${escapeHtml(topConf)}</span>
+              </div>
+              <div class="rounded-xl bg-rose-950/60 border border-rose-400/30 px-3 py-2 flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase text-rose-300 shrink-0">🔥 Malédiction</span>
+                <span class="font-semibold text-white truncate">${escapeHtml(topErr)}</span>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono text-white/55">
+              <span>${escapeHtml(journalTitle)}</span>
+              <span>ORDERFLOW &amp; ICT</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // =========================================================================
     // LIGHTBOX & INITIALISATION
     // =========================================================================
@@ -4988,6 +5255,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       if (currentView === 'stats') renderStatsView();
       else if (currentView === 'propfirm') renderPropFirmView();
       else if (currentView === 'accounting') renderAccountingView();
+      else if (currentView === 'bilan') renderBilanView();
       else renderJournalListAndDetail();
     }
 

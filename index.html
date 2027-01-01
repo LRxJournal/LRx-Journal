@@ -7,188 +7,159 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
-
-    :root,
-    body[data-app-theme="indigo"] {
-      --app-bg: #eef2ff;
-      --app-accent: #4f46e5;
-      --app-accent-hover: #4338ca;
-      --app-accent-soft: #e0e7ff;
-      --app-accent-border: #a5b4fc;
-      --app-accent-text: #3730a3;
-      --app-kpi-bg: rgba(238, 242, 255, 0.92);
-      --app-kpi-border: #a5b4fc;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #c7d2fe;
-      --app-selected-bg: rgba(224, 231, 255, 0.72);
-    }
-    body[data-app-theme="ocean"] {
-      --app-bg: #e0f2fe;
-      --app-accent: #0284c7;
-      --app-accent-hover: #0369a1;
-      --app-accent-soft: #bae6fd;
-      --app-accent-border: #7dd3fc;
-      --app-accent-text: #075985;
-      --app-kpi-bg: rgba(224, 242, 254, 0.92);
-      --app-kpi-border: #7dd3fc;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #bae6fd;
-      --app-selected-bg: rgba(186, 230, 253, 0.65);
-    }
-    body[data-app-theme="emerald"] {
-      --app-bg: #d1fae5;
-      --app-accent: #059669;
-      --app-accent-hover: #047857;
-      --app-accent-soft: #a7f3d0;
-      --app-accent-border: #6ee7b7;
-      --app-accent-text: #065f46;
-      --app-kpi-bg: rgba(209, 250, 229, 0.92);
-      --app-kpi-border: #6ee7b7;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #a7f3d0;
-      --app-selected-bg: rgba(167, 243, 208, 0.65);
-    }
-    body[data-app-theme="amber"] {
-      --app-bg: #fef3c7;
-      --app-accent: #b45309;
-      --app-accent-hover: #92400e;
-      --app-accent-soft: #fde68a;
-      --app-accent-border: #fcd34d;
-      --app-accent-text: #78350f;
-      --app-kpi-bg: rgba(254, 243, 199, 0.92);
-      --app-kpi-border: #fcd34d;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #fde68a;
-      --app-selected-bg: rgba(253, 230, 138, 0.65);
-    }
-    body[data-app-theme="rose"] {
-      --app-bg: #ffe4e6;
-      --app-accent: #e11d48;
-      --app-accent-hover: #be123c;
-      --app-accent-soft: #fecdd3;
-      --app-accent-border: #fda4af;
-      --app-accent-text: #9f1239;
-      --app-kpi-bg: rgba(255, 228, 230, 0.92);
-      --app-kpi-border: #fda4af;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #fecdd3;
-      --app-selected-bg: rgba(254, 205, 211, 0.65);
-    }
-    body[data-app-theme="violet"] {
-      --app-bg: #ede9fe;
-      --app-accent: #7c3aed;
-      --app-accent-hover: #6d28d9;
-      --app-accent-soft: #ddd6fe;
-      --app-accent-border: #c4b5fd;
-      --app-accent-text: #5b21b6;
-      --app-kpi-bg: rgba(237, 233, 254, 0.92);
-      --app-kpi-border: #c4b5fd;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #ddd6fe;
-      --app-selected-bg: rgba(221, 214, 254, 0.65);
-    }
-    body[data-app-theme="teal"] {
-      --app-bg: #ccfbf1;
-      --app-accent: #0d9488;
-      --app-accent-hover: #0f766e;
-      --app-accent-soft: #99f6e4;
-      --app-accent-border: #5eead4;
-      --app-accent-text: #115e59;
-      --app-kpi-bg: rgba(204, 251, 241, 0.92);
-      --app-kpi-border: #5eead4;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #99f6e4;
-      --app-selected-bg: rgba(153, 246, 228, 0.65);
-    }
-    body[data-app-theme="cyan"] {
-      --app-bg: #cffafe;
-      --app-accent: #0891b2;
-      --app-accent-hover: #0e7490;
-      --app-accent-soft: #a5f3fc;
-      --app-accent-border: #67e8f9;
-      --app-accent-text: #155e75;
-      --app-kpi-bg: rgba(207, 250, 254, 0.92);
-      --app-kpi-border: #67e8f9;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #a5f3fc;
-      --app-selected-bg: rgba(165, 243, 252, 0.65);
-    }
-    body[data-app-theme="slate"] {
-      --app-bg: #e2e8f0;
-      --app-accent: #475569;
-      --app-accent-hover: #334155;
-      --app-accent-soft: #cbd5e1;
-      --app-accent-border: #94a3b8;
-      --app-accent-text: #1e293b;
-      --app-kpi-bg: rgba(226, 232, 240, 0.92);
-      --app-kpi-border: #94a3b8;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #cbd5e1;
-      --app-selected-bg: rgba(203, 213, 225, 0.72);
-    }
-    body[data-app-theme="mono"] {
-      --app-bg: #f4f4f5;
-      --app-accent: #18181b;
-      --app-accent-hover: #27272a;
-      --app-accent-soft: #e4e4e7;
-      --app-accent-border: #a1a1aa;
-      --app-accent-text: #18181b;
-      --app-kpi-bg: rgba(244, 244, 245, 0.95);
-      --app-kpi-border: #a1a1aa;
-      --app-kpi-card-bg: #ffffff;
-      --app-kpi-card-border: #d4d4d8;
-      --app-selected-bg: rgba(228, 228, 231, 0.8);
+    :root {
+      --parchment-bg: #231810;
+      --parchment-card: #f5ebd4;
+      --parchment-card-alt: #ede0c4;
+      --parchment-dark: #e2d1ae;
+      --parchment-border: #b89864;
+      --parchment-border-strong: #8a6632;
+      --ink-main: #2c1d11;
+      --ink-muted: #6b5239;
+      --gold-accent: #b8860b;
+      --gold-bright: #d4a02c;
+      --crimson: #8b261d;
+      --emerald-dnd: #245c3e;
+      --cobalt-dnd: #24486b;
     }
 
-    body[data-app-theme] {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--app-bg);
-      color: #18181b;
-      transition: background-color 0.25s ease;
-    }
-    body[data-app-theme] #kpi-bar {
-      background-color: var(--app-kpi-bg) !important;
-      border-color: var(--app-kpi-border) !important;
-    }
-    body[data-app-theme] .kpi-card {
-      background-color: var(--app-kpi-card-bg) !important;
-      border-color: var(--app-kpi-card-border) !important;
-    }
-    body[data-app-theme] #tab-journal.bg-zinc-900,
-    body[data-app-theme] header button.bg-zinc-900,
-    body[data-app-theme] #gdrive-btn {
-      background-color: var(--app-accent) !important;
-      border-color: var(--app-accent) !important;
-    }
-    body[data-app-theme] #gdrive-btn:hover,
-    body[data-app-theme] header button.bg-zinc-900:hover {
-      background-color: var(--app-accent-hover) !important;
-    }
-    body[data-app-theme] .trade-item-selected {
-      background-color: var(--app-selected-bg) !important;
-      box-shadow: inset 4px 0 0 var(--app-accent) !important;
-    }
-    body[data-app-theme] #header-capital-display,
-    body[data-app-theme] header button.text-indigo-600 {
-      color: var(--app-accent) !important;
-    }
-    body[data-app-theme] #filter-search:focus {
-      border-color: var(--app-accent) !important;
-    }
-    body[data-app-theme] .font-mono {
-      font-family: 'JetBrains Mono', monospace;
+    body {
+      font-family: 'Crimson Pro', Georgia, serif !important;
+      background-color: var(--parchment-bg) !important;
+      background-image:
+        radial-gradient(ellipse at top, rgba(184, 134, 11, 0.12), transparent 60%),
+        radial-gradient(ellipse at bottom, rgba(139, 38, 29, 0.10), transparent 60%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+      color: var(--ink-main) !important;
+      min-height: 100vh;
     }
 
-  
+    h1, h2, h3, .font-fantasy {
+      font-family: 'Cinzel', Georgia, serif !important;
+      letter-spacing: 0.03em;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace !important;
+    }
+
+    /* Grimoire Panels / Cards */
+    header,
+    #filters-bar,
+    #main-journal-grid > div,
+    #stats-view-container .bg-white,
+    #propfirm-view-container .bg-white,
+    #accounting-view-container .bg-white,
+    .modal-panel,
+    #trade-modal > div,
+    #capital-modal > div,
+    #prop-account-modal > div,
+    #prop-payout-modal > div,
+    #apikey-modal > div,
+    #gdrive-modal > div,
+    #header-settings-modal > div,
+    #acc-entry-modal > div,
+    #acc-recurring-modal > div,
+    #acc-categories-modal > div,
+    #confirm-clear-modal > div {
+      background-color: var(--parchment-card) !important;
+      background-image: radial-gradient(circle at top left, rgba(255,250,235,0.65), rgba(235,218,182,0.35)) !important;
+      border-color: var(--parchment-border) !important;
+      color: var(--ink-main) !important;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+    }
+
+    /* KPI Bar */
+    #kpi-bar {
+      background-color: var(--parchment-card-alt) !important;
+      border: 2px solid var(--parchment-border-strong) !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), inset 0 0 18px rgba(138, 102, 50, 0.14) !important;
+    }
+
+    .kpi-card {
+      background-color: var(--parchment-card) !important;
+      border: 1px solid var(--parchment-border) !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(44, 29, 17, 0.12) !important;
+    }
+
+    /* Inputs & Selects */
+    input, select, textarea {
+      background-color: #fbf5e6 !important;
+      border-color: var(--parchment-border) !important;
+      color: var(--ink-main) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: var(--gold-accent) !important;
+      box-shadow: 0 0 0 2px rgba(184, 134, 11, 0.22) !important;
+    }
+
+    /* Header Badge & Primary Buttons */
+    #header-title-badge {
+      font-family: 'Cinzel', Georgia, serif !important;
+      background: linear-gradient(135deg, #3b2616, #1f140b) !important;
+      color: #f3d285 !important;
+      border: 1px solid #b8860b !important;
+    }
+
+    header button.bg-zinc-900,
+    #tab-journal.bg-zinc-900,
+    #gdrive-btn {
+      background: linear-gradient(135deg, #4a2f18, #2c1d11) !important;
+      color: #f5e6c4 !important;
+      border-color: #8a6632 !important;
+    }
+    header button.bg-zinc-900:hover,
+    #gdrive-btn:hover {
+      background: linear-gradient(135deg, #5d3c1f, #3b2616) !important;
+    }
+
+    /* Subtle text overrides for parchment readability */
+    .text-zinc-900, .text-zinc-800 { color: var(--ink-main) !important; }
+    .text-zinc-600, .text-zinc-500, .text-zinc-400 { color: var(--ink-muted) !important; }
+    .border-zinc-200, .border-zinc-100, .border-zinc-300 { border-color: rgba(138, 102, 50, 0.35) !important; }
+    .bg-zinc-50, .bg-zinc-100 { background-color: rgba(226, 209, 174, 0.55) !important; }
+
+    /* Trade selected row */
+    .trade-item-selected {
+      background-color: rgba(212, 160, 44, 0.18) !important;
+      box-shadow: inset 4px 0 0 #8a6632 !important;
+    }
+
+    /* Keep white text on dark buttons/modals where explicitly intended */
+    .bg-emerald-600, .bg-rose-600, .bg-indigo-600, .bg-amber-600, .bg-amber-500, .bg-blue-600, .bg-zinc-900 {
+      color: #fdf6e3 !important;
+    }
     #prop-account-modal input,
     #prop-account-modal select,
     #prop-payout-modal input,
     #prop-payout-modal select {
-      color: #18181b !important;
-      background-color: #ffffff !important;
+      color: #2c1d11 !important;
+      background-color: #fbf5e6 !important;
+    }
+
+    /* Histograms / Charts warm D&D colors */
+    .bg-emerald-500 { background-color: #2f7a52 !important; }
+    .bg-rose-500 { background-color: #9e2f24 !important; }
+    .bg-blue-500 { background-color: #2e5d88 !important; }
+
+    /* Tables */
+    table thead {
+      background-color: #e2d1ae !important;
+      color: #3b2616 !important;
+      font-family: 'Cinzel', Georgia, serif !important;
+    }
+    table tbody tr:hover {
+      background-color: rgba(212, 160, 44, 0.12) !important;
+    }
+
+    /* Dropdown */
+    #data-dropdown-menu {
+      background-color: var(--parchment-card) !important;
+      border-color: var(--parchment-border-strong) !important;
     }
   </style>
 </head>
@@ -212,19 +183,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <div id="app-theme-picker" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 bg-zinc-50/90" title="Thème global du journal">
-            <span class="text-[10px] font-bold text-zinc-500 mr-0.5">Thème</span>
-            <button type="button" data-theme-btn="indigo" onclick="setAppTheme('indigo')" title="Indigo Pro" class="w-3.5 h-3.5 rounded-full bg-indigo-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="ocean" onclick="setAppTheme('ocean')" title="Océan" class="w-3.5 h-3.5 rounded-full bg-sky-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="emerald" onclick="setAppTheme('emerald')" title="Émeraude" class="w-3.5 h-3.5 rounded-full bg-emerald-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="amber" onclick="setAppTheme('amber')" title="Ambre" class="w-3.5 h-3.5 rounded-full bg-amber-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="rose" onclick="setAppTheme('rose')" title="Rose" class="w-3.5 h-3.5 rounded-full bg-rose-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="violet" onclick="setAppTheme('violet')" title="Violet" class="w-3.5 h-3.5 rounded-full bg-violet-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="teal" onclick="setAppTheme('teal')" title="Turquoise" class="w-3.5 h-3.5 rounded-full bg-teal-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="cyan" onclick="setAppTheme('cyan')" title="Cyan" class="w-3.5 h-3.5 rounded-full bg-cyan-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="slate" onclick="setAppTheme('slate')" title="Ardoise" class="w-3.5 h-3.5 rounded-full bg-slate-600 border border-white shadow-2xs hover:scale-110 transition"></button>
-            <button type="button" data-theme-btn="mono" onclick="setAppTheme('mono')" title="Monochrome" class="w-3.5 h-3.5 rounded-full bg-zinc-900 border border-white shadow-2xs hover:scale-110 transition"></button>
-          </div>
+          
           <button type="button" onclick="compressAllExistingScreenshots()" title="Compresser les captures déjà enregistrées en WebP HD" class="px-3 py-1.5 rounded-lg border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-800 transition">
             🗜️ Optimiser images
           </button>
@@ -293,29 +252,7 @@
     <!-- BARRE DE KPIs DU JOURNAL (14 KPIs - Fond bleu indigo doux + choix de couleur) -->
     <section id="kpi-bar" class="rounded-2xl border border-indigo-300/80 bg-indigo-50/90 p-3 sm:p-3.5 space-y-2.5 shadow-sm transition-colors duration-200">
       <div class="flex items-center justify-between px-0.5">
-        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-900/60">Indicateurs clés</span>
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-medium text-indigo-900/60 mr-0.5">Fond :</span>
-            <button type="button" onclick="setKpiTheme('indigo')" title="Bleu indigo" class="w-4 h-4 rounded-full bg-indigo-200 border border-indigo-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiTheme('sky')" title="Bleu ciel" class="w-4 h-4 rounded-full bg-sky-200 border border-sky-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiTheme('emerald')" title="Vert émeraude" class="w-4 h-4 rounded-full bg-emerald-200 border border-emerald-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiTheme('amber')" title="Ambre doux" class="w-4 h-4 rounded-full bg-amber-200 border border-amber-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiTheme('slate')" title="Gris ardoise" class="w-4 h-4 rounded-full bg-slate-200 border border-slate-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiTheme('none')" title="Sans fond" class="w-4 h-4 rounded-full bg-white border border-zinc-300 hover:scale-110 transition"></button>
-          </div>
-          <span class="text-indigo-300">|</span>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[10px] font-medium text-indigo-900/60 mr-0.5">Cartes :</span>
-            <button type="button" onclick="setKpiCardTheme('white')" title="Blanc (classique)" class="w-4 h-4 rounded-full bg-white border border-zinc-300 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('indigo')" title="Bleu indigo doux" class="w-4 h-4 rounded-full bg-indigo-100 border border-indigo-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('sky')" title="Bleu ciel doux" class="w-4 h-4 rounded-full bg-sky-100 border border-sky-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('emerald')" title="Vert émeraude doux" class="w-4 h-4 rounded-full bg-emerald-100 border border-emerald-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('amber')" title="Ambre doux" class="w-4 h-4 rounded-full bg-amber-100 border border-amber-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('slate')" title="Gris ardoise doux" class="w-4 h-4 rounded-full bg-slate-100 border border-slate-400 hover:scale-110 transition"></button>
-            <button type="button" onclick="setKpiCardTheme('dark')" title="Sombre (Cockpit)" class="w-4 h-4 rounded-full bg-zinc-900 border border-zinc-600 hover:scale-110 transition"></button>
-          </div>
-        </div>
+        <span class="text-[11px] font-bold font-fantasy uppercase tracking-widest text-amber-900/80">⚔️ Indicateurs clés du Grimoire</span>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -521,7 +458,7 @@
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto">
       <div class="sticky top-0 z-10 px-6 py-4 border-b border-zinc-200 bg-white flex items-center justify-between">
         <div>
-          <h2 id="trade-modal-title" class="text-base font-bold text-white">Nouvelle fiche de trade</h2>
+          <h2 id="trade-modal-title" class="text-base font-bold text-zinc-900">Nouvelle fiche de trade</h2>
           <p class="text-xs text-zinc-500">Renseigne les infos clés du trade et colle ta capture graphique (Ctrl+V).</p>
         </div>
         <button type="button" onclick="closeTradeModal()" class="p-2 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition">✕</button>
@@ -668,7 +605,7 @@
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
         <div>
-          <h3 class="text-base font-bold text-white">⚙ Capital Compte Propre, Dépôts &amp; Retraits</h3>
+          <h3 class="text-base font-bold text-zinc-900">⚙ Capital Compte Propre, Dépôts &amp; Retraits</h3>
           <p class="text-xs text-zinc-500">Suis ton capital initial, tes apports, tes retraits et ton solde actuel.</p>
         </div>
         <button type="button" onclick="closeCapitalModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
@@ -874,7 +811,7 @@
   <div id="apikey-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">✨ Clé API Google Gemini</h3>
+        <h3 class="text-base font-bold text-zinc-900">✨ Clé API Google Gemini</h3>
         <button type="button" onclick="closeApiKeyModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <p class="text-xs text-zinc-500">Utilisée pour lire automatiquement tes captures d'écran (actif, timeframe, heure NY, sens, prix d'entrée/SL/TP et résumé). Détecte automatiquement les modèles actifs sur ton compte (<code>AIza...</code> ou <code>AQ....</code>).</p>
@@ -890,7 +827,7 @@
   <div id="gdrive-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">☁️ Synchronisation Google Drive</h3>
+        <h3 class="text-base font-bold text-zinc-900">☁️ Synchronisation Google Drive</h3>
         <button type="button" onclick="closeGdriveModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
 
@@ -940,7 +877,7 @@
   <div id="header-settings-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-lg p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">✏️ Titre &amp; Règles du Journal</h3>
+        <h3 class="text-base font-bold text-zinc-900">✏️ Titre &amp; Règles du Journal</h3>
         <button type="button" onclick="closeHeaderSettingsModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="space-y-3">
@@ -969,7 +906,7 @@
   <div id="acc-entry-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 id="acc-entry-modal-title" class="text-base font-bold text-white">+ Écriture ponctuelle</h3>
+        <h3 id="acc-entry-modal-title" class="text-base font-bold text-zinc-900">+ Écriture ponctuelle</h3>
         <button type="button" onclick="closeAccEntryModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-3.5">
@@ -1021,7 +958,7 @@
   <div id="acc-recurring-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 id="acc-rec-modal-title" class="text-base font-bold text-white">🔁 Charge fixe récurrente</h3>
+        <h3 id="acc-rec-modal-title" class="text-base font-bold text-zinc-900">🔁 Charge fixe récurrente</h3>
         <button type="button" onclick="closeAccRecurringModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-3.5">
@@ -1082,7 +1019,7 @@
   <div id="acc-categories-modal" class="fixed inset-0 z-50 hidden bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-md overflow-hidden">
       <div class="px-6 py-4 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
-        <h3 class="text-base font-bold text-white">⚙ Catégories Comptabilité</h3>
+        <h3 class="text-base font-bold text-zinc-900">⚙ Catégories Comptabilité</h3>
         <button type="button" onclick="closeAccCategoriesModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
       </div>
       <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
@@ -3699,7 +3636,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       `;
 
       container.innerHTML = `
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 border-emerald-400 pl-3">
               <h3 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white leading-tight">Performance cumulée</h3>
@@ -3713,7 +3650,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
                 <button type="button" onclick="setEquityCurveMode('r')" class="px-2.5 py-1 rounded-md font-bold transition ${isRMode ? 'bg-emerald-500 text-zinc-950' : 'text-zinc-400 hover:text-white'}">R</button>
               </div>
               <div class="text-right font-mono">
-                <div class="text-sm font-extrabold text-white">${isRMode && finalBalance > 0 ? '+' : ''}${formatNumberFR(finalBalance, isRMode ? 2 : 0)} ${escapeHtml(curSymbol)}</div>
+                <div class="text-sm font-extrabold text-zinc-900">${isRMode && finalBalance > 0 ? '+' : ''}${formatNumberFR(finalBalance, isRMode ? 2 : 0)} ${escapeHtml(curSymbol)}</div>
                 <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(startLabel)}</div>
               </div>
             </div>
@@ -4237,7 +4174,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       ` : '';
 
       const roiChartHtml = `
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 ${netProfitEur >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
               <h3 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white leading-tight">Performance cumulée — Prop Firm ROI</h3>
@@ -4246,7 +4183,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
               </p>
             </div>
             <div class="text-right font-mono">
-              <div class="text-sm font-extrabold text-white">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 0)} $</div>
+              <div class="text-sm font-extrabold text-zinc-900">${netProfitEur >= 0 ? '+' : ''}${formatNumberFR(netProfitEur, 0)} $</div>
               <div class="text-[11px] text-zinc-400">Start : ${escapeHtml(roiStartLabel)}</div>
             </div>
           </div>
@@ -4271,7 +4208,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       container.innerHTML = `
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-base font-extrabold text-white">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
+            <div><h2 class="text-base font-extrabold text-zinc-900">💰 Suivi Prop Firm, Payouts &amp; ROI</h2><p class="text-xs text-zinc-500">Pilote tes frais de challenges, tes payouts et ton ROI net.</p></div>
             <div class="flex items-center gap-3">
               <span class="px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-200 font-mono text-xs font-bold text-zinc-600">Devise : USD ($)</span>
               <button type="button" onclick="openPropAccountModal()" class="px-3.5 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold">+ Nouveau Challenge</button>
@@ -4325,7 +4262,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
                 <div class="bg-white rounded-xl border border-zinc-200 p-4 space-y-3">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-white">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}${getEntityBadgeHtml(acc.entity)}</div>
+                      <div class="flex items-center gap-2"><span class="text-sm font-extrabold text-zinc-900">${escapeHtml(acc.firm)}</span>${acc.label ? `<span class="text-xs font-mono text-zinc-500">${escapeHtml(acc.label)}</span>` : ''}${statusMap[acc.status] || statusMap.eval}${getEntityBadgeHtml(acc.entity)}</div>
                       <div class="text-[11px] text-zinc-400 mt-0.5">Achat : ${escapeHtml(formatDateFR(acc.purchaseDate))} • Coût : ${formatNumberFR(Number(acc.cost || 0), 2)} ${sym}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -4351,7 +4288,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
                       <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                           ${isImgCert ? `<img src="${p.cert}" onclick="openLightbox('${p.cert.replace(/'/g, "\\'")}');" alt="Certificat" class="w-10 h-7 rounded object-cover border border-zinc-300 bg-zinc-950 shrink-0 cursor-zoom-in" />` : ''}
-                          <span class="font-bold text-white truncate">${escapeHtml(p.firm)}</span>
+                          <span class="font-bold text-zinc-900 truncate">${escapeHtml(p.firm)}</span>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                           <span class="font-mono font-extrabold text-emerald-700">+${formatNumberFR(Number(p.amount || 0), 2)} ${sym}</span>
@@ -4806,7 +4743,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         <div class="bg-white rounded-xl border border-zinc-200 p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-extrabold text-white">📒 Comptabilité &amp; Trésorerie Trading</h2>
+              <h2 class="text-base font-extrabold text-zinc-900">📒 Comptabilité &amp; Trésorerie Trading</h2>
               <p class="text-xs text-zinc-500">Prop Firm synchronisé automatiquement + charges récurrentes + ligne TVA annuelle.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -4852,14 +4789,14 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           </div>
         </div>
 
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-3 shadow-xl" style="background: linear-gradient(145deg, #07120e 0%, #0b1613 60%, #060d0b 100%);">
+        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-3 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 ${netBalance >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
               <h3 class="text-lg font-extrabold uppercase tracking-wide text-white leading-tight">Trésorerie cumulée ${accYearFilter}</h3>
               <p class="text-xs font-semibold ${netBalance >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">Recettes (Payouts &amp; Retraits) vs Dépenses (Prop Firm &amp; Charges fixes)</p>
             </div>
             <div class="text-right font-mono">
-              <div class="text-sm font-extrabold text-white">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 0)} $</div>
+              <div class="text-sm font-extrabold text-zinc-900">${netBalance >= 0 ? '+' : ''}${formatNumberFR(netBalance, 0)} $</div>
               <div class="text-[11px] text-zinc-400">Année ${accYearFilter}</div>
             </div>
           </div>
@@ -4890,7 +4827,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
                 ${accountingRecurring.map((r) => `
                   <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
                     <div class="min-w-0">
-                      <div class="font-bold text-white truncate">${escapeHtml(r.label)}</div>
+                      <div class="font-bold text-zinc-900 truncate">${escapeHtml(r.label)}</div>
                       <div class="text-[10px] text-zinc-400">${escapeHtml(r.category)} • ${r.frequency === 'yearly' ? `Annuel (mois ${r.month})` : `Mensuel (le ${r.day})`}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -4946,7 +4883,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
                       <td class="px-3 py-2">${getEntityBadgeHtml(r.entity)}</td>
                       <td class="px-3 py-2">${sourceBadge(r.source)}</td>
                       <td class="px-3 py-2 font-semibold text-zinc-700">${escapeHtml(r.category)}</td>
-                      <td class="px-3 py-2 text-white">${escapeHtml(r.label)}</td>
+                      <td class="px-3 py-2 text-zinc-900">${escapeHtml(r.label)}</td>
                       <td class="px-3 py-2 text-right font-mono font-bold whitespace-nowrap ${r.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">${r.type === 'income' ? '+' : '-'}${formatNumberFR(r.amount, 2)} $</td>
                       <td class="px-3 py-2 text-right whitespace-nowrap">
                         ${r.source === 'manual' ? `
@@ -4994,9 +4931,9 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      initAppTheme();
-      initKpiTheme();
-      initKpiCardTheme();
+      
+      
+      
       loadFromStorage();
       if (!selectedTradeId && trades[0]) selectedTradeId = trades[0].id;
       renderAll();

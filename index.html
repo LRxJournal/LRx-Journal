@@ -400,22 +400,20 @@
       position: relative;
       width: 460px;
       max-width: 100%;
-      background-color: #d9bb82;
+      background-color: #f3e4c3;
       background-image:
-        /* Taches de brûlures et d'humidité sur les bords et coins */
-        radial-gradient(circle at 4% 6%, rgba(36, 16, 4, 0.85) 0%, rgba(82, 40, 12, 0.45) 16%, transparent 36%),
-        radial-gradient(circle at 96% 8%, rgba(32, 14, 4, 0.82) 0%, rgba(78, 36, 10, 0.42) 18%, transparent 38%),
-        radial-gradient(circle at 6% 94%, rgba(28, 12, 2, 0.88) 0%, rgba(74, 34, 8, 0.48) 20%, transparent 40%),
-        radial-gradient(circle at 94% 92%, rgba(36, 16, 4, 0.84) 0%, rgba(80, 38, 10, 0.45) 18%, transparent 38%),
-        /* Plis et froissures diagonales du vieux parchemin */
-        linear-gradient(128deg, transparent 22%, rgba(62, 32, 10, 0.14) 23%, rgba(255, 248, 224, 0.22) 24%, transparent 26%),
-        linear-gradient(52deg, transparent 62%, rgba(62, 32, 10, 0.12) 63%, rgba(255, 248, 224, 0.18) 64%, transparent 66%),
-        linear-gradient(176deg, transparent 48%, rgba(56, 28, 8, 0.11) 49%, rgba(255, 248, 224, 0.15) 50%, transparent 51.5%),
-        /* Zones éclairées / vieillies */
-        radial-gradient(ellipse at 32% 28%, rgba(255, 248, 224, 0.68), transparent 48%),
-        radial-gradient(ellipse at 68% 72%, rgba(168, 114, 46, 0.32), transparent 52%),
-        /* Grain papier ancien */
-        repeating-radial-gradient(circle at 35% 45%, rgba(60, 32, 12, 0.065) 0, rgba(60, 32, 12, 0.065) 1px, transparent 1px, transparent 3px);
+        /* Légères traces de brûlure uniquement dans les coins */
+        radial-gradient(circle at 3% 4%, rgba(78, 42, 14, 0.42) 0%, rgba(138, 86, 32, 0.16) 14%, transparent 28%),
+        radial-gradient(circle at 97% 5%, rgba(78, 42, 14, 0.38) 0%, rgba(138, 86, 32, 0.14) 15%, transparent 28%),
+        radial-gradient(circle at 4% 96%, rgba(72, 38, 12, 0.44) 0%, rgba(132, 82, 30, 0.18) 16%, transparent 30%),
+        radial-gradient(circle at 96% 95%, rgba(76, 40, 14, 0.40) 0%, rgba(136, 84, 30, 0.16) 15%, transparent 29%),
+        /* Plis et froissures subtils du vieux parchemin clair */
+        linear-gradient(128deg, transparent 22%, rgba(92, 54, 18, 0.06) 23%, rgba(255, 252, 240, 0.32) 24%, transparent 26%),
+        linear-gradient(52deg, transparent 62%, rgba(92, 54, 18, 0.05) 63%, rgba(255, 252, 240, 0.28) 64%, transparent 66%),
+        /* Centre lumineux ivoire/crème */
+        radial-gradient(ellipse at 50% 42%, rgba(255, 250, 235, 0.85), transparent 62%),
+        /* Grain papier ancien léger */
+        repeating-radial-gradient(circle at 35% 45%, rgba(90, 56, 22, 0.035) 0, rgba(90, 56, 22, 0.035) 1px, transparent 1px, transparent 3px);
       border: 2px solid #4a250a;
       clip-path: polygon(
         0.4% 1.8%, 2.1% 0.4%, 3.8% 1.6%, 6.2% 0.3%, 8.9% 1.2%, 12.1% 0.2%, 15.8% 1.4%, 19.5% 0.5%, 24% 1.1%, 28.5% 0.2%,
@@ -434,9 +432,9 @@
       );
       filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
       box-shadow:
-        inset 0 0 34px rgba(38, 16, 4, 0.85),
-        inset 0 0 72px rgba(92, 46, 12, 0.55),
-        inset 0 0 115px rgba(128, 72, 22, 0.3);
+        inset 0 0 18px rgba(92, 52, 18, 0.36),
+        inset 0 0 42px rgba(146, 98, 42, 0.2),
+        inset 0 0 75px rgba(186, 142, 82, 0.12);
       color: #2c1d11;
       padding: 24px 22px 22px;
       overflow: hidden;

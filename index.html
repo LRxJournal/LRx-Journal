@@ -345,6 +345,45 @@
         inset 0 1px 0 rgba(255, 245, 200, 0.65),
         inset 0 -2px 4px rgba(0, 0, 0, 0.5) !important;
     }
+
+    /* --- GRAPHIQUES : PARCHEMIN ENROULÉ USÉ & BORDS BRÛLÉS --- */
+    .parchment-scroll-chart {
+      position: relative;
+      background-color: #ebd6a7 !important;
+      background-image:
+        radial-gradient(ellipse at 20% 25%, rgba(255, 248, 224, 0.78), transparent 52%),
+        radial-gradient(ellipse at 82% 78%, rgba(168, 118, 52, 0.32), transparent 58%),
+        radial-gradient(ellipse at 85% 15%, rgba(122, 72, 24, 0.22), transparent 45%),
+        radial-gradient(ellipse at 15% 85%, rgba(105, 58, 18, 0.28), transparent 45%),
+        repeating-radial-gradient(circle at 35% 45%, rgba(92, 58, 22, 0.04) 0, rgba(92, 58, 22, 0.04) 1px, transparent 1px, transparent 4px) !important;
+      border: 2px solid #8a5a26 !important;
+      border-radius: 6px !important;
+      color: #2c1d11 !important;
+      box-shadow:
+        0 14px 32px rgba(28, 16, 6, 0.42),
+        inset 0 0 28px rgba(107, 62, 18, 0.48),
+        inset 0 0 65px rgba(138, 86, 28, 0.24),
+        inset 0 2px 0 rgba(255, 248, 225, 0.65) !important;
+    }
+    .parchment-scroll-chart::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      pointer-events: none;
+      border: 1px solid rgba(110, 68, 24, 0.4);
+      border-radius: 3px;
+      box-shadow: inset 0 0 18px rgba(92, 48, 12, 0.18);
+    }
+    .parchment-scroll-chart h3 {
+      color: #2c1a0b !important;
+      text-shadow: 0 1px 0 rgba(255, 248, 220, 0.7);
+    }
+    .parchment-scroll-chart .text-white {
+      color: #2c1a0b !important;
+    }
+    .parchment-scroll-chart .text-zinc-400 {
+      color: #6b4c2e !important;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-zinc-900 selection:text-white">
@@ -3756,8 +3795,8 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         const val = minY + r * spanY;
         const y = padTop + plotH - r * plotH;
         return `
-          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${padLeft - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, isRMode ? 1 : 0)} ${escapeHtml(curSymbol)}</text>
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="rgba(107, 68, 28, 0.18)" stroke-width="1" />
+          <text x="${padLeft - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#5c3d1e">${formatNumberFR(val, isRMode ? 1 : 0)} ${escapeHtml(curSymbol)}</text>
         `;
       }).join('');
 
@@ -3776,11 +3815,11 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         const segEnd = i === buckets.length - 1 ? w - padRight : (b.endX + buckets[i + 1].startX) / 2;
         const centerX = (segStart + segEnd) / 2;
         const dividerLine = i > 0
-          ? `<line x1="${segStart.toFixed(1)}" y1="${padTop - 8}" x2="${segStart.toFixed(1)}" y2="${padTop + plotH}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1.2" />`
+          ? `<line x1="${segStart.toFixed(1)}" y1="${padTop - 8}" x2="${segStart.toFixed(1)}" y2="${padTop + plotH}" stroke="rgba(107, 68, 28, 0.38)" stroke-dasharray="3 4" stroke-width="1.2" />`
           : '';
         return `
           ${dividerLine}
-          <text x="${centerX.toFixed(1)}" y="${padTop - 16}" text-anchor="middle" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,0.45)">${escapeHtml(formatBucketLabel(b.key))}</text>
+          <text x="${centerX.toFixed(1)}" y="${padTop - 16}" text-anchor="middle" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace" fill="rgba(92, 61, 30, 0.68)">${escapeHtml(formatBucketLabel(b.key))}</text>
         `;
       }).join('');
 
@@ -3790,7 +3829,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           const isDep = p.type === 'deposit';
           const fill = isDep ? '#e5b832' : '#ff4d1a';
           const labelY = isDep ? Math.max(padTop + 12, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
-          return `<g onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${fill}" stroke="#091310" stroke-width="1.8" /><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
+          return `<g onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${fill}" stroke="#f5ebd4" stroke-width="1.8" /><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
         }
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="transparent" class="cursor-crosshair" onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" />`;
       }).join('');
@@ -3820,7 +3859,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       `;
 
       container.innerHTML = `
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
+        <div class="parchment-scroll-chart rounded-xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 border-emerald-400 pl-3">
               <h3 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white leading-tight">Performance cumulée</h3>
@@ -3843,14 +3882,14 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-64 sm:h-72 overflow-visible">
             <defs>
               <linearGradient id="equityAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e5b832" stop-opacity="0.28" />
-                <stop offset="100%" stop-color="#e5b832" stop-opacity="0.01" />
+                <stop offset="0%" stop-color="#d49514" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#d49514" stop-opacity="0.03" />
               </linearGradient>
             </defs>
             ${yTicksSvg}
             ${periodBoundariesSvg}
             ${areaPath ? `<path d="${areaPath}" fill="url(#equityAreaGrad)" />` : ''}
-            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#e5b832" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
+            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#b87b00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
             ${markersSvg}
             ${endGlowSvg}
           </svg>
@@ -4312,8 +4351,8 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         const val = roiMinY + r * roiSpanY;
         const y = rPadT + rPlotH - r * rPlotH;
         return `
-          <line x1="${rPadL}" y1="${y.toFixed(1)}" x2="${rw - rPadR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-          <text x="${rPadL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(val, 0)} $</text>
+          <line x1="${rPadL}" y1="${y.toFixed(1)}" x2="${rw - rPadR}" y2="${y.toFixed(1)}" stroke="rgba(107, 68, 28, 0.18)" stroke-width="1" />
+          <text x="${rPadL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#5c3d1e">${formatNumberFR(val, 0)} $</text>
         `;
       }).join('');
 
@@ -4332,11 +4371,11 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         const segEnd = i === roiBuckets.length - 1 ? rw - rPadR : (b.endX + roiBuckets[i + 1].startX) / 2;
         const centerX = (segStart + segEnd) / 2;
         const dividerLine = i > 0
-          ? `<line x1="${segStart.toFixed(1)}" y1="${rPadT - 8}" x2="${segStart.toFixed(1)}" y2="${rPadT + rPlotH}" stroke="rgba(255,255,255,0.22)" stroke-dasharray="3 4" stroke-width="1.2" />`
+          ? `<line x1="${segStart.toFixed(1)}" y1="${rPadT - 8}" x2="${segStart.toFixed(1)}" y2="${rPadT + rPlotH}" stroke="rgba(107, 68, 28, 0.38)" stroke-dasharray="3 4" stroke-width="1.2" />`
           : '';
         return `
           ${dividerLine}
-          <text x="${centerX.toFixed(1)}" y="${rPadT - 16}" text-anchor="middle" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,0.45)">${escapeHtml(formatRoiBucketLabel(b.key))}</text>
+          <text x="${centerX.toFixed(1)}" y="${rPadT - 16}" text-anchor="middle" font-size="15" font-weight="800" font-family="JetBrains Mono, monospace" fill="rgba(92, 61, 30, 0.68)">${escapeHtml(formatRoiBucketLabel(b.key))}</text>
         `;
       }).join('');
 
@@ -4345,7 +4384,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           const isPay = p.type === 'payout';
           const fill = isPay ? '#e5b832' : '#ff4d1a';
           const labelY = isPay ? Math.max(rPadT + 12, p.y - 10) : Math.min(rPadT + rPlotH - 6, p.y + 16);
-          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${fill}" stroke="#091310" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isPay ? '▲' : '▼'}</text></g>`;
+          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${fill}" stroke="#f5ebd4" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isPay ? '▲' : '▼'}</text></g>`;
         }
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="transparent"><title>${escapeHtml(p.label)}</title></circle>`;
       }).join('');
@@ -4358,7 +4397,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       ` : '';
 
       const roiChartHtml = `
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-4 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
+        <div class="parchment-scroll-chart rounded-xl p-5 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 ${netProfitEur >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
               <h3 class="text-lg sm:text-xl font-extrabold uppercase tracking-wide text-white leading-tight">Performance cumulée — Prop Firm ROI</h3>
@@ -4908,12 +4947,12 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const yTicksSvg = [0, 0.25, 0.5, 0.75, 1].map((r) => {
         const v = minY + r * spanY;
         const y = padT + plotH - r * plotH;
-        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${cw - padR}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-                <text x="${padL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#71717a">${formatNumberFR(v, 0)} $</text>`;
+        return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${cw - padR}" y2="${y.toFixed(1)}" stroke="rgba(107, 68, 28, 0.18)" stroke-width="1" />
+                <text x="${padL - 12}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace" fill="#5c3d1e">${formatNumberFR(v, 0)} $</text>`;
       }).join('');
 
       const xLabelsSvg = mapped.map((p) => `
-        <text x="${p.x.toFixed(1)}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" fill="rgba(255,255,255,0.45)">${p.short}</text>
+        <text x="${p.x.toFixed(1)}" y="${padT - 12}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" fill="rgba(92, 61, 30, 0.68)">${p.short}</text>
       `).join('');
 
       const sourceBadge = (src) => {
@@ -4973,7 +5012,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           </div>
         </div>
 
-        <div class="rounded-2xl border border-emerald-950/80 p-5 sm:p-6 space-y-3 shadow-xl" style="background: linear-gradient(145deg, #241810 0%, #1a110b 60%, #120c07 100%);">
+        <div class="parchment-scroll-chart rounded-xl p-5 sm:p-6 space-y-3">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="border-l-4 ${netBalance >= 0 ? 'border-emerald-400' : 'border-rose-400'} pl-3">
               <h3 class="text-lg font-extrabold uppercase tracking-wide text-white leading-tight">Trésorerie cumulée ${accYearFilter}</h3>

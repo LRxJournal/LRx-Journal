@@ -395,35 +395,51 @@
       color: #6b4c2e !important;
     }
 
-    /* --- CARTE BILAN HÉROÏQUE (STYLE BALDUR'S GATE / D&D) --- */
+    /* --- CARTE BILAN HÉROÏQUE (PARCHEMIN DÉCHIRÉ, FROISSÉ, BRÛLÉ & FRISES DRAGONS) --- */
     .bilan-card-frame {
       position: relative;
-      width: 440px;
+      width: 460px;
       max-width: 100%;
-      background-color: #e3c992;
+      background-color: #d9bb82;
       background-image:
-        radial-gradient(ellipse at 18% 15%, rgba(255, 248, 222, 0.78), transparent 48%),
-        radial-gradient(ellipse at 82% 20%, rgba(92, 48, 14, 0.35), transparent 44%),
-        radial-gradient(ellipse at 16% 84%, rgba(78, 38, 10, 0.42), transparent 45%),
-        radial-gradient(ellipse at 84% 85%, rgba(68, 32, 8, 0.48), transparent 48%),
-        repeating-radial-gradient(circle at 35% 45%, rgba(72, 42, 16, 0.05) 0, rgba(72, 42, 16, 0.05) 1px, transparent 1px, transparent 4px);
-      border: 3px solid #5c3210;
-      border-radius: 6px;
+        /* Taches de brûlures et d'humidité sur les bords et coins */
+        radial-gradient(circle at 4% 6%, rgba(36, 16, 4, 0.85) 0%, rgba(82, 40, 12, 0.45) 16%, transparent 36%),
+        radial-gradient(circle at 96% 8%, rgba(32, 14, 4, 0.82) 0%, rgba(78, 36, 10, 0.42) 18%, transparent 38%),
+        radial-gradient(circle at 6% 94%, rgba(28, 12, 2, 0.88) 0%, rgba(74, 34, 8, 0.48) 20%, transparent 40%),
+        radial-gradient(circle at 94% 92%, rgba(36, 16, 4, 0.84) 0%, rgba(80, 38, 10, 0.45) 18%, transparent 38%),
+        /* Plis et froissures diagonales du vieux parchemin */
+        linear-gradient(128deg, transparent 22%, rgba(62, 32, 10, 0.14) 23%, rgba(255, 248, 224, 0.22) 24%, transparent 26%),
+        linear-gradient(52deg, transparent 62%, rgba(62, 32, 10, 0.12) 63%, rgba(255, 248, 224, 0.18) 64%, transparent 66%),
+        linear-gradient(176deg, transparent 48%, rgba(56, 28, 8, 0.11) 49%, rgba(255, 248, 224, 0.15) 50%, transparent 51.5%),
+        /* Zones éclairées / vieillies */
+        radial-gradient(ellipse at 32% 28%, rgba(255, 248, 224, 0.68), transparent 48%),
+        radial-gradient(ellipse at 68% 72%, rgba(168, 114, 46, 0.32), transparent 52%),
+        /* Grain papier ancien */
+        repeating-radial-gradient(circle at 35% 45%, rgba(60, 32, 12, 0.065) 0, rgba(60, 32, 12, 0.065) 1px, transparent 1px, transparent 3px);
+      border: 2px solid #4a250a;
+      clip-path: polygon(
+        1.2% 2.8%, 3.5% 0.9%, 7.2% 2.1%, 11.5% 0.6%, 16.8% 1.9%, 22.4% 0.5%, 29% 1.7%, 36% 0.4%, 44% 1.6%, 51% 0.6%,
+        58% 1.8%, 66% 0.5%, 73% 1.6%, 80% 0.4%, 87% 1.8%, 92.5% 0.7%, 96.8% 2.1%, 98.9% 0.9%,
+        98.2% 8%, 99.6% 15%, 98.1% 22%, 99.5% 29%, 98.3% 37%, 99.6% 45%, 98.2% 53%, 99.7% 61%, 98.4% 69%, 99.6% 77%, 98.1% 85%, 99.4% 92%, 98.3% 98.2%,
+        93% 99.1%, 86% 97.9%, 79% 99.4%, 71% 98.1%, 63% 99.3%, 55% 97.8%, 47% 99.4%, 39% 98.0%, 31% 99.2%, 23% 97.9%, 15% 99.3%, 8% 98.1%, 1.4% 98.9%,
+        0.5% 91%, 1.8% 83%, 0.4% 75%, 1.7% 67%, 0.6% 59%, 1.8% 51%, 0.4% 43%, 1.6% 35%, 0.5% 27%, 1.7% 19%, 0.6% 11%
+      );
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
       box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.65),
-        inset 0 0 28px rgba(58, 26, 6, 0.72),
-        inset 0 0 65px rgba(102, 54, 16, 0.45);
+        inset 0 0 34px rgba(38, 16, 4, 0.85),
+        inset 0 0 72px rgba(92, 46, 12, 0.55),
+        inset 0 0 115px rgba(128, 72, 22, 0.3);
       color: #2c1d11;
-      padding: 20px 18px 18px;
+      padding: 24px 22px 22px;
       overflow: hidden;
     }
     .bilan-card-frame::before {
       content: '';
       position: absolute;
-      inset: 6px;
+      inset: 10px;
       pointer-events: none;
-      border: 1.5px solid rgba(110, 68, 24, 0.48);
-      border-radius: 3px;
+      border: 1.5px solid rgba(74, 38, 12, 0.55);
+      box-shadow: inset 0 0 18px rgba(56, 26, 6, 0.28);
     }
     .bilan-hex {
       width: 78px;
@@ -5471,10 +5487,28 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
 
       root.innerHTML = `
         <div class="relative z-10 space-y-3">
-          <!-- En-tête -->
-          <div class="text-center border-b-2 border-amber-900/40 pb-2">
-            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-900/70">L-RX JOURNAL • ${isPositive ? 'RÉSULTAT POSITIF' : 'RÉSULTAT NÉGATIF'}</div>
-            <h2 class="font-fantasy text-xl font-black tracking-wide text-zinc-900 leading-tight mt-0.5">${escapeHtml(titleText)}</h2>
+          <!-- En-tête avec frise dragons -->
+          <div class="relative text-center pb-2.5 border-b border-amber-950/45">
+            <div class="flex items-center justify-center gap-2">
+              <!-- Dragon / Chimère gauche -->
+              <svg viewBox="0 0 48 28" class="w-10 h-6 shrink-0 text-[#4a260c]" fill="currentColor">
+                <path d="M44 22c-6 0-11-2-15-5-3-2-6-3-10-3-2 0-4 1-6 2 1-3 0-6-2-8-3-3-7-4-10-3 2 1 3 3 3 5-2 0-4 1-4 3 2-1 4 0 5 1-2 1-3 3-3 5 2-2 5-2 7-1 2 1 3 3 2 5 3-1 5-3 6-6 3 0 6 1 9 3 4 3 10 5 18 5 1 0 2-1 2-2s-1-2-2-2zM14 9c1 0 2-1 2-2 0-2-2-4-4-5 1 2 1 4 0 6 1 0 1 1 2 1z"/>
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-[0.22em] text-[#5c3210]">L-RX JOURNAL • ${isPositive ? 'RÉSULTAT POSITIF' : 'RÉSULTAT NÉGATIF'}</div>
+                <h2 class="font-fantasy text-xl font-black tracking-wide text-[#241408] leading-tight mt-0.5">${escapeHtml(titleText)}</h2>
+              </div>
+              <!-- Dragon / Chimère droit (miroir) -->
+              <svg viewBox="0 0 48 28" class="w-10 h-6 shrink-0 text-[#4a260c] -scale-x-100" fill="currentColor">
+                <path d="M44 22c-6 0-11-2-15-5-3-2-6-3-10-3-2 0-4 1-6 2 1-3 0-6-2-8-3-3-7-4-10-3 2 1 3 3 3 5-2 0-4 1-4 3 2-1 4 0 5 1-2 1-3 3-3 5 2-2 5-2 7-1 2 1 3 3 2 5 3-1 5-3 6-6 3 0 6 1 9 3 4 3 10 5 18 5 1 0 2-1 2-2s-1-2-2-2zM14 9c1 0 2-1 2-2 0-2-2-4-4-5 1 2 1 4 0 6 1 0 1 1 2 1z"/>
+              </svg>
+            </div>
+            <!-- Petite rose des vents / étoile médiévale centrée sous le titre -->
+            <div class="flex items-center justify-center gap-2 mt-1 opacity-75">
+              <span class="h-[1px] w-16 bg-[#5c3210]"></span>
+              <span class="text-[11px] text-[#4a260c]">✦</span>
+              <span class="h-[1px] w-16 bg-[#5c3210]"></span>
+            </div>
           </div>
 
           <!-- Corps : Hexagones à gauche + Personnage au centre -->

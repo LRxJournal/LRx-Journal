@@ -418,11 +418,19 @@
         repeating-radial-gradient(circle at 35% 45%, rgba(60, 32, 12, 0.065) 0, rgba(60, 32, 12, 0.065) 1px, transparent 1px, transparent 3px);
       border: 2px solid #4a250a;
       clip-path: polygon(
-        1.2% 2.8%, 3.5% 0.9%, 7.2% 2.1%, 11.5% 0.6%, 16.8% 1.9%, 22.4% 0.5%, 29% 1.7%, 36% 0.4%, 44% 1.6%, 51% 0.6%,
-        58% 1.8%, 66% 0.5%, 73% 1.6%, 80% 0.4%, 87% 1.8%, 92.5% 0.7%, 96.8% 2.1%, 98.9% 0.9%,
-        98.2% 8%, 99.6% 15%, 98.1% 22%, 99.5% 29%, 98.3% 37%, 99.6% 45%, 98.2% 53%, 99.7% 61%, 98.4% 69%, 99.6% 77%, 98.1% 85%, 99.4% 92%, 98.3% 98.2%,
-        93% 99.1%, 86% 97.9%, 79% 99.4%, 71% 98.1%, 63% 99.3%, 55% 97.8%, 47% 99.4%, 39% 98.0%, 31% 99.2%, 23% 97.9%, 15% 99.3%, 8% 98.1%, 1.4% 98.9%,
-        0.5% 91%, 1.8% 83%, 0.4% 75%, 1.7% 67%, 0.6% 59%, 1.8% 51%, 0.4% 43%, 1.6% 35%, 0.5% 27%, 1.7% 19%, 0.6% 11%
+        0.4% 1.8%, 2.1% 0.4%, 3.8% 1.6%, 6.2% 0.3%, 8.9% 1.2%, 12.1% 0.2%, 15.8% 1.4%, 19.5% 0.5%, 24% 1.1%, 28.5% 0.2%,
+        33% 1.0%, 38% 0.3%, 43% 1.3%, 48% 0.4%, 53% 1.1%, 58% 0.2%, 63% 1.4%, 68% 0.5%, 73% 1.2%, 78% 0.3%,
+        83% 1.5%, 87.5% 0.4%, 91% 1.7%, 94.5% 0.5%, 97.2% 1.9%, 99.1% 0.8%,
+        97.8% 4.2%, 99.4% 6.8%, 97.5% 9.5%, 99.1% 12.8%, 97.9% 15.5%, 99.6% 18.2%, 97.6% 21.8%, 99.2% 24.5%,
+        98.1% 27.9%, 99.5% 31.2%, 97.4% 34.8%, 99.0% 38.5%, 97.8% 41.9%, 99.6% 45.2%, 97.5% 48.8%, 99.3% 52.4%,
+        97.9% 56.1%, 99.4% 59.8%, 97.3% 63.5%, 99.1% 67.2%, 97.8% 70.9%, 99.5% 74.6%, 97.6% 78.2%, 99.2% 81.8%,
+        97.9% 85.4%, 99.4% 88.9%, 97.7% 92.5%, 99.1% 95.8%, 98.1% 98.8%,
+        95.2% 99.5%, 91.8% 98.2%, 88.1% 99.6%, 84.3% 98.4%, 80.5% 99.7%, 76.2% 98.3%, 71.8% 99.5%, 67.4% 98.1%,
+        62.9% 99.6%, 58.2% 98.4%, 53.6% 99.7%, 48.9% 98.2%, 44.1% 99.5%, 39.4% 98.3%, 34.7% 99.6%, 29.9% 98.1%,
+        25.2% 99.4%, 20.6% 98.2%, 16.1% 99.6%, 11.7% 98.4%, 7.4% 99.5%, 3.9% 98.2%, 1.1% 99.2%,
+        2.3% 95.5%, 0.6% 92.1%, 2.1% 88.6%, 0.5% 84.9%, 2.4% 81.2%, 0.7% 77.6%, 2.0% 73.9%, 0.4% 70.2%,
+        2.2% 66.5%, 0.6% 62.8%, 2.5% 59.1%, 0.8% 55.4%, 2.1% 51.7%, 0.4% 48.0%, 2.3% 44.3%, 0.7% 40.6%,
+        2.0% 36.9%, 0.5% 33.2%, 2.4% 29.5%, 0.8% 25.8%, 2.1% 22.1%, 0.4% 18.4%, 2.3% 14.7%, 0.7% 11.0%, 2.1% 7.3%, 0.6% 4.1%
       );
       filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
       box-shadow:
@@ -444,10 +452,9 @@
     .bilan-hex {
       width: 78px;
       height: 86px;
-      background: linear-gradient(160deg, #2a211b 0%, #140f0c 100%);
+      background: linear-gradient(160deg, #b8925a 0%, #5c3a18 50%, #2c1a0a 100%);
       clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
       position: relative;
@@ -456,7 +463,7 @@
     .bilan-hex-inner {
       width: 70px;
       height: 78px;
-      background: linear-gradient(180deg, #1e1712 0%, #0d0907 100%);
+      background: #110f0d;
       clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
       display: flex;
       flex-direction: column;
@@ -464,30 +471,30 @@
       justify-content: center;
       padding: 4px;
       text-align: center;
-    }
-    .bilan-hex.hex-gold {
-      background: linear-gradient(160deg, #ffe066 0%, #d4a02c 50%, #7a5200 100%);
-    }
-    .bilan-hex.hex-blood {
-      background: linear-gradient(160deg, #ff5f56 0%, #b91c1c 50%, #5c0b0b 100%);
-    }
-    .bilan-hex.hex-steel {
-      background: linear-gradient(160deg, #e1e8ef 0%, #8a99a8 50%, #3e4c59 100%);
+      color: #ffffff;
     }
     .bilan-trait-box {
-      background: rgba(245, 232, 200, 0.72);
-      border: 1.5px solid #8a5a26;
-      border-radius: 6px;
-      padding: 8px 10px;
-      box-shadow: inset 0 1px 0 rgba(255, 250, 235, 0.8), 0 2px 6px rgba(44, 29, 17, 0.18);
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: transparent;
+      border: 1.5px solid #5c3a18;
+      border-radius: 2px;
+      padding: 8px 12px;
+      box-shadow: inset 0 0 0 2px rgba(217, 187, 130, 0.55), inset 0 0 0 3.5px rgba(92, 58, 24, 0.55);
     }
-    .bilan-trait-box.trait-gold {
-      border-color: #9c6800;
-      background: linear-gradient(135deg, rgba(255, 240, 153, 0.35), rgba(245, 183, 0, 0.18));
-    }
-    .bilan-trait-box.trait-blood {
-      border-color: #7a1c17;
-      background: linear-gradient(135deg, rgba(184, 74, 39, 0.22), rgba(139, 38, 22, 0.16));
+    .bilan-trait-icon-frame {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      background: #18110b;
+      border: 2px solid #8a5e28;
+      box-shadow: inset 0 0 10px rgba(255, 200, 90, 0.25), 0 0 0 1px #3a200a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
     }
   </style>
 </head>
@@ -5513,30 +5520,30 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
 
           <!-- Corps : Hexagones à gauche + Personnage au centre -->
           <div class="grid grid-cols-12 gap-2 items-center min-h-[340px]">
-            <div class="col-span-3 flex flex-col items-center justify-center gap-2.5">
-              <div class="bilan-hex ${hexTheme}">
+            <div class="col-span-3 flex flex-col items-center justify-center gap-2">
+              <div class="bilan-hex">
                 <div class="bilan-hex-inner">
-                  <span class="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">Net R</span>
-                  <span class="font-mono text-sm font-black ${resColor}">${netR >= 0 ? '+' : ''}${formatNumberFR(netR, 1)}</span>
+                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Net R</span>
+                  <span class="font-mono text-sm font-black text-white">${netR >= 0 ? '+' : ''}${formatNumberFR(netR, 1)}</span>
                 </div>
               </div>
-              <div class="bilan-hex hex-steel">
+              <div class="bilan-hex">
                 <div class="bilan-hex-inner">
-                  <span class="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">Winrate</span>
+                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Winrate</span>
                   <span class="font-mono text-sm font-black text-white">${winrate}%</span>
                 </div>
               </div>
-              <div class="bilan-hex ${hexTheme}">
+              <div class="bilan-hex">
                 <div class="bilan-hex-inner">
-                  <span class="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">RR Moy.</span>
-                  <span class="font-mono text-sm font-black text-amber-200">1:${formatNumberFR(avgRR, 1)}</span>
+                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">RR Moy.</span>
+                  <span class="font-mono text-sm font-black text-white">1:${formatNumberFR(avgRR, 1)}</span>
                 </div>
               </div>
-              <div class="bilan-hex hex-steel">
+              <div class="bilan-hex">
                 <div class="bilan-hex-inner">
-                  <span class="text-[9px] uppercase tracking-wider text-zinc-400 font-bold">Trades</span>
+                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Trades</span>
                   <span class="font-mono text-sm font-black text-white">${total}</span>
-                  <span class="text-[8px] font-mono text-zinc-400">${tps}·${bes}·${sls}</span>
+                  <span class="text-[8px] font-mono text-white/90">${tps}·${bes}·${sls}</span>
                 </div>
               </div>
             </div>
@@ -5553,24 +5560,24 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
             </div>
           </div>
 
-          <!-- Bas : Enchantements & Malédictions -->
+          <!-- Bas : Enchantements & Malédictions (style gravé Baldur's Gate) -->
           <div class="space-y-2 pt-1">
-            <div class="bilan-trait-box trait-gold">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm">✨</span>
-                <span class="font-fantasy text-xs font-black uppercase tracking-wider text-amber-950">Enchantements</span>
-              </div>
-              <div class="text-[11px] font-semibold text-amber-950/90 mt-0.5 truncate">
-                ${topFactors.length ? topFactors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucun enchantement enregistré'}
+            <div class="bilan-trait-box">
+              <div class="bilan-trait-icon-frame" style="background: radial-gradient(circle, #5e3d0a 0%, #181006 85%);">✨</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-fantasy text-base font-black uppercase tracking-wider text-[#241408] leading-tight">ENCHANTEMENTS</div>
+                <div class="text-[11.5px] font-semibold text-[#3b2310] mt-0.5 truncate">
+                  ${topFactors.length ? topFactors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucun enchantement enregistré'}
+                </div>
               </div>
             </div>
-            <div class="bilan-trait-box trait-blood">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm">🩸</span>
-                <span class="font-fantasy text-xs font-black uppercase tracking-wider text-rose-950">Malédictions</span>
-              </div>
-              <div class="text-[11px] font-semibold text-rose-950/90 mt-0.5 truncate">
-                ${topErrors.length ? topErrors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucune malédiction sur cette période'}
+            <div class="bilan-trait-box">
+              <div class="bilan-trait-icon-frame" style="background: radial-gradient(circle, #5c140e 0%, #180806 85%);">⚔️</div>
+              <div class="min-w-0 flex-1">
+                <div class="font-fantasy text-base font-black uppercase tracking-wider text-[#241408] leading-tight">MALÉDICTIONS</div>
+                <div class="text-[11.5px] font-semibold text-[#3b2310] mt-0.5 truncate">
+                  ${topErrors.length ? topErrors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucune malédiction sur cette période'}
+                </div>
               </div>
             </div>
           </div>

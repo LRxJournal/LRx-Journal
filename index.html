@@ -395,104 +395,104 @@
       color: #6b4c2e !important;
     }
 
-    /* --- CARTE BILAN HÉROÏQUE (PARCHEMIN DÉCHIRÉ, FROISSÉ, BRÛLÉ & FRISES DRAGONS) --- */
+    /* --- CARTE BILAN HÉROÏQUE (PLEIN CADRE OR/ÉMERAUDE & OBSIDIENNE/SANG) --- */
     .bilan-card-frame {
       position: relative;
-      width: 460px;
+      width: 440px;
       max-width: 100%;
-      background-color: #f3e4c3;
-      background-image:
-        /* Légères traces de brûlure uniquement dans les coins */
-        radial-gradient(circle at 3% 4%, rgba(78, 42, 14, 0.42) 0%, rgba(138, 86, 32, 0.16) 14%, transparent 28%),
-        radial-gradient(circle at 97% 5%, rgba(78, 42, 14, 0.38) 0%, rgba(138, 86, 32, 0.14) 15%, transparent 28%),
-        radial-gradient(circle at 4% 96%, rgba(72, 38, 12, 0.44) 0%, rgba(132, 82, 30, 0.18) 16%, transparent 30%),
-        radial-gradient(circle at 96% 95%, rgba(76, 40, 14, 0.40) 0%, rgba(136, 84, 30, 0.16) 15%, transparent 29%),
-        /* Plis et froissures subtils du vieux parchemin clair */
-        linear-gradient(128deg, transparent 22%, rgba(92, 54, 18, 0.06) 23%, rgba(255, 252, 240, 0.32) 24%, transparent 26%),
-        linear-gradient(52deg, transparent 62%, rgba(92, 54, 18, 0.05) 63%, rgba(255, 252, 240, 0.28) 64%, transparent 66%),
-        /* Centre lumineux ivoire/crème */
-        radial-gradient(ellipse at 50% 42%, rgba(255, 250, 235, 0.85), transparent 62%),
-        /* Grain papier ancien léger */
-        repeating-radial-gradient(circle at 35% 45%, rgba(90, 56, 22, 0.035) 0, rgba(90, 56, 22, 0.035) 1px, transparent 1px, transparent 3px);
-      border: 2px solid #4a250a;
-      clip-path: polygon(
-        0.4% 1.8%, 2.1% 0.4%, 3.8% 1.6%, 6.2% 0.3%, 8.9% 1.2%, 12.1% 0.2%, 15.8% 1.4%, 19.5% 0.5%, 24% 1.1%, 28.5% 0.2%,
-        33% 1.0%, 38% 0.3%, 43% 1.3%, 48% 0.4%, 53% 1.1%, 58% 0.2%, 63% 1.4%, 68% 0.5%, 73% 1.2%, 78% 0.3%,
-        83% 1.5%, 87.5% 0.4%, 91% 1.7%, 94.5% 0.5%, 97.2% 1.9%, 99.1% 0.8%,
-        97.8% 4.2%, 99.4% 6.8%, 97.5% 9.5%, 99.1% 12.8%, 97.9% 15.5%, 99.6% 18.2%, 97.6% 21.8%, 99.2% 24.5%,
-        98.1% 27.9%, 99.5% 31.2%, 97.4% 34.8%, 99.0% 38.5%, 97.8% 41.9%, 99.6% 45.2%, 97.5% 48.8%, 99.3% 52.4%,
-        97.9% 56.1%, 99.4% 59.8%, 97.3% 63.5%, 99.1% 67.2%, 97.8% 70.9%, 99.5% 74.6%, 97.6% 78.2%, 99.2% 81.8%,
-        97.9% 85.4%, 99.4% 88.9%, 97.7% 92.5%, 99.1% 95.8%, 98.1% 98.8%,
-        95.2% 99.5%, 91.8% 98.2%, 88.1% 99.6%, 84.3% 98.4%, 80.5% 99.7%, 76.2% 98.3%, 71.8% 99.5%, 67.4% 98.1%,
-        62.9% 99.6%, 58.2% 98.4%, 53.6% 99.7%, 48.9% 98.2%, 44.1% 99.5%, 39.4% 98.3%, 34.7% 99.6%, 29.9% 98.1%,
-        25.2% 99.4%, 20.6% 98.2%, 16.1% 99.6%, 11.7% 98.4%, 7.4% 99.5%, 3.9% 98.2%, 1.1% 99.2%,
-        2.3% 95.5%, 0.6% 92.1%, 2.1% 88.6%, 0.5% 84.9%, 2.4% 81.2%, 0.7% 77.6%, 2.0% 73.9%, 0.4% 70.2%,
-        2.2% 66.5%, 0.6% 62.8%, 2.5% 59.1%, 0.8% 55.4%, 2.1% 51.7%, 0.4% 48.0%, 2.3% 44.3%, 0.7% 40.6%,
-        2.0% 36.9%, 0.5% 33.2%, 2.4% 29.5%, 0.8% 25.8%, 2.1% 22.1%, 0.4% 18.4%, 2.3% 14.7%, 0.7% 11.0%, 2.1% 7.3%, 0.6% 4.1%
-      );
-      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.72));
-      box-shadow:
-        inset 0 0 18px rgba(92, 52, 18, 0.36),
-        inset 0 0 42px rgba(146, 98, 42, 0.2),
-        inset 0 0 75px rgba(186, 142, 82, 0.12);
-      color: #2c1d11;
-      padding: 24px 22px 22px;
+      aspect-ratio: 3 / 4.25;
+      border-radius: 14px;
       overflow: hidden;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+      border: 2px solid rgba(212, 160, 44, 0.65);
+      background-color: #120d09;
+      color: #fff8e7;
     }
-    .bilan-card-frame::before {
-      content: '';
+    .bilan-card-frame.is-positive {
+      border-color: #d4a02c;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), 0 0 24px rgba(212, 160, 44, 0.25);
+    }
+    .bilan-card-frame.is-negative {
+      border-color: #991b1b;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 24px rgba(185, 28, 28, 0.3);
+    }
+    .bilan-card-bg {
       position: absolute;
-      inset: 10px;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 0;
+    }
+    .bilan-card-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
       pointer-events: none;
-      border: 1.5px solid rgba(74, 38, 12, 0.55);
-      box-shadow: inset 0 0 18px rgba(56, 26, 6, 0.28);
+      background:
+        linear-gradient(180deg, rgba(10, 8, 6, 0.78) 0%, rgba(10, 8, 6, 0.12) 24%, rgba(10, 8, 6, 0.08) 62%, rgba(10, 8, 6, 0.88) 100%);
     }
-    .bilan-hex {
-      width: 78px;
-      height: 86px;
-      background: linear-gradient(160deg, #b8925a 0%, #5c3a18 50%, #2c1a0a 100%);
-      clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .bilan-overlay-content {
       position: relative;
-      filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.45));
-    }
-    .bilan-hex-inner {
-      width: 70px;
-      height: 78px;
-      background: #110f0d;
-      clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+      z-index: 2;
+      height: 100%;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      text-align: center;
-      color: #ffffff;
+      justify-content: space-between;
+      padding: 16px 14px;
     }
-    .bilan-trait-box {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: transparent;
-      border: 1.5px solid #5c3a18;
-      border-radius: 2px;
+    .bilan-top-banner {
+      background: rgba(14, 11, 8, 0.76);
+      backdrop-filter: blur(4px);
+      border-radius: 10px;
       padding: 8px 12px;
-      box-shadow: inset 0 0 0 2px rgba(217, 187, 130, 0.55), inset 0 0 0 3.5px rgba(92, 58, 24, 0.55);
+      text-align: center;
     }
-    .bilan-trait-icon-frame {
-      width: 52px;
-      height: 52px;
-      flex-shrink: 0;
-      background: #18110b;
-      border: 2px solid #8a5e28;
-      box-shadow: inset 0 0 10px rgba(255, 200, 90, 0.25), 0 0 0 1px #3a200a;
+    .bilan-card-frame.is-positive .bilan-top-banner {
+      border: 1px solid rgba(245, 183, 0, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .bilan-card-frame.is-negative .bilan-top-banner {
+      border: 1px solid rgba(239, 68, 68, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+    }
+    .bilan-pill-stat {
+      width: 72px;
+      background: rgba(12, 9, 7, 0.78);
+      backdrop-filter: blur(4px);
+      border-radius: 10px;
+      padding: 6px 4px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+    .bilan-card-frame.is-positive .bilan-pill-stat {
+      border: 1px solid rgba(245, 183, 0, 0.6);
+    }
+    .bilan-card-frame.is-negative .bilan-pill-stat {
+      border: 1px solid rgba(220, 38, 38, 0.65);
+    }
+    .bilan-bottom-dock {
+      background: rgba(12, 9, 7, 0.82);
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(212, 160, 44, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bilan-dock-row {
+      border-radius: 7px;
+      padding: 5px 8px;
+    }
+    .bilan-dock-row.dock-gold {
+      background: rgba(245, 183, 0, 0.14);
+      border-left: 3px solid #f5b700;
+    }
+    .bilan-dock-row.dock-blood {
+      background: rgba(220, 38, 38, 0.16);
+      border-left: 3px solid #ef4444;
     }
   </style>
 </head>
@@ -1409,7 +1409,7 @@
     <div class="bg-white rounded-2xl border border-zinc-200 shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 space-y-5">
       <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
         <div>
-          <h3 class="text-base font-bold text-zinc-900">🎭 Banque d'Avatars (Héros &amp; Monstres)</h3>
+          <h3 class="text-base font-bold text-zinc-900">🎭 Banque de Cartes Bilan (Positives &amp; Négatives)</h3>
           <p class="text-xs text-zinc-500">Importe tes images (ex. Raid: Shadow Legends) en PNG/JPG/WebP ou colle directement avec <kbd class="px-1.5 py-0.5 bg-zinc-100 border rounded text-[10px] font-mono">Ctrl + V</kbd>. Compression WebP auto.</p>
         </div>
         <button type="button" onclick="closeAvatarBankModal()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700">✕</button>
@@ -1419,7 +1419,7 @@
         <!-- Colonne Héros (Positif) -->
         <div class="rounded-xl border-2 border-amber-500/60 bg-amber-50/40 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">⚔️ Héros (Résultat positif)</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-amber-900">⚔️ Cartes Positives (Or / Émeraude)</span>
             <label class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold cursor-pointer transition">
               + Ajouter
               <input type="file" accept="image/*" multiple onchange="handleAvatarBankUpload(event, 'hero')" class="hidden" />
@@ -1432,7 +1432,7 @@
         <!-- Colonne Monstres (Négatif) -->
         <div class="rounded-xl border-2 border-rose-700/60 bg-rose-50/40 p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-900">👹 Monstres (Résultat négatif)</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-900">👹 Cartes Négatives (Obsidienne / Sang)</span>
             <label class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold cursor-pointer transition">
               + Ajouter
               <input type="file" accept="image/*" multiple onchange="handleAvatarBankUpload(event, 'monster')" class="hidden" />
@@ -5464,7 +5464,13 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const tpTrades = list.filter((t) => t.status === 'TP' && Number(t.resultR) > 0);
       const avgRR = tpTrades.length > 0 ? tpTrades.reduce((a, t) => a + Number(t.resultR), 0) / tpTrades.length : 0;
 
-      // Top Enchantements & Malédictions
+      let bestStreak = 0, curTp = 0;
+      const ordered = [...list].sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
+      ordered.forEach((t) => {
+        if (t.status === 'TP') { curTp += 1; if (curTp > bestStreak) bestStreak = curTp; }
+        else curTp = 0;
+      });
+
       const factorCount = {};
       const errorCount = {};
       list.forEach((t) => {
@@ -5479,103 +5485,78 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const arr = avatarBank[cat] || [];
       const chosenAvatar = arr.length > 0 ? arr[bilanAvatarIndex[cat] % arr.length] : null;
 
+      root.classList.toggle('is-positive', isPositive);
+      root.classList.toggle('is-negative', !isPositive);
+
       const defaultTitles = {
-        filtered: isPositive ? 'TRIOMPHE DU TRADER' : 'ÉPREUVE DU DONJON',
+        filtered: isPositive ? 'BILAN POSITIF' : 'BILAN NÉGATIF',
         month: 'BILAN DU MOIS',
         week: 'BILAN HEBDOMADAIRE',
         year: 'ANNALES DE L’ANNÉE',
         all: 'CHRONIQUES COMPLÈTES'
       };
-      const titleText = (customTitle || defaultTitles[period] || 'BILAN DE QUÊTE').toUpperCase();
-      const hexTheme = isPositive ? 'hex-gold' : 'hex-blood';
-      const resColor = isPositive ? 'text-amber-300' : 'text-rose-400';
+      const titleText = (customTitle || defaultTitles[period] || 'CARTE BILAN').toUpperCase();
+      const pnlText = netUsd !== 0 ? ` • ${netUsd >= 0 ? '+' : ''}${formatNumberFR(netUsd, 0)} $` : '';
+
+      const fallbackBg = isPositive
+        ? 'radial-gradient(circle at 50% 35%, #5c4212 0%, #1d2a22 55%, #0c0d0c 100%)'
+        : 'radial-gradient(circle at 50% 35%, #5a1310 0%, #1f1414 55%, #090808 100%)';
 
       root.innerHTML = `
-        <div class="relative z-10 space-y-3">
-          <!-- En-tête avec frise dragons -->
-          <div class="relative text-center pb-2.5 border-b border-amber-950/45">
-            <div class="flex items-center justify-center gap-2">
-              <!-- Dragon / Chimère gauche -->
-              <svg viewBox="0 0 48 28" class="w-10 h-6 shrink-0 text-[#4a260c]" fill="currentColor">
-                <path d="M44 22c-6 0-11-2-15-5-3-2-6-3-10-3-2 0-4 1-6 2 1-3 0-6-2-8-3-3-7-4-10-3 2 1 3 3 3 5-2 0-4 1-4 3 2-1 4 0 5 1-2 1-3 3-3 5 2-2 5-2 7-1 2 1 3 3 2 5 3-1 5-3 6-6 3 0 6 1 9 3 4 3 10 5 18 5 1 0 2-1 2-2s-1-2-2-2zM14 9c1 0 2-1 2-2 0-2-2-4-4-5 1 2 1 4 0 6 1 0 1 1 2 1z"/>
-              </svg>
-              <div class="min-w-0">
-                <div class="text-[9px] font-bold uppercase tracking-[0.22em] text-[#5c3210]">L-RX JOURNAL • ${isPositive ? 'RÉSULTAT POSITIF' : 'RÉSULTAT NÉGATIF'}</div>
-                <h2 class="font-fantasy text-xl font-black tracking-wide text-[#241408] leading-tight mt-0.5">${escapeHtml(titleText)}</h2>
-              </div>
-              <!-- Dragon / Chimère droit (miroir) -->
-              <svg viewBox="0 0 48 28" class="w-10 h-6 shrink-0 text-[#4a260c] -scale-x-100" fill="currentColor">
-                <path d="M44 22c-6 0-11-2-15-5-3-2-6-3-10-3-2 0-4 1-6 2 1-3 0-6-2-8-3-3-7-4-10-3 2 1 3 3 3 5-2 0-4 1-4 3 2-1 4 0 5 1-2 1-3 3-3 5 2-2 5-2 7-1 2 1 3 3 2 5 3-1 5-3 6-6 3 0 6 1 9 3 4 3 10 5 18 5 1 0 2-1 2-2s-1-2-2-2zM14 9c1 0 2-1 2-2 0-2-2-4-4-5 1 2 1 4 0 6 1 0 1 1 2 1z"/>
-              </svg>
-            </div>
-            <!-- Petite rose des vents / étoile médiévale centrée sous le titre -->
-            <div class="flex items-center justify-center gap-2 mt-1 opacity-75">
-              <span class="h-[1px] w-16 bg-[#5c3210]"></span>
-              <span class="text-[11px] text-[#4a260c]">✦</span>
-              <span class="h-[1px] w-16 bg-[#5c3210]"></span>
+        ${chosenAvatar
+          ? `<img src="${chosenAvatar.dataUrl}" alt="${escapeHtml(chosenAvatar.name || '')}" class="bilan-card-bg" />`
+          : `<div class="bilan-card-bg" style="background:${fallbackBg};"></div>`}
+        <div class="bilan-card-vignette"></div>
+
+        <div class="bilan-overlay-content">
+          <div class="bilan-top-banner">
+            <div class="text-[9px] font-bold uppercase tracking-[0.22em] ${isPositive ? 'text-amber-300' : 'text-rose-300'}">${escapeHtml(titleText)}</div>
+            <div class="font-fantasy text-xl font-black tracking-wide ${isPositive ? 'text-[#ffe57f]' : 'text-[#ff7b72]'} leading-tight">
+              ${netR >= 0 ? '+' : ''}${formatNumberFR(netR, 2)} R${escapeHtml(pnlText)}
             </div>
           </div>
 
-          <!-- Corps : Hexagones à gauche + Personnage au centre -->
-          <div class="grid grid-cols-12 gap-2 items-center min-h-[340px]">
-            <div class="col-span-3 flex flex-col items-center justify-center gap-2">
-              <div class="bilan-hex">
-                <div class="bilan-hex-inner">
-                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Net R</span>
-                  <span class="font-mono text-sm font-black text-white">${netR >= 0 ? '+' : ''}${formatNumberFR(netR, 1)}</span>
-                </div>
+          <div class="flex items-center justify-between my-auto">
+            <div class="flex flex-col gap-2">
+              <div class="bilan-pill-stat">
+                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Winrate</div>
+                <div class="font-mono text-sm font-black text-white">${winrate}%</div>
               </div>
-              <div class="bilan-hex">
-                <div class="bilan-hex-inner">
-                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Winrate</span>
-                  <span class="font-mono text-sm font-black text-white">${winrate}%</span>
-                </div>
+              <div class="bilan-pill-stat">
+                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">RR Moy.</div>
+                <div class="font-mono text-sm font-black text-white">1:${formatNumberFR(avgRR, 1)}</div>
               </div>
-              <div class="bilan-hex">
-                <div class="bilan-hex-inner">
-                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">RR Moy.</span>
-                  <span class="font-mono text-sm font-black text-white">1:${formatNumberFR(avgRR, 1)}</span>
-                </div>
+              <div class="bilan-pill-stat">
+                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Trades</div>
+                <div class="font-mono text-sm font-black text-white">${total}</div>
+                <div class="text-[7.5px] font-mono text-zinc-400">${tps}·${bes}·${sls}</div>
               </div>
-              <div class="bilan-hex">
-                <div class="bilan-hex-inner">
-                  <span class="text-[8.5px] uppercase tracking-wider text-white font-bold">Trades</span>
-                  <span class="font-mono text-sm font-black text-white">${total}</span>
-                  <span class="text-[8px] font-mono text-white/90">${tps}·${bes}·${sls}</span>
-                </div>
+              <div class="bilan-pill-stat">
+                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Série TP</div>
+                <div class="font-mono text-sm font-black text-white">${bestStreak}</div>
               </div>
             </div>
 
-            <div class="col-span-9 flex flex-col items-center justify-center">
-              ${chosenAvatar
-                ? `<div class="w-full h-[330px] rounded-xl overflow-hidden border-2 ${isPositive ? 'border-amber-700' : 'border-rose-900'} shadow-lg bg-zinc-950/80"><img src="${chosenAvatar.dataUrl}" alt="${escapeHtml(chosenAvatar.name || '')}" class="w-full h-full object-cover object-top" /></div>`
-                : `<div class="w-full h-[330px] rounded-xl border-2 border-dashed ${isPositive ? 'border-amber-700/60 bg-amber-900/10' : 'border-rose-900/60 bg-rose-900/10'} flex flex-col items-center justify-center text-center p-4 space-y-2">
-                     <span class="text-4xl">${isPositive ? '⚔️' : '👹'}</span>
-                     <div class="font-fantasy text-sm font-bold text-amber-950">Aucun ${isPositive ? 'héros' : 'monstre'} dans la banque</div>
-                     <p class="text-[11px] text-amber-900/80">Clique sur « 🎭 Gérer » pour ajouter tes images (ex. Raid: Shadow Legends).</p>
-                   </div>`}
-              ${netUsd !== 0 ? `<div class="mt-1.5 font-mono text-xs font-extrabold px-3 py-0.5 rounded-full ${isPositive ? 'bg-amber-900/90 text-amber-200 border border-amber-500' : 'bg-rose-950/90 text-rose-200 border border-rose-700'}">PnL Net : ${netUsd >= 0 ? '+' : ''}${formatNumberFR(netUsd, 2)} $</div>` : ''}
-            </div>
+            ${!chosenAvatar ? `
+              <div class="mx-auto px-4 py-3 rounded-xl bg-zinc-950/75 border border-dashed border-amber-400/60 text-center max-w-[230px]">
+                <div class="text-2xl">${isPositive ? '⚔️' : '👹'}</div>
+                <div class="font-fantasy text-xs font-bold text-amber-200 mt-1">Aucune carte ${isPositive ? 'positive' : 'négative'}</div>
+                <div class="text-[10px] text-zinc-300 mt-0.5">Clique sur « 🎭 Gérer » pour ajouter tes cartes.</div>
+              </div>
+            ` : ''}
           </div>
 
-          <!-- Bas : Enchantements & Malédictions (style gravé Baldur's Gate) -->
-          <div class="space-y-2 pt-1">
-            <div class="bilan-trait-box">
-              <div class="bilan-trait-icon-frame" style="background: radial-gradient(circle, #5e3d0a 0%, #181006 85%);">✨</div>
-              <div class="min-w-0 flex-1">
-                <div class="font-fantasy text-base font-black uppercase tracking-wider text-[#241408] leading-tight">ENCHANTEMENTS</div>
-                <div class="text-[11.5px] font-semibold text-[#3b2310] mt-0.5 truncate">
-                  ${topFactors.length ? topFactors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucun enchantement enregistré'}
-                </div>
+          <div class="bilan-bottom-dock">
+            <div class="bilan-dock-row dock-gold">
+              <div class="text-[9.5px] font-fantasy font-black uppercase tracking-wider text-[#ffe066]">✨ Enchantements</div>
+              <div class="text-[10.5px] font-semibold text-amber-50 truncate">
+                ${topFactors.length ? topFactors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucun enchantement enregistré'}
               </div>
             </div>
-            <div class="bilan-trait-box">
-              <div class="bilan-trait-icon-frame" style="background: radial-gradient(circle, #5c140e 0%, #180806 85%);">⚔️</div>
-              <div class="min-w-0 flex-1">
-                <div class="font-fantasy text-base font-black uppercase tracking-wider text-[#241408] leading-tight">MALÉDICTIONS</div>
-                <div class="text-[11.5px] font-semibold text-[#3b2310] mt-0.5 truncate">
-                  ${topErrors.length ? topErrors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucune malédiction sur cette période'}
-                </div>
+            <div class="bilan-dock-row dock-blood">
+              <div class="text-[9.5px] font-fantasy font-black uppercase tracking-wider text-[#ff8a80]">🩸 Malédictions</div>
+              <div class="text-[10.5px] font-semibold text-rose-50 truncate">
+                ${topErrors.length ? topErrors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucune malédiction sur cette période'}
               </div>
             </div>
           </div>

@@ -395,26 +395,26 @@
       color: #6b4c2e !important;
     }
 
-    /* --- CARTE BILAN HÉROÏQUE (PLEIN CADRE OR/ÉMERAUDE & OBSIDIENNE/SANG) --- */
+    /* --- CARTE BILAN HÉROÏQUE (STYLE GARDIEN DE L'ÉQUILIBRE — PLAQUES MÉTAL & RUBANS) --- */
     .bilan-card-frame {
       position: relative;
       width: 440px;
       max-width: 100%;
-      aspect-ratio: 3 / 4.25;
-      border-radius: 14px;
+      aspect-ratio: 3 / 4.1;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
-      border: 2px solid rgba(212, 160, 44, 0.65);
       background-color: #120d09;
-      color: #fff8e7;
+      color: #f8f1df;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72);
+      border: 2px solid #8a6632;
     }
     .bilan-card-frame.is-positive {
-      border-color: #d4a02c;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), 0 0 24px rgba(212, 160, 44, 0.25);
+      border-color: #c9972c;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), 0 0 22px rgba(212, 160, 44, 0.25);
     }
     .bilan-card-frame.is-negative {
-      border-color: #991b1b;
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 24px rgba(185, 28, 28, 0.3);
+      border-color: #7f1d1d;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.78), 0 0 24px rgba(185, 28, 28, 0.32);
     }
     .bilan-card-bg {
       position: absolute;
@@ -431,7 +431,7 @@
       z-index: 1;
       pointer-events: none;
       background:
-        linear-gradient(180deg, rgba(10, 8, 6, 0.78) 0%, rgba(10, 8, 6, 0.12) 24%, rgba(10, 8, 6, 0.08) 62%, rgba(10, 8, 6, 0.88) 100%);
+        linear-gradient(180deg, rgba(10, 8, 6, 0.55) 0%, rgba(10, 8, 6, 0.0) 20%, rgba(10, 8, 6, 0.0) 50%, rgba(10, 8, 6, 0.68) 76%, rgba(8, 6, 5, 0.90) 100%);
     }
     .bilan-overlay-content {
       position: relative;
@@ -440,59 +440,214 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 16px 14px;
+      padding: 18px 22px 12px;
     }
-    .bilan-top-banner {
-      background: rgba(14, 11, 8, 0.76);
-      backdrop-filter: blur(4px);
-      border-radius: 10px;
-      padding: 8px 12px;
-      text-align: center;
-    }
-    .bilan-card-frame.is-positive .bilan-top-banner {
-      border: 1px solid rgba(245, 183, 0, 0.65);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    }
-    .bilan-card-frame.is-negative .bilan-top-banner {
-      border: 1px solid rgba(239, 68, 68, 0.65);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
-    }
-    .bilan-pill-stat {
-      width: 72px;
-      background: rgba(12, 9, 7, 0.78);
-      backdrop-filter: blur(4px);
-      border-radius: 10px;
-      padding: 6px 4px;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-    }
-    .bilan-card-frame.is-positive .bilan-pill-stat {
-      border: 1px solid rgba(245, 183, 0, 0.6);
-    }
-    .bilan-card-frame.is-negative .bilan-pill-stat {
-      border: 1px solid rgba(220, 38, 38, 0.65);
-    }
-    .bilan-bottom-dock {
-      background: rgba(12, 9, 7, 0.82);
-      backdrop-filter: blur(5px);
-      border: 1px solid rgba(212, 160, 44, 0.45);
-      border-radius: 10px;
-      padding: 8px 10px;
+    /* Plaque en-tête (statut • titre • période) */
+    .bilan-header-stack {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      align-items: center;
+      gap: 3px;
     }
-    .bilan-dock-row {
-      border-radius: 7px;
-      padding: 5px 8px;
+    .bilan-status-ribbon {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 2px 12px;
+      border-radius: 3px;
+      border: 1px solid #8a6d3b;
+      background: linear-gradient(180deg, #3c342b 0%, #211c17 100%);
+      color: #f4e6c1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
-    .bilan-dock-row.dock-gold {
-      background: rgba(245, 183, 0, 0.14);
-      border-left: 3px solid #f5b700;
+    .bilan-title-plate {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 18px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #31363c 0%, #171a1e 55%, #0e1013 100%);
+      border: 1.5px solid #9aa4b0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      text-align: center;
     }
-    .bilan-dock-row.dock-blood {
-      background: rgba(220, 38, 38, 0.16);
-      border-left: 3px solid #ef4444;
+    .bilan-card-frame.is-positive .bilan-title-plate {
+      color: #f5dfb0;
+      border-color: #c9a24b;
+    }
+    .bilan-card-frame.is-negative .bilan-title-plate {
+      color: #ffd0cc;
+      border-color: #9e2a25;
+      background: linear-gradient(180deg, #331717 0%, #1a0c0c 55%, #100606 100%);
+    }
+    .bilan-period-ribbon {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 10px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #2b2620 0%, #171411 100%);
+      border: 1px solid #736044;
+      color: #e8dbc0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Bloc bas : résultat + 3 cases + 2 rubans */
+    .bilan-bottom-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .bilan-result-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 4px 14px 2px;
+      border-radius: 8px;
+      background: rgba(12, 10, 9, 0.42);
+    }
+    .bilan-result-ribbon {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 2px 12px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #363a40 0%, #1c1f23 100%);
+      border: 1px solid #7e8792;
+      color: #eaeaea;
+      margin-bottom: 2px;
+    }
+    .bilan-result-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.65);
+    }
+    .bilan-card-frame.is-positive .bilan-result-value {
+      color: #6ee7b7;
+    }
+    .bilan-card-frame.is-negative .bilan-result-value {
+      color: #f87171;
+    }
+    .bilan-result-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f5ebd4;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    /* 3 cases métal côte à côte */
+    .bilan-stats-trio {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .bilan-stat-box {
+      background: linear-gradient(180deg, rgba(46, 51, 56, 0.92) 0%, rgba(22, 25, 29, 0.95) 100%);
+      border: 1.5px solid #8a94a0;
+      border-radius: 5px;
+      padding: 5px 4px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .bilan-card-frame.is-positive .bilan-stat-box {
+      border-color: #a68b4e;
+    }
+    .bilan-card-frame.is-negative .bilan-stat-box {
+      border-color: #822b26;
+      background: linear-gradient(180deg, rgba(48, 26, 26, 0.92) 0%, rgba(22, 12, 12, 0.95) 100%);
+    }
+    .bilan-stat-label {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #d6c8ad;
+    }
+    .bilan-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    /* 2 barres rubans Atout / Malédiction */
+    .bilan-ribbons-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .bilan-ribbon-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 10px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    .bilan-ribbon-bar.ribbon-atout {
+      background: linear-gradient(90deg, rgba(16, 62, 46, 0.94) 0%, rgba(18, 44, 34, 0.92) 100%);
+      border: 1px solid #34d399;
+    }
+    .bilan-ribbon-bar.ribbon-curse {
+      background: linear-gradient(90deg, rgba(78, 20, 20, 0.94) 0%, rgba(44, 14, 14, 0.92) 100%);
+      border: 1px solid #f87171;
+    }
+    .bilan-ribbon-left {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .bilan-ribbon-bar.ribbon-atout .bilan-ribbon-left { color: #a7f3d0; }
+    .bilan-ribbon-bar.ribbon-curse .bilan-ribbon-left { color: #fecaca; }
+    .bilan-ribbon-right {
+      font-family: 'Crimson Pro', Georgia, serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f9fafb;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Footer */
+    .bilan-footer-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 8.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f3e4c3;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+      padding-top: 2px;
+      border-top: 1px solid rgba(212, 160, 44, 0.35);
     }
   </style>
 </head>
@@ -5461,15 +5616,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const winrate = total > 0 ? Math.round((tps / total) * 100) : 0;
       const netR = list.reduce((a, t) => a + (Number(t.resultR) || 0), 0);
       const netUsd = list.reduce((a, t) => a + (t.pnlAmount !== '' && t.pnlAmount !== undefined && !Number.isNaN(Number(t.pnlAmount)) ? Number(t.pnlAmount) : 0), 0);
-      const tpTrades = list.filter((t) => t.status === 'TP' && Number(t.resultR) > 0);
-      const avgRR = tpTrades.length > 0 ? tpTrades.reduce((a, t) => a + Number(t.resultR), 0) / tpTrades.length : 0;
-
-      let bestStreak = 0, curTp = 0;
-      const ordered = [...list].sort((a, b) => `${a.date || ''} ${a.time || ''}`.localeCompare(`${b.date || ''} ${b.time || ''}`));
-      ordered.forEach((t) => {
-        if (t.status === 'TP') { curTp += 1; if (curTp > bestStreak) bestStreak = curTp; }
-        else curTp = 0;
-      });
+      const pctGain = personalCapital > 0 ? (netUsd / personalCapital) * 100 : 0;
 
       const factorCount = {};
       const errorCount = {};
@@ -5477,8 +5624,8 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         (t.factors || []).forEach((f) => { const k = f.replace(/^\d+\.\s*/, ''); factorCount[k] = (factorCount[k] || 0) + 1; });
         (t.errors || []).forEach((e) => { const k = e.replace(/^\d+\.\s*/, ''); errorCount[k] = (errorCount[k] || 0) + 1; });
       });
-      const topFactors = Object.entries(factorCount).sort((a, b) => b[1] - a[1]).slice(0, 2);
-      const topErrors = Object.entries(errorCount).sort((a, b) => b[1] - a[1]).slice(0, 2);
+      const topFactor = Object.entries(factorCount).sort((a, b) => b[1] - a[1])[0];
+      const topError = Object.entries(errorCount).sort((a, b) => b[1] - a[1])[0];
 
       const isPositive = netR >= 0;
       const cat = isPositive ? 'hero' : 'monster';
@@ -5488,19 +5635,25 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       root.classList.toggle('is-positive', isPositive);
       root.classList.toggle('is-negative', !isPositive);
 
-      const defaultTitles = {
-        filtered: isPositive ? 'BILAN POSITIF' : 'BILAN NÉGATIF',
-        month: 'BILAN DU MOIS',
-        week: 'BILAN HEBDOMADAIRE',
-        year: 'ANNALES DE L’ANNÉE',
-        all: 'CHRONIQUES COMPLÈTES'
+      const today = new Date();
+      const periodLabels = {
+        filtered: 'Filtres du journal',
+        month: `Mois : ${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`,
+        week: '7 derniers jours',
+        year: `Année : ${today.getFullYear()}`,
+        all: 'Historique complet'
       };
-      const titleText = (customTitle || defaultTitles[period] || 'CARTE BILAN').toUpperCase();
-      const pnlText = netUsd !== 0 ? ` • ${netUsd >= 0 ? '+' : ''}${formatNumberFR(netUsd, 0)} $` : '';
+      const statusBadgeText = isPositive ? (netR === 0 ? 'NEUTRE • BE' : 'POSITIF • BULL') : 'NÉGATIF • BEAR';
+      const defaultTitle = isPositive ? 'CHAMPION DE LA LUMIÈRE' : 'SEIGNEUR DE L’OMBRE';
+      const titleText = (customTitle || defaultTitle).toUpperCase();
 
       const fallbackBg = isPositive
-        ? 'radial-gradient(circle at 50% 35%, #5c4212 0%, #1d2a22 55%, #0c0d0c 100%)'
+        ? 'radial-gradient(circle at 50% 35%, #6b4e16 0%, #1d2a22 55%, #0c0d0c 100%)'
         : 'radial-gradient(circle at 50% 35%, #5a1310 0%, #1f1414 55%, #090808 100%)';
+
+      const rSign = netR > 0 ? '+' : '';
+      const usdSign = netUsd > 0 ? '+' : '';
+      const pctSign = pctGain > 0 ? '+' : '';
 
       root.innerHTML = `
         ${chosenAvatar
@@ -5509,55 +5662,58 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         <div class="bilan-card-vignette"></div>
 
         <div class="bilan-overlay-content">
-          <div class="bilan-top-banner">
-            <div class="text-[9px] font-bold uppercase tracking-[0.22em] ${isPositive ? 'text-amber-300' : 'text-rose-300'}">${escapeHtml(titleText)}</div>
-            <div class="font-fantasy text-xl font-black tracking-wide ${isPositive ? 'text-[#ffe57f]' : 'text-[#ff7b72]'} leading-tight">
-              ${netR >= 0 ? '+' : ''}${formatNumberFR(netR, 2)} R${escapeHtml(pnlText)}
-            </div>
+          <!-- En-tête : statut + plaque titre + période -->
+          <div class="bilan-header-stack">
+            <div class="bilan-status-ribbon">${escapeHtml(statusBadgeText)}</div>
+            <div class="bilan-title-plate">${escapeHtml(titleText)}</div>
+            <div class="bilan-period-ribbon">${escapeHtml(periodLabels[period] || '')}</div>
           </div>
 
-          <div class="flex items-center justify-between my-auto">
-            <div class="flex flex-col gap-2">
-              <div class="bilan-pill-stat">
-                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Winrate</div>
-                <div class="font-mono text-sm font-black text-white">${winrate}%</div>
+          ${!chosenAvatar ? `
+            <div class="mx-auto my-auto px-4 py-3 rounded-xl bg-zinc-950/75 border border-dashed border-amber-400/60 text-center max-w-[240px]">
+              <div class="text-2xl">${isPositive ? '⚔️' : '👹'}</div>
+              <div class="font-fantasy text-xs font-bold text-amber-200 mt-1">Aucune carte ${isPositive ? 'positive' : 'négative'}</div>
+              <div class="text-[10px] text-zinc-300 mt-0.5">Clique sur « 🎭 Gérer » pour ajouter tes cartes.</div>
+            </div>
+          ` : '<div class="flex-1"></div>'}
+
+          <!-- Bloc inférieur -->
+          <div class="bilan-bottom-stack">
+            <div class="bilan-result-wrap">
+              <div class="bilan-result-ribbon">RÉSULTAT DE LA QUÊTE</div>
+              <div class="bilan-result-value">${rSign}${formatNumberFR(netR, 2)} R</div>
+              <div class="bilan-result-sub">${usdSign}${formatNumberFR(netUsd, 2)} $ • ${pctSign}${formatNumberFR(pctGain, 1)} %</div>
+            </div>
+
+            <div class="bilan-stats-trio">
+              <div class="bilan-stat-box">
+                <div class="bilan-stat-label">TRADES</div>
+                <div class="bilan-stat-val">${total}</div>
               </div>
-              <div class="bilan-pill-stat">
-                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">RR Moy.</div>
-                <div class="font-mono text-sm font-black text-white">1:${formatNumberFR(avgRR, 1)}</div>
+              <div class="bilan-stat-box">
+                <div class="bilan-stat-label">WINRATE</div>
+                <div class="bilan-stat-val">${winrate} %</div>
               </div>
-              <div class="bilan-pill-stat">
-                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Trades</div>
-                <div class="font-mono text-sm font-black text-white">${total}</div>
-                <div class="text-[7.5px] font-mono text-zinc-400">${tps}·${bes}·${sls}</div>
-              </div>
-              <div class="bilan-pill-stat">
-                <div class="text-[8px] uppercase tracking-wider text-zinc-300 font-bold">Série TP</div>
-                <div class="font-mono text-sm font-black text-white">${bestStreak}</div>
+              <div class="bilan-stat-box">
+                <div class="bilan-stat-label">TP / BE / SL</div>
+                <div class="bilan-stat-val">${tps}/${bes}/${sls}</div>
               </div>
             </div>
 
-            ${!chosenAvatar ? `
-              <div class="mx-auto px-4 py-3 rounded-xl bg-zinc-950/75 border border-dashed border-amber-400/60 text-center max-w-[230px]">
-                <div class="text-2xl">${isPositive ? '⚔️' : '👹'}</div>
-                <div class="font-fantasy text-xs font-bold text-amber-200 mt-1">Aucune carte ${isPositive ? 'positive' : 'négative'}</div>
-                <div class="text-[10px] text-zinc-300 mt-0.5">Clique sur « 🎭 Gérer » pour ajouter tes cartes.</div>
+            <div class="bilan-ribbons-stack">
+              <div class="bilan-ribbon-bar ribbon-atout">
+                <span class="bilan-ribbon-left">✨ ATOUT</span>
+                <span class="bilan-ribbon-right">${topFactor ? `${escapeHtml(topFactor[0])} (×${topFactor[1]})` : 'Aucune enregistrée'}</span>
               </div>
-            ` : ''}
-          </div>
-
-          <div class="bilan-bottom-dock">
-            <div class="bilan-dock-row dock-gold">
-              <div class="text-[9.5px] font-fantasy font-black uppercase tracking-wider text-[#ffe066]">✨ Enchantements</div>
-              <div class="text-[10.5px] font-semibold text-amber-50 truncate">
-                ${topFactors.length ? topFactors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucun enchantement enregistré'}
+              <div class="bilan-ribbon-bar ribbon-curse">
+                <span class="bilan-ribbon-left">🔥 MALÉDICTION</span>
+                <span class="bilan-ribbon-right">${topError ? `${escapeHtml(topError[0])} (×${topError[1]})` : 'Discipline parfaite'}</span>
               </div>
             </div>
-            <div class="bilan-dock-row dock-blood">
-              <div class="text-[9.5px] font-fantasy font-black uppercase tracking-wider text-[#ff8a80]">🩸 Malédictions</div>
-              <div class="text-[10.5px] font-semibold text-rose-50 truncate">
-                ${topErrors.length ? topErrors.map(([k, v]) => `${escapeHtml(k)} (×${v})`).join(' • ') : 'Aucune malédiction sur cette période'}
-              </div>
+
+            <div class="bilan-footer-row">
+              <span>${escapeHtml(journalTitle || 'L-RX JOURNAL')}</span>
+              <span>ORDERFLOW &amp; ICT</span>
             </div>
           </div>
         </div>

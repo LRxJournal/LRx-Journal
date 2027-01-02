@@ -346,24 +346,33 @@
         inset 0 -2px 4px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* --- GRAPHIQUES : PARCHEMIN ENROULÉ USÉ & BORDS BRÛLÉS --- */
+    /* --- GRAPHIQUES : PARCHEMIN ENROULÉ USÉ, BORDS IRRÉGULIERS & BRÛLÉS --- */
     .parchment-scroll-chart {
       position: relative;
-      background-color: #ebd6a7 !important;
+      background-color: #e3c992 !important;
       background-image:
-        radial-gradient(ellipse at 20% 25%, rgba(255, 248, 224, 0.78), transparent 52%),
-        radial-gradient(ellipse at 82% 78%, rgba(168, 118, 52, 0.32), transparent 58%),
-        radial-gradient(ellipse at 85% 15%, rgba(122, 72, 24, 0.22), transparent 45%),
-        radial-gradient(ellipse at 15% 85%, rgba(105, 58, 18, 0.28), transparent 45%),
-        repeating-radial-gradient(circle at 35% 45%, rgba(92, 58, 22, 0.04) 0, rgba(92, 58, 22, 0.04) 1px, transparent 1px, transparent 4px) !important;
-      border: 2px solid #8a5a26 !important;
-      border-radius: 6px !important;
+        radial-gradient(ellipse at 14% 18%, rgba(255, 248, 222, 0.75), transparent 46%),
+        radial-gradient(ellipse at 84% 22%, rgba(92, 48, 14, 0.38), transparent 42%),
+        radial-gradient(ellipse at 18% 82%, rgba(78, 38, 10, 0.42), transparent 44%),
+        radial-gradient(ellipse at 82% 84%, rgba(68, 32, 8, 0.48), transparent 48%),
+        radial-gradient(circle at 52% 10%, rgba(110, 62, 20, 0.3), transparent 32%),
+        radial-gradient(circle at 48% 92%, rgba(86, 46, 14, 0.34), transparent 35%),
+        radial-gradient(ellipse at 50% 50%, rgba(248, 234, 198, 0.35), transparent 65%),
+        repeating-radial-gradient(circle at 35% 45%, rgba(72, 42, 16, 0.055) 0, rgba(72, 42, 16, 0.055) 1px, transparent 1px, transparent 4px) !important;
+      border: 2px solid #5c3210 !important;
+      border-radius: 2px !important;
+      clip-path: polygon(
+        0.6% 2.5%, 4% 0.8%, 12% 1.8%, 23% 0.4%, 38% 1.5%, 52% 0.5%, 67% 1.6%, 81% 0.6%, 94% 1.7%, 99.4% 0.8%,
+        98.8% 14%, 99.7% 31%, 98.9% 49%, 99.6% 68%, 98.7% 85%, 99.5% 98.2%,
+        92% 99.1%, 79% 98.0%, 64% 99.4%, 49% 98.1%, 33% 99.3%, 18% 98.2%, 6% 99.2%, 0.7% 97.8%,
+        1.4% 82%, 0.4% 64%, 1.3% 45%, 0.5% 26%
+      );
       color: #2c1d11 !important;
+      filter: drop-shadow(0 10px 18px rgba(24, 12, 4, 0.5));
       box-shadow:
-        0 14px 32px rgba(28, 16, 6, 0.42),
-        inset 0 0 28px rgba(107, 62, 18, 0.48),
-        inset 0 0 65px rgba(138, 86, 28, 0.24),
-        inset 0 2px 0 rgba(255, 248, 225, 0.65) !important;
+        inset 0 0 26px rgba(58, 26, 6, 0.75),
+        inset 0 0 58px rgba(102, 54, 16, 0.48),
+        inset 0 0 95px rgba(130, 74, 24, 0.25) !important;
     }
     .parchment-scroll-chart::before {
       content: '';
@@ -3829,7 +3838,8 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           const isDep = p.type === 'deposit';
           const fill = isDep ? '#e5b832' : '#ff4d1a';
           const labelY = isDep ? Math.max(padTop + 12, p.y - 10) : Math.min(padTop + plotH - 6, p.y + 16);
-          return `<g onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${fill}" stroke="#f5ebd4" stroke-width="1.8" /><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isDep ? '▲' : '▼'}</text></g>`;
+          const col = isDep ? '#4a2e10' : '#6e1813';
+          return `<g transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})" onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" class="cursor-pointer"><line x1="0" y1="-13" x2="0" y2="13" stroke="${col}" stroke-width="1.3" /><line x1="-10" y1="0" x2="10" y2="0" stroke="${col}" stroke-width="1.3" /><line x1="-4.5" y1="-4.5" x2="4.5" y2="4.5" stroke="${col}" stroke-width="1" /><line x1="-4.5" y1="4.5" x2="4.5" y2="-4.5" stroke="${col}" stroke-width="1" /><circle cx="0" cy="-8" r="1.5" fill="none" stroke="${col}" stroke-width="0.9" /><circle cx="0" cy="8" r="1.5" fill="none" stroke="${col}" stroke-width="0.9" /><circle cx="0" cy="0" r="2" fill="${col}" /></g>`;
         }
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="7" fill="transparent" class="cursor-crosshair" onmousemove="showChartTooltip(event, '${safeTip}')" onmouseleave="hideChartTooltip()" />`;
       }).join('');
@@ -3882,14 +3892,14 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
           <svg viewBox="0 0 ${w} ${h}" class="w-full h-64 sm:h-72 overflow-visible">
             <defs>
               <linearGradient id="equityAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#d49514" stop-opacity="0.32" />
-                <stop offset="100%" stop-color="#d49514" stop-opacity="0.03" />
+                <stop offset="0%" stop-color="#6b3d1a" stop-opacity="0.32" />
+                <stop offset="100%" stop-color="#6b3d1a" stop-opacity="0.04" />
               </linearGradient>
             </defs>
             ${yTicksSvg}
             ${periodBoundariesSvg}
             ${areaPath ? `<path d="${areaPath}" fill="url(#equityAreaGrad)" />` : ''}
-            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#b87b00" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
+            ${mappedPts.length > 1 ? `<polyline fill="none" stroke="#5c3415" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${polyCoords}" />` : ''}
             ${markersSvg}
             ${endGlowSvg}
           </svg>
@@ -4343,7 +4353,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
         ? `M ${roiFirstPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} L ${mappedRoiPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${roiLastPt.x.toFixed(1)},${(rPadT + rPlotH).toFixed(1)} Z`
         : '';
 
-      const roiStrokeColor = netProfitEur >= 0 ? '#e5b832' : '#ff4d1a';
+      const roiStrokeColor = netProfitEur >= 0 ? '#5c3415' : '#6e1813';
       const roiGlowRgba = netProfitEur >= 0 ? 'rgba(229,184,50,0.28)' : 'rgba(255,77,26,0.28)';
       const roiDotFill = netProfitEur >= 0 ? '#f7dc7e' : '#ff7a4d';
 
@@ -4382,9 +4392,18 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const roiMarkersSvg = mappedRoiPts.map((p) => {
         if (p.type === 'payout' || p.type === 'cost') {
           const isPay = p.type === 'payout';
-          const fill = isPay ? '#e5b832' : '#ff4d1a';
-          const labelY = isPay ? Math.max(rPadT + 12, p.y - 10) : Math.min(rPadT + rPlotH - 6, p.y + 16);
-          return `<g><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${fill}" stroke="#f5ebd4" stroke-width="1.5"><title>${escapeHtml(p.label)}</title></circle><text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace" fill="${fill}">${isPay ? '▲' : '▼'}</text></g>`;
+          const col = isPay ? '#4a2e10' : '#6e1813';
+          const px = p.x.toFixed(1), py = p.y.toFixed(1);
+          return `<g transform="translate(${px}, ${py})" class="cursor-pointer">
+            <title>${escapeHtml(p.label)}</title>
+            <line x1="0" y1="-15" x2="0" y2="15" stroke="${col}" stroke-width="1.4" />
+            <line x1="-11" y1="0" x2="11" y2="0" stroke="${col}" stroke-width="1.4" />
+            <line x1="-5" y1="-5" x2="5" y2="5" stroke="${col}" stroke-width="1.1" />
+            <line x1="-5" y1="5" x2="5" y2="-5" stroke="${col}" stroke-width="1.1" />
+            <circle cx="0" cy="-9" r="1.8" fill="none" stroke="${col}" stroke-width="1" />
+            <circle cx="0" cy="9" r="1.8" fill="none" stroke="${col}" stroke-width="1" />
+            <circle cx="0" cy="0" r="2.2" fill="${col}" />
+          </g>`;
         }
         return `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.5" fill="transparent"><title>${escapeHtml(p.label)}</title></circle>`;
       }).join('');
@@ -4940,7 +4959,7 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
       const polyCoords = mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
       const areaPath = `M ${mapped[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} L ${mapped.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' L ')} L ${mapped[11].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
       const lastPt = mapped[11];
-      const strokeCol = netBalance >= 0 ? '#e5b832' : '#ff4d1a';
+      const strokeCol = netBalance >= 0 ? '#5c3415' : '#6e1813';
       const glowRgba = netBalance >= 0 ? 'rgba(229,184,50,0.28)' : 'rgba(255,77,26,0.28)';
       const dotFill = netBalance >= 0 ? '#f7dc7e' : '#ff7a4d';
 

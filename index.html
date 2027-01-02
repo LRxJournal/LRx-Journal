@@ -395,7 +395,7 @@
       color: #6b4c2e !important;
     }
 
-    /* --- CARTE BILAN HÉROÏQUE (STYLE GARDIEN DE L'ÉQUILIBRE — PLAQUES MÉTAL & RUBANS) --- */
+    /* --- CARTE BILAN HÉROÏQUE (STYLE FORGÉ — PLAQUES MÉTAL, RIVETS, BANNIÈRES & PIED GEMME) --- */
     .bilan-card-frame {
       position: relative;
       width: 440px;
@@ -431,7 +431,7 @@
       z-index: 1;
       pointer-events: none;
       background:
-        linear-gradient(180deg, rgba(10, 8, 6, 0.55) 0%, rgba(10, 8, 6, 0.0) 20%, rgba(10, 8, 6, 0.0) 50%, rgba(10, 8, 6, 0.68) 76%, rgba(8, 6, 5, 0.90) 100%);
+        linear-gradient(180deg, rgba(10, 8, 6, 0.55) 0%, rgba(10, 8, 6, 0.0) 20%, rgba(10, 8, 6, 0.0) 50%, rgba(10, 8, 6, 0.68) 76%, rgba(8, 6, 5, 0.92) 100%);
     }
     .bilan-overlay-content {
       position: relative;
@@ -440,9 +440,10 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 18px 22px 12px;
+      padding: 18px 20px 10px;
     }
-    /* Plaque en-tête (statut • titre • période) */
+
+    /* Plaque en-tête (statut • titre forgé • période) */
     .bilan-header-stack {
       display: flex;
       flex-direction: column;
@@ -455,64 +456,67 @@
       font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      padding: 2px 12px;
-      border-radius: 3px;
+      padding: 2px 14px;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
       border: 1px solid #8a6d3b;
-      background: linear-gradient(180deg, #3c342b 0%, #211c17 100%);
+      background: linear-gradient(180deg, #433a30 0%, #1e1914 100%);
       color: #f4e6c1;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
     }
     .bilan-title-plate {
+      position: relative;
       font-family: 'Cinzel', Georgia, serif;
       font-size: 16px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 5px 18px;
-      border-radius: 4px;
-      background: linear-gradient(180deg, #31363c 0%, #171a1e 55%, #0e1013 100%);
-      border: 1.5px solid #9aa4b0;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      padding: 6px 22px;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%);
+      background: linear-gradient(180deg, #3a4047 0%, #1a1d22 50%, #0e1013 100%);
+      border: 1.5px solid #c9a24b;
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
       text-align: center;
     }
     .bilan-card-frame.is-positive .bilan-title-plate {
       color: #f5dfb0;
-      border-color: #c9a24b;
+      border-color: #d4a84f;
     }
     .bilan-card-frame.is-negative .bilan-title-plate {
       color: #ffd0cc;
-      border-color: #9e2a25;
-      background: linear-gradient(180deg, #331717 0%, #1a0c0c 55%, #100606 100%);
+      border-color: #b0302a;
+      background: linear-gradient(180deg, #3b1919 0%, #1c0c0c 50%, #100606 100%);
     }
     .bilan-period-ribbon {
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       font-weight: 700;
-      padding: 1.5px 10px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #2b2620 0%, #171411 100%);
+      padding: 1.5px 12px;
+      clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+      background: linear-gradient(180deg, #2b2620 0%, #15120f 100%);
       border: 1px solid #736044;
       color: #e8dbc0;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
     }
 
-    /* Bloc bas : résultat + 3 cases + 2 rubans */
+    /* Bloc bas : résultat + 3 plaques rivetées + 2 bannières + pied forgé */
     .bilan-bottom-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 7px;
-      margin-bottom: 4px;
     }
     .bilan-result-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 4px 14px 2px;
+      padding: 4px 16px 2px;
       border-radius: 8px;
-      background: rgba(12, 10, 9, 0.42);
+      background: rgba(12, 10, 9, 0.48);
     }
     .bilan-result-ribbon {
       font-family: 'Cinzel', Georgia, serif;
@@ -520,11 +524,11 @@
       font-weight: 800;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      padding: 2px 12px;
-      border-radius: 3px;
-      background: linear-gradient(180deg, #363a40 0%, #1c1f23 100%);
-      border: 1px solid #7e8792;
-      color: #eaeaea;
+      padding: 2px 14px;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+      background: linear-gradient(180deg, #3c4148 0%, #1b1e22 100%);
+      border: 1px solid #8a94a0;
+      color: #f3e8cf;
       margin-bottom: 2px;
     }
     .bilan-result-value {
@@ -533,7 +537,7 @@
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: 0.02em;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 18px rgba(0, 0, 0, 0.65);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92), 0 0 18px rgba(0, 0, 0, 0.7);
     }
     .bilan-card-frame.is-positive .bilan-result-value {
       color: #6ee7b7;
@@ -549,7 +553,7 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
     }
 
-    /* 3 cases métal côte à côte */
+    /* 3 cases métal biseautées avec double liseré et cabochons de coin */
     .bilan-stats-trio {
       width: 100%;
       display: grid;
@@ -557,19 +561,41 @@
       gap: 7px;
     }
     .bilan-stat-box {
-      background: linear-gradient(180deg, rgba(46, 51, 56, 0.92) 0%, rgba(22, 25, 29, 0.95) 100%);
-      border: 1.5px solid #8a94a0;
-      border-radius: 5px;
-      padding: 5px 4px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(50, 56, 62, 0.94) 0%, rgba(20, 23, 27, 0.96) 100%);
+      border: 1.5px solid #9aa4b0;
+      border-radius: 4px;
+      padding: 6px 4px;
       text-align: center;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 0 0 2px rgba(0, 0, 0, 0.45),
+        inset 0 0 0 3px rgba(212, 160, 44, 0.22);
     }
+    .bilan-stat-box::before,
+    .bilan-stat-box::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      width: 4px;
+      height: 4px;
+      transform: rotate(45deg);
+      background: #d4a84f;
+      box-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
+    }
+    .bilan-stat-box::before { left: 3px; }
+    .bilan-stat-box::after { right: 3px; }
     .bilan-card-frame.is-positive .bilan-stat-box {
-      border-color: #a68b4e;
+      border-color: #c29a48;
     }
     .bilan-card-frame.is-negative .bilan-stat-box {
-      border-color: #822b26;
-      background: linear-gradient(180deg, rgba(48, 26, 26, 0.92) 0%, rgba(22, 12, 12, 0.95) 100%);
+      border-color: #9e322b;
+      background: linear-gradient(180deg, rgba(54, 24, 24, 0.94) 0%, rgba(20, 10, 10, 0.96) 100%);
+    }
+    .bilan-card-frame.is-negative .bilan-stat-box::before,
+    .bilan-card-frame.is-negative .bilan-stat-box::after {
+      background: #ef4444;
     }
     .bilan-stat-label {
       font-family: 'Cinzel', Georgia, serif;
@@ -587,7 +613,7 @@
       line-height: 1.15;
     }
 
-    /* 2 barres rubans Atout / Malédiction */
+    /* 2 bannières / rubans pointus Atout & Malédiction avec rivets */
     .bilan-ribbons-stack {
       width: 100%;
       display: flex;
@@ -595,22 +621,45 @@
       gap: 4px;
     }
     .bilan-ribbon-bar {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 4px 10px;
-      border-radius: 4px;
+      padding: 4.5px 16px;
+      clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%, 0 50%);
       font-size: 10px;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
+    .bilan-ribbon-bar::before,
+    .bilan-ribbon-bar::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      transform: translateY(-50%) rotate(45deg);
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+    }
+    .bilan-ribbon-bar::before { left: 5px; }
+    .bilan-ribbon-bar::after { right: 5px; }
     .bilan-ribbon-bar.ribbon-atout {
-      background: linear-gradient(90deg, rgba(16, 62, 46, 0.94) 0%, rgba(18, 44, 34, 0.92) 100%);
-      border: 1px solid #34d399;
+      background: linear-gradient(90deg, rgba(16, 70, 50, 0.96) 0%, rgba(14, 42, 32, 0.94) 50%, rgba(16, 70, 50, 0.96) 100%);
+      border-top: 1px solid #34d399;
+      border-bottom: 1px solid #10b981;
+    }
+    .bilan-ribbon-bar.ribbon-atout::before,
+    .bilan-ribbon-bar.ribbon-atout::after {
+      background: #6ee7b7;
     }
     .bilan-ribbon-bar.ribbon-curse {
-      background: linear-gradient(90deg, rgba(78, 20, 20, 0.94) 0%, rgba(44, 14, 14, 0.92) 100%);
-      border: 1px solid #f87171;
+      background: linear-gradient(90deg, rgba(86, 20, 20, 0.96) 0%, rgba(44, 12, 12, 0.94) 50%, rgba(86, 20, 20, 0.96) 100%);
+      border-top: 1px solid #f87171;
+      border-bottom: 1px solid #dc2626;
+    }
+    .bilan-ribbon-bar.ribbon-curse::before,
+    .bilan-ribbon-bar.ribbon-curse::after {
+      background: #fca5a5;
     }
     .bilan-ribbon-left {
       font-family: 'Cinzel', Georgia, serif;
@@ -633,21 +682,42 @@
       text-overflow: ellipsis;
     }
 
-    /* Footer */
-    .bilan-footer-row {
+    /* Pied de carte forgé avec ailes et gemme centrale */
+    .bilan-footer-forged {
+      position: relative;
       width: 100%;
+      margin-top: 2px;
+      padding: 5px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      background: linear-gradient(180deg, #272d34 0%, #15181c 100%);
+      border-top: 2px solid #b58d3d;
+      border-bottom: 2px solid #8a6523;
+      border-radius: 3px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 232, 168, 0.35);
       font-family: 'Cinzel', Georgia, serif;
       font-size: 8.5px;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #f3e4c3;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-      padding-top: 2px;
-      border-top: 1px solid rgba(212, 160, 44, 0.35);
+      color: #e6d19e;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+    .bilan-card-frame.is-negative .bilan-footer-forged {
+      border-top-color: #9e2a25;
+      border-bottom-color: #5c1310;
+      background: linear-gradient(180deg, #2b1414 0%, #140808 100%);
+      color: #f5ccc8;
+    }
+    .bilan-footer-gem {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 22px;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -5711,9 +5781,14 @@ Règles STRICTES pour les prix (entryPrice, slPrice, exitPrice) :
               </div>
             </div>
 
-            <div class="bilan-footer-row">
-              <span>${escapeHtml(journalTitle || 'L-RX JOURNAL')}</span>
-              <span>ORDERFLOW &amp; ICT</span>
+            <div class="bilan-footer-forged">
+              <span class="truncate max-w-[140px]">${escapeHtml(journalTitle || 'L-RX JOURNAL')}</span>
+              <svg class="bilan-footer-gem" viewBox="0 0 60 36" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2 18 L18 10 L30 4 L42 10 L58 18 L42 26 L30 32 L18 26 Z" fill="#1e1a16" stroke="${isPositive ? '#c9a24b' : '#b0302a'}" stroke-width="2"/>
+                <path d="M30 7 L40 18 L30 29 L20 18 Z" fill="${isPositive ? '#10b981' : '#dc2626'}" stroke="${isPositive ? '#a7f3d0' : '#fecaca'}" stroke-width="1"/>
+                <path d="M30 7 L34 18 L30 29 L26 18 Z" fill="${isPositive ? '#6ee7b7' : '#fca5a5'}" opacity="0.65"/>
+              </svg>
+              <span class="truncate max-w-[140px] text-right">ORDERFLOW &amp; ICT</span>
             </div>
           </div>
         </div>
